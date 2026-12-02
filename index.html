@@ -3,19 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>رفيق الصلاة - الحرمين الشريفين والقدس</title>
+  <title>رفيق الصلاة - الأردن والحرمين والقدس</title>
   <meta name="theme-color" content="#0f3d2e" />
-
   <link id="dynamic-manifest" rel="manifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="رفيق الصلاة" />
   <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2319/2319870.png" />
-
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/adhan@4.4.3/lib/bundles/adhan.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
   <style>
     :root {
       --primary: #10b981;
@@ -28,201 +24,736 @@
       --text-muted: #cbd5e1;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tajawal', sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Tajawal', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       background: linear-gradient(var(--bg-overlay), var(--bg-overlay)),
-                  url('https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1200&q=80') center/cover fixed no-repeat;
+        url('https://images.unsplash.com/photo-1591604129939-f1efa4d9f7fa?auto=format&fit=crop&w=1200&q=80') center/cover fixed no-repeat;
       color: var(--text-main);
       min-height: 100vh;
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
       padding-top: env(safe-area-inset-top);
     }
 
-    .top-header-sticky { position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+    .top-header-sticky {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
     .zekr-ticker {
       background: linear-gradient(90deg, #064e3b, #047857);
-      padding: 9px 14px; text-align: center; font-size: 0.92rem;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 0.9rem;
       border-bottom: 1px solid rgba(251, 191, 36, 0.35);
     }
-    .zekr-ticker .label { color: var(--gold); font-weight: 800; }
+
+    .zekr-ticker .label {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
     .dua-banner {
-      background: rgba(5, 25, 19, 0.96); color: var(--gold); text-align: center;
-      padding: 6px 12px; font-size: 0.9rem; font-weight: 800;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
+      background: rgba(5, 25, 19, 0.96);
+      color: var(--gold);
+      text-align: center;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .in-app-toast {
-      position: fixed; top: 82px; left: 50%; transform: translateX(-50%) translateY(-20px);
-      width: calc(100% - 28px); max-width: 560px;
+      position: fixed;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      width: calc(100% - 26px);
+      max-width: 560px;
       background: linear-gradient(135deg, #065f46, #047857);
-      border: 2px solid var(--gold); color: #fff; padding: 12px 16px; border-radius: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.65); z-index: 950;
-      opacity: 0; pointer-events: none; transition: all 0.35s ease; text-align: center;
+      border: 2px solid var(--gold);
+      color: #fff;
+      padding: 11px 15px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      z-index: 950;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s;
+      text-align: center;
     }
-    .in-app-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+
+    .in-app-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
 
     .install-bar {
-      display: none; background: var(--gold); color: #064e3b;
-      padding: 10px 14px; text-align: center; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+      display: none;
+      background: var(--gold);
+      color: #064e3b;
+      padding: 9px 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
     }
 
-    .container { max-width: 600px; margin: 0 auto; padding: 14px; }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
     .card {
-      background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--card-border); border-radius: 18px; padding: 15px;
-      margin-bottom: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
 
-    .header-box { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .live-clock { font-size: 1.8rem; font-weight: 800; color: var(--gold); }
-    .dates-box { text-align: left; font-size: 0.84rem; color: var(--text-muted); line-height: 1.55; }
+    .header-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .live-clock {
+      font-size: 1.72rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .dates-box {
+      text-align: left;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
 
     .next-prayer-card {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 78, 59, 0.68));
-      border: 1px solid rgba(16, 185, 129, 0.45); text-align: center;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      text-align: center;
     }
-    .countdown-timer { font-size: 2.2rem; font-weight: 800; color: #fff; margin: 4px 0; direction: ltr; }
 
-    .progress-track { width: 100%; height: 8px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); width: 0%; transition: width 0.4s ease; }
+    .countdown-timer {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: #fff;
+      margin: 3px 0;
+      direction: ltr;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 7px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--gold));
+      width: 0%;
+      transition: width 0.4s;
+    }
 
     .prayer-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 11px 12px; border-radius: 13px; background: rgba(255,255,255,0.04);
-      margin-bottom: 8px; transition: 0.25s;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 11px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 7px;
+      transition: 0.2s;
     }
-    .prayer-row.active-prayer { background: rgba(251, 191, 36, 0.16); border: 1px solid var(--gold); }
-    .prayer-info { display: flex; align-items: center; gap: 12px; }
+
+    .prayer-row.active-prayer {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid var(--gold);
+    }
+
+    .prayer-info {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
     .prayer-icon {
-      font-size: 1.5rem; width: 40px; height: 40px; display: flex;
-      align-items: center; justify-content: center; background: rgba(255,255,255,0.07); border-radius: 10px;
+      font-size: 1.4rem;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
     }
-    .prayer-name { font-weight: 700; font-size: 1.05rem; }
-    .prayer-time { font-size: 0.9rem; color: var(--text-muted); }
+
+    .prayer-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .prayer-time {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
 
     .holy-city-box {
-      background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(251, 191, 36, 0.25);
-      border-radius: 14px; padding: 11px; margin-top: 9px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 14px;
+      padding: 10px;
+      margin-top: 8px;
     }
-    .holy-city-header {
-      display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 8px; font-weight: 800; color: var(--gold); font-size: 0.95rem;
-    }
-    .holy-times-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; text-align: center; }
-    .holy-time-cell { background: rgba(255,255,255,0.06); border-radius: 8px; padding: 6px 2px; }
-    .holy-time-cell span { display: block; font-size: 0.72rem; color: var(--text-muted); }
-    .holy-time-cell strong { display: block; font-size: 0.78rem; color: #fff; margin-top: 2px; }
 
-    .btn { border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.83rem; }
-    .btn:active { transform: scale(0.97); }
-    .btn-pray { background: var(--primary); color: #fff; }
-    .btn-pray:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
-    .btn-prayed { background: var(--gold); color: #064e3b; }
-    .btn-outline { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--primary); color: #a7f3d0; }
-    .btn-muted { background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; }
+    .holy-city-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 0.92rem;
+    }
+
+    .holy-times-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .holy-time-cell {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      padding: 5px 2px;
+    }
+
+    .holy-time-cell span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .holy-time-cell strong {
+      display: block;
+      font-size: 0.76rem;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+      font-size: 0.82rem;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-pray {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-pray:disabled {
+      background: #334155;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-prayed {
+      background: var(--gold);
+      color: #064e3b;
+    }
+
+    .btn-outline {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid var(--primary);
+      color: #a7f3d0;
+    }
+
+    .btn-muted {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
 
     select, input {
-      width: 100%; padding: 9px 11px; border-radius: 10px;
-      border: 1px solid var(--card-border); background: rgba(10, 28, 22, 0.94); color: #fff; font-size: 0.88rem;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border);
+      background: rgba(10, 28, 22, 0.94);
+      color: #fff;
+      font-size: 0.88rem;
     }
 
-    .prayer-log-group { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 10px; margin-top: 8px; }
-    .prayer-log-title { font-size: 0.88rem; font-weight: 800; color: var(--gold); margin-bottom: 6px; display: flex; justify-content: space-between; }
-    .friends-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prayer-log-group {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 9px;
+      margin-top: 7px;
+    }
+
+    .prayer-log-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .friends-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .friend-badge {
-      background: rgba(16, 185, 129, 0.22); border: 1px solid var(--primary);
-      padding: 5px 10px; border-radius: 20px; font-size: 0.82rem; display: flex; align-items: center; gap: 5px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid var(--primary);
+      padding: 4px 9px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(6, 26, 20, 0.97); backdrop-filter: blur(15px);
-      display: flex; justify-content: space-around;
-      padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
-      border-top: 1px solid rgba(255,255,255,0.12); z-index: 200;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(6, 26, 20, 0.97);
+      backdrop-filter: blur(15px);
+      display: flex;
+      justify-content: space-around;
+      padding: 7px 0 calc(7px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 200;
     }
+
     .nav-item {
-      background: none; border: none; color: var(--text-muted);
-      display: flex; flex-direction: column; align-items: center;
-      font-size: 0.76rem; gap: 3px; cursor: pointer; padding: 4px 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 0.71rem;
+      gap: 2px;
+      cursor: pointer;
+      padding: 3px 6px;
     }
-    .nav-item.active { color: var(--gold); font-weight: 800; }
-    .nav-item span.icon { font-size: 1.35rem; }
 
-    .tab-content { display: none; }
-    .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .nav-item.active {
+      color: var(--gold);
+      font-weight: 800;
+    }
 
+    .nav-item span.icon {
+      font-size: 1.28rem;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* المحادثة الجماعية */
+    .chat-members-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      margin-top: 8px;
+      max-height: 115px;
+      overflow-y: auto;
+    }
+
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .status-dot.online {
+      background: #10b981;
+      box-shadow: 0 0 8px #10b981;
+    }
+
+    .status-dot.offline {
+      background: #64748b;
+    }
+
+    .snap-cloud {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #fff;
+      color: #0f172a;
+      padding: 2px 7px;
+      border-radius: 12px 12px 12px 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      margin-right: 3px;
+      animation: popCloud 0.2s ease;
+    }
+
+    .snap-cloud i {
+      width: 4px;
+      height: 4px;
+      background: #0f172a;
+      border-radius: 50%;
+      display: inline-block;
+      animation: snapBounce 1.1s infinite ease-in-out;
+    }
+
+    .snap-cloud i:nth-child(2) { animation-delay: 0.18s; }
+    .snap-cloud i:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes snapBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-3.5px); opacity: 1; }
+    }
+
+    @keyframes popCloud {
+      from { transform: scale(0.6); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .chat-box {
+      height: 47vh;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .msg-bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      line-height: 1.55;
+      word-wrap: break-word;
+    }
+
+    .msg-mine {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #065f46, #047857);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-other {
+      align-self: flex-end;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-sender {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .msg-time {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .msg-text {
+      unicode-bidi: plaintext;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      unicode-bidi: plaintext;
+    }
+
+    .mic-btn.recording {
+      background: #ef4444 !important;
+      color: #fff !important;
+      animation: pulseRec 1s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+
+    /* القرآن بالرسم العثماني */
     .quran-bookmark-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.45);
-      border-radius: 11px; padding: 8px 12px; margin-bottom: 8px; font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 11px;
+      padding: 8px 11px;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
     }
+
     .quran-text {
-      font-family: 'Amiri', serif; font-size: 1.55rem; line-height: 2.45; text-align: justify;
-      background: rgba(0,0,0,0.38); padding: 16px; border-radius: 14px;
-      max-height: 55vh; overflow-y: auto; margin-top: 8px;
+      font-family: 'Amiri Quran', 'Amiri', serif;
+      font-size: 1.65rem;
+      line-height: 2.75;
+      text-align: justify;
+      background: rgba(0, 0, 0, 0.42);
+      padding: 16px;
+      border-radius: 14px;
+      max-height: 56vh;
+      overflow-y: auto;
+      margin-top: 8px;
+      letter-spacing: 0;
     }
-    .ayah-span { cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background 0.2s; }
-    .ayah-span:hover { background: rgba(255,255,255,0.08); }
-    .ayah-span.bookmarked-ayah { background: rgba(251, 191, 36, 0.28); border-bottom: 2px solid var(--gold); color: #fef08a; }
-    .ayah-num { color: var(--gold); font-size: 1.15rem; margin: 0 2px; }
+
+    .ayah-span {
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 2px 3px;
+      transition: background 0.2s;
+    }
+
+    .ayah-span:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .ayah-span.bookmarked-ayah {
+      background: rgba(251, 191, 36, 0.28);
+      border-bottom: 2px solid var(--gold);
+      color: #fef08a;
+    }
+
+    .ayah-num {
+      color: var(--gold);
+      font-family: 'Amiri', serif;
+      font-size: 1.25rem;
+      margin: 0 3px;
+    }
 
     /* البوصلة */
     .compass-wrapper {
-      position: relative; width: 270px; height: 270px; margin: 18px auto;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      position: relative;
+      width: 260px;
+      height: 260px;
+      margin: 15px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
+
     .phone-aim-pointer {
-      position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      width: 0; height: 0; border-left: 11px solid transparent;
-      border-right: 11px solid transparent; border-top: 20px solid #ef4444;
-      z-index: 20; filter: drop-shadow(0 0 8px #ef4444);
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 20px solid #ef4444;
+      z-index: 20;
+      filter: drop-shadow(0 0 8px #ef4444);
     }
+
     .compass-circle {
-      width: 254px; height: 254px; border-radius: 50%; border: 4px solid var(--gold);
-      position: relative; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle, rgba(16,185,129,0.22), rgba(3, 15, 11, 0.9));
-      box-shadow: 0 0 25px rgba(251, 191, 36, 0.25); transition: border-color 0.25s, box-shadow 0.25s;
+      width: 246px;
+      height: 246px;
+      border-radius: 50%;
+      border: 4px solid var(--gold);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.22), rgba(3, 15, 11, 0.9));
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.25);
+      transition: border-color 0.25s, box-shadow 0.25s;
     }
-    #compass-rose { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
-    .cardinal-mark { position: absolute; font-weight: 800; font-size: 0.92rem; }
+
+    #compass-rose {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      will-change: transform;
+    }
+
+    .cardinal-mark { position: absolute; font-weight: 800; font-size: 0.9rem; }
     .mark-n { top: 8px; left: 50%; transform: translateX(-50%); color: #f87171; }
     .mark-s { bottom: 8px; left: 50%; transform: translateX(-50%); color: #cbd5e1; }
     .mark-e { right: 10px; top: 50%; transform: translateY(-50%); color: #cbd5e1; }
     .mark-w { left: 10px; top: 50%; transform: translateY(-50%); color: #cbd5e1; }
+
     #qibla-pointer-ring {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start; padding-top: 20px; pointer-events: none;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 18px;
+      pointer-events: none;
     }
+
     #sun-pointer-ring {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start; padding-top: 6px; pointer-events: none;
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 5px;
+      pointer-events: none;
     }
 
     .hisn-item {
-      background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 12px; padding: 12px; margin-top: 8px; cursor: pointer; text-align: right;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 11px;
+      margin-top: 8px;
+      cursor: pointer;
+      text-align: right;
     }
-    .hisn-item.done { border-color: var(--primary); opacity: 0.65; }
 
+    .hisn-item.done {
+      border-color: var(--primary);
+      opacity: 0.65;
+    }
+
+    /* ركن الأطفال - مشغل الفيديو التعليمي */
     .kids-card {
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.25));
-      border: 2px solid rgba(251, 191, 36, 0.45); text-align: center;
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      text-align: center;
     }
-    .kids-illustration-box {
-      width: 220px; height: 170px; margin: 10px auto;
-      border-radius: 16px; overflow: hidden;
-      border: 2px solid rgba(251, 191, 36, 0.5);
-      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 65%, #86efac 100%);
-      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
-      display: flex; align-items: center; justify-content: center;
+
+    .kids-video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      margin: 10px auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.55);
+      background: #041510;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .kids-video-stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .video-controls-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.55);
+      padding: 7px 10px;
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+
+    .video-progress {
+      flex: 1;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 99px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .video-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.15s linear;
     }
 
     .adhan-modal {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
-      z-index: 999; align-items: center; justify-content: center; padding: 20px; text-align: center;
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
     }
   </style>
 </head>
@@ -230,52 +761,62 @@
 
   <div class="top-header-sticky">
     <div class="zekr-ticker">
-      <span class="label">🌿 ذكر: </span><span id="live-zekr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</span>
+      <span class="label">🌿 ذكر: </span>
+      <span id="live-zekr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</span>
     </div>
     <div class="dua-banner">🤲 ادعولي وادعو لوالدي بالرحمه رضوان و رسمية 🤲</div>
   </div>
 
   <div class="in-app-toast" id="in-app-toast">
-    <div id="toast-title" style="font-weight:800; color:var(--gold); font-size:0.95rem;"></div>
-    <div id="toast-body" style="font-size:0.9rem; margin-top:3px;"></div>
+    <div id="toast-title" style="font-weight: 800; color: var(--gold); font-size: 0.92rem;"></div>
+    <div id="toast-body" style="font-size: 0.88rem; margin-top: 2px;"></div>
   </div>
 
   <div class="install-bar" id="install-bar" onclick="triggerInstallApp()">📲 اضغط هنا لتثبيت التطبيق على هاتفك</div>
 
   <div class="container">
-
-    <div class="card" id="friday-banner" style="display:none; background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(6, 78, 59, 0.8)); border: 1px solid var(--gold); text-align:center;">
-      <div style="font-weight:800; color:var(--gold); font-size:1.05rem; margin-bottom:6px;">🕌 جمعة مباركة! لا تنسَ قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ</div>
+    <div class="card" id="friday-banner" style="display: none; background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(6, 78, 59, 0.8)); border: 1px solid var(--gold); text-align: center;">
+      <div style="font-weight: 800; color: var(--gold); font-size: 1rem; margin-bottom: 6px;">🕌 جمعة مباركة! لا تنسَ قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ</div>
       <button class="btn btn-prayed" onclick="playSurahKahfNow()">▶️ تشغيل سورة الكهف الآن</button>
     </div>
 
-    <!-- ==================== 1. التبويب الرئيسي ==================== -->
+    <!-- ==================== 1. تبويب الصلاة ==================== -->
     <div id="tab-home" class="tab-content active">
-
       <div class="card">
-        <div id="invite-badge" style="display:none; font-size:0.82rem; color:var(--gold); margin-bottom:8px; font-weight:700;">
+        <div id="invite-badge" style="display: none; font-size: 0.8rem; color: var(--gold); margin-bottom: 7px; font-weight: 700;">
           🎉 تم انضمامك تلقائياً إلى المجموعة عبر رابط الدعوة! اكتب اسمك واضغط حفظ.
         </div>
-
-        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-          <input type="text" id="username-input" placeholder="اكتب اسمك (ليظهر لأصدقائك)">
-          <button class="btn btn-pray" style="white-space:nowrap;" onclick="saveUserSetup()">حفظ الاسم</button>
+        <div style="display: flex; gap: 7px; align-items: center; margin-bottom: 8px;">
+          <input type="text" id="username-input" dir="auto" placeholder="اكتب اسمك (ليظهر لأصدقائك)">
+          <button class="btn btn-pray" style="white-space: nowrap;" onclick="saveUserSetup()">حفظ الاسم</button>
         </div>
 
-        <div style="background:rgba(0,0,0,0.24); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:9px; margin-bottom:8px;">
-          <div style="font-size:0.78rem; color:var(--gold); font-weight:700; margin-bottom:5px;">👥 المجموعة الحالية: <span id="current-room-label">jordan1</span></div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <select id="rooms-select" onchange="switchSelectedRoom()" style="flex:1;"></select>
-            <button class="btn btn-outline" style="padding:7px 9px; font-size:0.78rem; white-space:nowrap;" onclick="renameCurrentRoom()">✏️ تعديل الاسم</button>
-            <button class="btn btn-prayed" style="padding:7px 9px; font-size:0.78rem; white-space:nowrap;" onclick="createNewRoom()">➕ جديدة</button>
+        <div style="background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 8px; margin-bottom: 8px;">
+          <div style="font-size: 0.78rem; color: var(--gold); font-weight: 700; margin-bottom: 5px;">
+            👥 المجموعة الحالية: <span id="current-room-label">jordan1</span>
+          </div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <select id="rooms-select" onchange="switchSelectedRoom()" style="flex: 1;"></select>
+            <button class="btn btn-outline" style="padding: 7px 8px; font-size: 0.76rem; white-space: nowrap;" onclick="renameCurrentRoom()">✏️ تعديل</button>
+            <button class="btn btn-prayed" style="padding: 7px 8px; font-size: 0.76rem; white-space: nowrap;" onclick="createNewRoom()">➕ جديدة</button>
           </div>
         </div>
 
-        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
-          <select id="city-select" onchange="changeSelectedCity()">
-            <option value="makkah">🕋 مكة المكرمة</option>
-            <option value="madinah">🕌 المدينة المنورة</option>
-            <option value="jerusalem">🇵🇸 القدس الشريف</option>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
+          <select id="jordan-loc-select" onchange="changeJordanLocation()">
+            <option value="gps">📍 الموقع الحالي (البلدة)</option>
+            <option value="amman">🇯🇴 الأردن - عمّان</option>
+            <option value="irbid">🇯🇴 الأردن - إربد</option>
+            <option value="zarqa">🇯🇴 الأردن - الزرقاء</option>
+            <option value="balqa">🇯🇴 الأردن - البلقاء</option>
+            <option value="mafraq">🇯🇴 الأردن - المفرق</option>
+            <option value="jerash">🇯🇴 الأردن - جرش</option>
+            <option value="ajloun">🇯🇴 الأردن - عجلون</option>
+            <option value="madaba">🇯🇴 الأردن - مادبا</option>
+            <option value="karak">🇯🇴 الأردن - الكرك</option>
+            <option value="tafilah">🇯🇴 الأردن - الطفيلة</option>
+            <option value="maan">🇯🇴 الأردن - معان</option>
+            <option value="aqaba">🇯🇴 الأردن - العقبة</option>
           </select>
           <select id="muezzin-select" onchange="changeMuezzin()">
             <option value="makkah">🎙️ أذان الحرم المكي</option>
@@ -290,61 +831,102 @@
 
       <div class="card header-box">
         <div>
-          <div style="font-size:0.82rem; color:var(--primary); font-weight:700;">📍 <span id="header-city-name">توقيت مكة المكرمة</span></div>
+          <div style="font-size: 0.8rem; color: var(--primary); font-weight: 700;">
+            📍 <span id="header-city-name">توقيت الأردن - جاري تحديد البلدة...</span>
+          </div>
           <div class="live-clock" id="clock">00:00:00</div>
         </div>
         <div class="dates-box">
-          <div id="hijri-date" style="color:var(--gold); font-weight:700;">--</div>
+          <div id="hijri-date" style="color: var(--gold); font-weight: 700;">--</div>
           <div id="gregorian-date">--</div>
         </div>
       </div>
 
       <div class="card next-prayer-card">
-        <div style="font-size:0.92rem; color:var(--text-muted);">الصلاة القادمة: <strong id="next-prayer-name" style="color:var(--gold); font-size:1.05rem;">--</strong></div>
+        <div style="font-size: 0.9rem; color: var(--text-muted);">
+          الصلاة القادمة: <strong id="next-prayer-name" style="color: var(--gold); font-size: 1.02rem;">--</strong>
+        </div>
         <div class="countdown-timer" id="countdown">00:00:00</div>
-        <div style="display:flex; justify-content:center; gap:7px; flex-wrap:wrap; margin-top:8px;">
+        <div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 7px;">
           <button class="btn btn-outline" id="notif-btn" data-no-salawat="true" onclick="enableNotificationsAndAudio()">🔔 تفعيل الإشعارات والأذان</button>
           <button class="btn btn-outline" data-no-salawat="true" onclick="testAdhanSound()">🔊 تجربة المؤذن</button>
-          <button class="btn btn-outline" data-no-salawat="true" onclick="testZekrNotification()">🗣️ قراءة ذكر الآن</button>
+          <button class="btn btn-outline" data-no-salawat="true" onclick="testZekrNotification()">🗣️ قراءة ذكر</button>
           <button class="btn btn-outline" id="salawat-toggle-btn" data-no-salawat="true" onclick="toggleSalawatClickSound()">🔊 صوت "صلي على محمد": مفعّل</button>
           <button class="btn btn-prayed" id="card-install-btn" onclick="triggerInstallApp()">📲 تثبيت التطبيق</button>
         </div>
-        <div style="margin-top:10px; font-size:0.82rem; color:var(--text-muted);">
-          إنجاز فروض اليوم: <strong id="daily-progress-text" style="color:var(--gold);">0 / 5</strong>
-          <div class="progress-track"><div class="progress-fill" id="daily-progress-bar"></div></div>
+        <div style="margin-top: 9px; font-size: 0.8rem; color: var(--text-muted);">
+          إنجاز فروض اليوم: <strong id="daily-progress-text" style="color: var(--gold);">0 / 5</strong>
+          <div class="progress-track">
+            <div class="progress-fill" id="daily-progress-bar"></div>
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:12px; font-size:1.05rem; color:var(--gold);">🕌 مواقيت الصلاة اليوم</h3>
+        <h3 style="margin-bottom: 10px; font-size: 1.02rem; color: var(--gold);">🕌 مواقيت الصلاة اليوم</h3>
         <div id="prayers-list"></div>
       </div>
 
       <div class="card">
-        <h3 style="font-size:1rem; color:var(--gold);">🕋 مواقيت الصلاة في الحرمين الشريفين والقدس</h3>
+        <h3 style="font-size: 0.98rem; color: var(--gold);">🕋 مواقيت الصلاة في الحرمين الشريفين والقدس</h3>
         <div id="holy-cities-container"></div>
       </div>
 
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
-          <h3 style="font-size:1rem; color:var(--primary);">🤝 سجل صلوات الأصدقاء اليوم</h3>
-          <button class="btn btn-pray" style="padding:6px 12px; font-size:0.82rem;" onclick="shareApp()">دعوة صديق 🔗</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px;">
+          <h3 style="font-size: 0.98rem; color: var(--primary);">🤝 سجل صلوات الأصدقاء اليوم</h3>
+          <button class="btn btn-pray" style="padding: 5px 11px; font-size: 0.8rem;" onclick="shareApp()">دعوة صديق 🔗</button>
         </div>
         <div id="friends-all-prayers-list">
-          <span style="font-size:0.85rem; color:var(--text-muted);">جاري تحميل سجل الصلوات...</span>
+          <span style="font-size: 0.84rem; color: var(--text-muted);">جاري تحميل سجل الصلوات...</span>
         </div>
       </div>
     </div>
 
-    <!-- ==================== 2. تبويب القرآن الكريم ==================== -->
+    <!-- ==================== 2. تبويب المحادثة الجماعية ==================== -->
+    <div id="tab-chat" class="tab-content">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <div>
+            <h3 style="color: var(--gold); font-size: 1.05rem;">💬 محادثة مجموعة: <span id="chat-room-title">jordan1</span></h3>
+            <div style="font-size: 0.76rem; color: var(--text-muted);" id="chat-online-summary">جاري فحص المتصلين...</div>
+          </div>
+          <button class="btn btn-outline" style="padding: 5px 9px; font-size: 0.75rem;" onclick="shareApp()">دعوة 🔗</button>
+        </div>
+
+        <div class="chat-members-bar" id="chat-members-list"></div>
+
+        <div class="chat-box" id="chat-messages-box">
+          <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin: auto;">جاري تحميل المحادثة...</div>
+        </div>
+
+        <div id="live-typing-banner" style="min-height: 22px; font-size: 0.78rem; color: var(--gold); margin-top: 5px; display: flex; align-items: center; gap: 6px;"></div>
+
+        <div id="recording-bar" style="display: none; align-items: center; justify-content: space-between; background: rgba(239, 68, 68, 0.18); border: 1px solid #ef4444; border-radius: 10px; padding: 7px 11px; margin-top: 6px;">
+          <span style="font-size: 0.84rem; color: #fca5a5; font-weight: 700;">🔴 جاري التسجيل الصوتي... <strong id="rec-timer">00:00</strong></span>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-muted" data-no-salawat="true" style="padding: 5px 9px; font-size: 0.76rem;" onclick="cancelVoiceRecording()">إلغاء</button>
+            <button class="btn btn-pray" data-no-salawat="true" style="padding: 5px 10px; font-size: 0.76rem;" onclick="stopAndSendVoice()">إرسال 📤</button>
+          </div>
+        </div>
+
+        <div class="chat-input-row" id="chat-text-controls">
+          <button class="btn btn-outline mic-btn" id="mic-record-btn" data-no-salawat="true" title="تسجيل رسالة صوتية" onclick="toggleVoiceRecording()">🎤</button>
+          <input type="text" id="chat-input" dir="auto" placeholder="اكتب بالعربية أو English..." oninput="handleChatInput(this)" onkeydown="if(event.key==='Enter')sendChatMessage()">
+          <button class="btn btn-pray" data-no-salawat="true" onclick="sendChatMessage()">إرسال</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. تبويب القرآن بالرسم العثماني ==================== -->
     <div id="tab-quran" class="tab-content">
       <div class="card">
-        <h3 style="color:var(--gold); margin-bottom:8px;">📖 القرآن الكريم كاملاً</h3>
+        <h3 style="color: var(--gold); margin-bottom: 7px;">📖 القرآن الكريم (بالرسم العثماني)</h3>
         <div class="quran-bookmark-bar">
-          <div>🔖 الوقف: <strong id="bookmark-status-text" style="color:var(--gold);">اضغط على أي آية لتعليمها</strong></div>
-          <button class="btn btn-prayed" style="padding:5px 10px; font-size:0.78rem; white-space:nowrap;" onclick="jumpToBookmarkedAyah()">الذهاب للآية</button>
+          <div>🔖 الوقف: <strong id="bookmark-status-text" style="color: var(--gold);">اضغط على أي آية لتعليمها</strong></div>
+          <button class="btn btn-prayed" style="padding: 5px 9px; font-size: 0.76rem; white-space: nowrap;" onclick="jumpToBookmarkedAyah()">الذهاب للآية</button>
         </div>
-        <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <div style="display: flex; gap: 7px; margin-bottom: 7px;">
           <select id="surah-select" onchange="loadSurah(false)"></select>
           <select id="reciter-select" onchange="updateAudioSource(false)">
             <option value="alafasy">مشاري العفاسي</option>
@@ -353,109 +935,110 @@
             <option value="sudais">عبدالرحمن السديس</option>
           </select>
         </div>
-        <audio id="quran-audio" controls style="width:100%; border-radius:8px;"></audio>
-        <div class="quran-text" id="quran-display">جاري تحميل السورة...</div>
+        <audio id="quran-audio" controls style="width: 100%; border-radius: 8px;"></audio>
+        <div class="quran-text" id="quran-display">جاري تحميل السورة بالرسم العثماني...</div>
       </div>
     </div>
 
-    <!-- ==================== 3. تبويب الأذكار والمناسبات ==================== -->
+    <!-- ==================== 4. تبويب الأذكار والمناسبات ==================== -->
     <div id="tab-adhkar" class="tab-content">
-      <div class="card" style="text-align:center;">
-        <h3 style="color:var(--primary); margin-bottom:6px;">📿 المسبحة الإلكترونية</h3>
-        <select id="tasbeeh-select" onchange="resetTasbeeh()" style="margin-top:8px;">
+      <div class="card" style="text-align: center;">
+        <h3 style="color: var(--primary); margin-bottom: 6px;">📿 المسبحة الإلكترونية</h3>
+        <select id="tasbeeh-select" onchange="resetTasbeeh()" style="margin-top: 6px;">
           <option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</option>
           <option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option>
           <option value="اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ</option>
           <option value="لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ">لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ</option>
         </select>
-        <div style="font-size:2.8rem; font-weight:800; color:var(--gold); margin:10px 0;" id="tasbeeh-count">0</div>
-        <div style="display:flex; gap:10px; justify-content:center;">
-          <button class="btn btn-pray" data-no-salawat="true" style="padding:12px 34px; font-size:1.1rem;" onclick="incrementTasbeeh()">سبّح</button>
+        <div style="font-size: 2.6rem; font-weight: 800; color: var(--gold); margin: 8px 0;" id="tasbeeh-count">0</div>
+        <div style="display: flex; gap: 10px; justify-content: center;">
+          <button class="btn btn-pray" data-no-salawat="true" style="padding: 11px 32px; font-size: 1.05rem;" onclick="incrementTasbeeh()">سبّح</button>
           <button class="btn btn-outline" data-no-salawat="true" onclick="resetTasbeeh()">تصفير</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 style="color:var(--gold); margin-bottom:6px;">🤲 أذكار المسلم اليومية (اضغط للعدّ)</h3>
+        <h3 style="color: var(--gold); margin-bottom: 6px;">🤲 أذكار المسلم اليومية (اضغط للعدّ)</h3>
         <div id="hisn-list"></div>
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:12px; color:var(--gold);">🌙 المتبقي على المناسبات الإسلامية</h3>
+        <h3 style="margin-bottom: 10px; color: var(--gold);">🌙 المتبقي على المناسبات الإسلامية</h3>
         <div id="events-list"></div>
       </div>
     </div>
 
-    <!-- ==================== 4. تبويب اتجاه القبلة ==================== -->
+    <!-- ==================== 5. تبويب اتجاه القبلة ==================== -->
     <div id="tab-qibla" class="tab-content">
-      <div class="card" style="text-align:center;">
-        <h3 style="color:var(--gold); margin-bottom:6px;">🧭 بوصلة اتجاه القبلة</h3>
-        <p style="font-size:0.84rem; color:var(--text-muted);">أدر الهاتف أفقياً حتى يتطابق سهم القبلة مع المؤشر الأحمر في الأعلى</p>
-
+      <div class="card" style="text-align: center;">
+        <h3 style="color: var(--gold); margin-bottom: 5px;">🧭 بوصلة اتجاه القبلة</h3>
+        <p style="font-size: 0.82rem; color: var(--text-muted);">أدر الهاتف أفقياً حتى يتطابق سهم القبلة مع المؤشر الأحمر في الأعلى</p>
         <div class="compass-wrapper" onclick="initQiblaCompass()">
           <div class="phone-aim-pointer"></div>
           <div class="compass-circle" id="compass-circle">
-            <div style="font-size: 3rem; z-index: 5;">🕋</div>
+            <div style="font-size: 2.8rem; z-index: 5;">🕋</div>
             <div id="compass-rose">
               <span class="cardinal-mark mark-n">N</span>
               <span class="cardinal-mark mark-e">E</span>
               <span class="cardinal-mark mark-s">S</span>
               <span class="cardinal-mark mark-w">W</span>
-
-              <!-- مؤشر القبلة -->
               <div id="qibla-pointer-ring">
-                <span style="font-size: 1.5rem; color: #10b981; filter: drop-shadow(0 0 6px #10b981);">▲</span>
-                <span style="font-size: 0.72rem; font-weight: 800; color: var(--gold); background: rgba(0,0,0,0.75); padding: 1px 6px; border-radius: 6px;">القبلة</span>
+                <span style="font-size: 1.4rem; color: #10b981; filter: drop-shadow(0 0 6px #10b981);">▲</span>
+                <span style="font-size: 0.7rem; font-weight: 800; color: var(--gold); background: rgba(0, 0, 0, 0.75); padding: 1px 6px; border-radius: 6px;">القبلة</span>
               </div>
-
-              <!-- مؤشر الشمس الفلكي (يعمل بدون حساس مغناطيسي) -->
-              <div id="sun-pointer-ring" style="display:none;">
-                <span style="font-size: 1.15rem;" title="وجّه هذا الرمز نحو الشمس">☀️</span>
-              </div>
+              <div id="sun-pointer-ring" style="display: none;"><span style="font-size: 1.1rem;">☀️</span></div>
             </div>
           </div>
         </div>
-
-        <div style="font-size:0.9rem; line-height:1.9; background:rgba(0,0,0,0.28); padding:12px; border-radius:12px; text-align:right;">
-          <div>🧭 زاوية القبلة من الشمال: <strong id="qibla-deg" style="color:var(--gold);">160.8° (الجنوب الشرقي)</strong></div>
-          <div>📱 اتجاه هاتفك الحالي: <strong id="phone-heading-text" style="color:#38bdf8;">جاري قراءة الحساس...</strong></div>
-          <div id="compass-status" style="font-size:0.82rem; color:var(--gold); margin-top:4px;">حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة</div>
+        <div style="font-size: 0.88rem; line-height: 1.85; background: rgba(0, 0, 0, 0.28); padding: 11px; border-radius: 12px; text-align: right;">
+          <div>🧭 زاوية القبلة من الشمال: <strong id="qibla-deg" style="color: var(--gold);">160.8°</strong></div>
+          <div>📱 اتجاه هاتفك الحالي: <strong id="phone-heading-text" style="color: #38bdf8;">جاري قراءة الحساس...</strong></div>
+          <div id="compass-status" style="font-size: 0.8rem; color: var(--gold); margin-top: 4px;">حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة</div>
         </div>
       </div>
     </div>
 
-    <!-- ==================== 5. تبويب ركن الأطفال ==================== -->
+    <!-- ==================== 6. تبويب ركن الأطفال (فيديو تعليمي) ==================== -->
     <div id="tab-kids" class="tab-content">
       <div class="card kids-card">
-        <h3 style="color:var(--gold); margin-bottom:12px;">🌟 هيا نتعلم الوضوء والصلاة</h3>
-        <div style="display:flex; gap:8px; justify-content:center; margin-bottom:14px;">
-          <button class="btn btn-pray" id="btn-mode-wudu" onclick="setKidsMode('wudu')">💧 خطوات الوضوء</button>
-          <button class="btn btn-outline" id="btn-mode-salah" onclick="setKidsMode('salah')">🕌 خطوات الصلاة</button>
+        <h3 style="color: var(--gold); margin-bottom: 10px;">🧒 هيا نتعلم الوضوء والصلاة بالفيديو</h3>
+        <div style="display: flex; gap: 7px; justify-content: center; margin-bottom: 12px;">
+          <button class="btn btn-pray" id="btn-mode-wudu" onclick="setKidsMode('wudu')">🎬 فيديو تعليم الوضوء</button>
+          <button class="btn btn-outline" id="btn-mode-salah" onclick="setKidsMode('salah')">🎬 فيديو تعليم الصلاة</button>
         </div>
-        <div style="background:rgba(0,0,0,0.32); padding:18px; border-radius:16px;">
-          <div style="font-size:0.9rem; color:var(--gold); font-weight:700;" id="kids-step-num">الخطوة 1</div>
-          <div class="kids-illustration-box" id="kids-illustration"></div>
-          <h2 id="kids-title" style="margin-bottom:8px; font-size:1.25rem;">النية وغسل الكفين</h2>
-          <p id="kids-desc" style="font-size:1.02rem; line-height:1.7; color:#f1f5f9;">أنوي الوضوء بقلبي، وأقول (بسم الله)، ثم أغسل كفيّ ثلاث مرات.</p>
-          <div style="display:flex; justify-content:space-between; gap:8px; margin-top:18px;">
+
+        <div style="background: rgba(0, 0, 0, 0.35); padding: 14px; border-radius: 16px;">
+          <div style="font-size: 0.88rem; color: var(--gold); font-weight: 700;" id="kids-step-num">المشهد 1 من 6</div>
+          <div class="kids-video-stage">
+            <canvas id="kids-video-canvas" width="480" height="270"></canvas>
+          </div>
+          <div class="video-controls-bar">
+            <button class="btn btn-prayed" id="kid-play-btn" data-no-salawat="true" style="padding: 5px 12px;" onclick="toggleKidsVideoPlay()">▶️ تشغيل الدرس</button>
+            <div class="video-progress" onclick="seekKidsVideo(event)">
+              <div class="video-progress-bar" id="kid-video-progress"></div>
+            </div>
+            <span id="kid-video-timer" style="font-size: 0.75rem; color: var(--gold); font-weight: 700;">1/6</span>
+          </div>
+          <h2 id="kids-title" style="margin: 10px 0 6px; font-size: 1.18rem;">1. النية وغسل الكفين</h2>
+          <p id="kids-desc" style="font-size: 0.98rem; line-height: 1.65; color: #f1f5f9;">أقول بسم الله، وأغسل يديّ إلى الرسغين ثلاث مرات.</p>
+          <div style="display: flex; justify-content: space-between; gap: 7px; margin-top: 14px;">
             <button class="btn btn-outline" onclick="prevKidStep()">⬅️ السابق</button>
-            <button class="btn btn-prayed" data-no-salawat="true" onclick="speakKidStep()">🔊 اسمع الشرح</button>
+            <button class="btn btn-prayed" data-no-salawat="true" onclick="speakKidStep()">🔊 إعادة الصوت</button>
             <button class="btn btn-pray" onclick="nextKidStep()">التالي ➡️</button>
           </div>
         </div>
       </div>
     </div>
-
   </div>
 
   <!-- نافذة الأذان -->
   <div class="adhan-modal" id="adhan-modal">
-    <div class="card" style="max-width:360px; width:100%; border:2px solid var(--gold); background:#07241b;">
-      <div style="font-size:3.2rem;">🕌</div>
-      <h2 style="color:var(--gold); margin:10px 0;">حان الآن موعد <span id="modal-prayer-name"></span></h2>
-      <p id="modal-muezzin-name" style="margin-bottom:6px; color:var(--primary); font-weight:700;"></p>
-      <p style="margin-bottom:20px; color:var(--text-muted);">حيّ على الصلاة .. حيّ على الفلاح</p>
-      <button class="btn btn-pray" data-no-salawat="true" style="width:100%; padding:14px; font-size:1.1rem;" onclick="stopAdhan()">إيقاف صوت الأذان 🔇</button>
+    <div class="card" style="max-width: 360px; width: 100%; border: 2px solid var(--gold); background: #07241b;">
+      <div style="font-size: 3rem;">🕌</div>
+      <h2 style="color: var(--gold); margin: 10px 0;">حان الآن موعد <span id="modal-prayer-name"></span></h2>
+      <p id="modal-muezzin-name" style="margin-bottom: 6px; color: var(--primary); font-weight: 700;"></p>
+      <p style="margin-bottom: 18px; color: var(--text-muted);">حيّ على الصلاة .. حيّ على الفلاح</p>
+      <button class="btn btn-pray" data-no-salawat="true" style="width: 100%; padding: 13px; font-size: 1.05rem;" onclick="stopAdhan()">إيقاف صوت الأذان 🔇</button>
     </div>
   </div>
 
@@ -464,50 +1047,119 @@
 
   <nav class="bottom-nav">
     <button class="nav-item active" onclick="switchTab('home', this)"><span class="icon">🕌</span>الصلاة</button>
+    <button class="nav-item" onclick="switchTab('chat', this)"><span class="icon">💬</span>المحادثة</button>
     <button class="nav-item" onclick="switchTab('quran', this)"><span class="icon">📖</span>القرآن</button>
     <button class="nav-item" onclick="switchTab('adhkar', this)"><span class="icon">📿</span>الأذكار</button>
     <button class="nav-item" onclick="switchTab('qibla', this)"><span class="icon">🧭</span>القبلة</button>
-    <button class="nav-item" onclick="switchTab('kids', this)"><span class="icon">🧸</span>للأطفال</button>
+    <button class="nav-item" onclick="switchTab('kids', this)"><span class="icon">🧒</span>للأطفال</button>
   </nav>
 
   <script>
-    // ================= 1. إعداد Supabase =================
     const SUPABASE_URL = 'https://ccyxjutlvukrjmclnekl.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_j7wlcG_zi4bUSLDH2olFfA_sAGbJ5du';
-    const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ================= 2. إعداد الحرمين الشريفين والقدس والمؤذنين =================
-    const CITIES_CONFIG = {
-      makkah:    { name: 'مكة المكرمة', lat: 21.4225, lon: 39.8262, tz: 'Asia/Riyadh', method: 'ummAlQura' },
-      madinah:   { name: 'المدينة المنورة', lat: 24.4672, lon: 39.6112, tz: 'Asia/Riyadh', method: 'ummAlQura' },
-      jerusalem: { name: 'القدس الشريف', lat: 31.7767, lon: 35.2345, tz: 'Asia/Jerusalem', method: 'jordan' }
+    // ================= 1. إعدادات الأردن والحرمين والقدس =================
+    const JORDAN_GOVS = {
+      amman: { name: 'عمّان', lat: 31.9539, lon: 35.9106 },
+      irbid: { name: 'إربد', lat: 32.5568, lon: 35.8469 },
+      zarqa: { name: 'الزرقاء', lat: 32.0728, lon: 36.0880 },
+      balqa: { name: 'البلقاء', lat: 32.0392, lon: 35.7272 },
+      mafraq: { name: 'المفرق', lat: 32.3429, lon: 36.2080 },
+      jerash: { name: 'جرش', lat: 32.2747, lon: 35.8961 },
+      ajloun: { name: 'عجلون', lat: 32.3326, lon: 35.7517 },
+      madaba: { name: 'مادبا', lat: 31.7197, lon: 35.7939 },
+      karak: { name: 'الكرك', lat: 31.1853, lon: 35.7048 },
+      tafilah: { name: 'الطفيلة', lat: 30.8337, lon: 35.6161 },
+      maan: { name: 'معان', lat: 30.1927, lon: 35.7342 },
+      aqaba: { name: 'العقبة', lat: 29.5321, lon: 35.0063 }
     };
+
+    const HOLY_CITIES = [
+      { key: 'makkah', icon: '🕋', name: 'مكة المكرمة', lat: 21.4225, lon: 39.8262, tz: 'Asia/Riyadh', method: 'ummAlQura' },
+      { key: 'madinah', icon: '🕌', name: 'المدينة المنورة', lat: 24.4672, lon: 39.6112, tz: 'Asia/Riyadh', method: 'ummAlQura' },
+      { key: 'jerusalem', icon: '🇵🇸', name: 'القدس الشريف', lat: 31.7767, lon: 35.2345, tz: 'Asia/Jerusalem', method: 'jordan' }
+    ];
 
     const MUEZZINS = {
-      makkah:     { name: 'أذان الحرم المكي', url: 'https://www.islamcan.com/audio/adhan/azan1.mp3' },
-      madinah:    { name: 'أذان الحرم النبوي', url: 'https://www.islamcan.com/audio/adhan/azan2.mp3' },
-      alaqsa:     { name: 'أذان المسجد الأقصى', url: 'https://www.islamcan.com/audio/adhan/azan15.mp3' },
-      afasy:      { name: 'مشاري العفاسي', url: 'https://www.islamcan.com/audio/adhan/azan3.mp3' },
+      makkah: { name: 'أذان الحرم المكي', url: 'https://www.islamcan.com/audio/adhan/azan1.mp3' },
+      madinah: { name: 'أذان الحرم النبوي', url: 'https://www.islamcan.com/audio/adhan/azan2.mp3' },
+      alaqsa: { name: 'أذان المسجد الأقصى', url: 'https://www.islamcan.com/audio/adhan/azan15.mp3' },
+      afasy: { name: 'مشاري العفاسي', url: 'https://www.islamcan.com/audio/adhan/azan3.mp3' },
       abdulbasit: { name: 'عبدالباسط عبدالصمد', url: 'https://www.islamcan.com/audio/adhan/azan6.mp3' },
-      qatami:     { name: 'ناصر القطامي', url: 'https://www.islamcan.com/audio/adhan/azan12.mp3' }
+      qatami: { name: 'ناصر القطامي', url: 'https://www.islamcan.com/audio/adhan/azan12.mp3' }
     };
 
-    let selectedCityKey = localStorage.getItem('selected_city') || 'makkah';
-    if (!CITIES_CONFIG[selectedCityKey]) selectedCityKey = 'makkah';
+    let selectedJordanMode = localStorage.getItem('jordan_loc_mode') || 'gps';
+    let activeJordanCoords = { lat: 31.9539, lon: 35.9106, label: 'الأردن - عمّان' };
     let selectedMuezzinKey = localStorage.getItem('selected_muezzin') || 'makkah';
 
-    function getAdhanParams(methodType) {
-      if (methodType === 'ummAlQura') return adhan.CalculationMethod.UmmAlQura();
+    function getAdhanParams(type) {
+      if (type === 'ummAlQura') return adhan.CalculationMethod.UmmAlQura();
       const p = adhan.CalculationMethod.MuslimWorldLeague();
       p.fajrAngle = 18;
       p.ishaAngle = 18;
       return p;
     }
 
-    function changeSelectedCity() {
-      selectedCityKey = document.getElementById('city-select').value;
-      localStorage.setItem('selected_city', selectedCityKey);
-      document.getElementById('header-city-name').innerText = `توقيت ${CITIES_CONFIG[selectedCityKey].name}`;
+    async function resolveJordanGpsLocation() {
+      const cached = JSON.parse(localStorage.getItem('jordan_gps_cache') || 'null');
+      if (cached) {
+        activeJordanCoords = cached;
+        document.getElementById('header-city-name').innerText = `توقيت ${cached.label}`;
+      }
+      if (!('geolocation' in navigator)) return;
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          let label = `الأردن - الموقع الحالي (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
+          try {
+            const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=ar`);
+            const d = await r.json();
+            const gov = (d.principalSubdivision || '').replace('محافظة ', '').trim();
+            const town = (d.locality || d.city || '').trim();
+            const parts = ['الأردن', gov, town].filter((v, i, a) => v && a.indexOf(v) === i);
+            if (parts.length > 1) label = parts.join(' - ');
+          } catch (e) {}
+
+          activeJordanCoords = { lat, lon, label };
+          localStorage.setItem('jordan_gps_cache', JSON.stringify(activeJordanCoords));
+          if (selectedJordanMode === 'gps') {
+            document.getElementById('header-city-name').innerText = `توقيت ${label}`;
+            qiblaLat = lat;
+            qiblaLon = lon;
+            targetQiblaAngle = calculateExactQibla(lat, lon);
+            updatePrayerSystem();
+            updateQiblaDisplay();
+          }
+        },
+        () => {
+          if (selectedJordanMode === 'gps') {
+            activeJordanCoords = { lat: 31.9539, lon: 35.9106, label: 'الأردن - عمّان' };
+            document.getElementById('header-city-name').innerText = `توقيت ${activeJordanCoords.label}`;
+            updatePrayerSystem();
+          }
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    function changeJordanLocation() {
+      selectedJordanMode = document.getElementById('jordan-loc-select').value;
+      localStorage.setItem('jordan_loc_mode', selectedJordanMode);
+      if (selectedJordanMode === 'gps') {
+        resolveJordanGpsLocation();
+      } else {
+        const g = JORDAN_GOVS[selectedJordanMode] || JORDAN_GOVS.amman;
+        activeJordanCoords = { lat: g.lat, lon: g.lon, label: `الأردن - محافظة ${g.name}` };
+        document.getElementById('header-city-name').innerText = `توقيت ${activeJordanCoords.label}`;
+        qiblaLat = g.lat;
+        qiblaLon = g.lon;
+        targetQiblaAngle = calculateExactQibla(g.lat, g.lon);
+        updateQiblaDisplay();
+      }
       updatePrayerSystem();
     }
 
@@ -518,20 +1170,16 @@
       showToast('🎙️ تم تغيير صوت المؤذن', MUEZZINS[selectedMuezzinKey].name);
     }
 
-    // ================= 3. الصوت والإشعارات في الخلفية =================
-    const TEN_MINUTES_MS = 10 * 60 * 1000;
+    // ================= 2. الصوت والإشعارات في الخلفية =================
+    const TEN_MINUTES_MS = 600000;
     let swRegistration = null;
     let salawatClickEnabled = localStorage.getItem('salawat_click_enabled') !== 'false';
+    let toastTimeout = null;
 
     function updateSalawatToggleUI() {
-      const btn = document.getElementById('salawat-toggle-btn');
-      if (salawatClickEnabled) {
-        btn.className = 'btn btn-outline';
-        btn.innerText = '🔊 صوت "صلي على محمد": مفعّل';
-      } else {
-        btn.className = 'btn btn-muted';
-        btn.innerText = '🔇 صوت "صلي على محمد": مغلق';
-      }
+      const b = document.getElementById('salawat-toggle-btn');
+      b.className = salawatClickEnabled ? 'btn btn-outline' : 'btn btn-muted';
+      b.innerText = salawatClickEnabled ? '🔊 صوت "صلي على محمد": مفعّل' : '🔇 صوت "صلي على محمد": مغلق';
     }
 
     function toggleSalawatClickSound() {
@@ -542,87 +1190,92 @@
     }
 
     async function registerAppServiceWorker() {
-      if (!('serviceWorker' in navigator)) return;
-      try {
-        swRegistration = await navigator.serviceWorker.register('./sw.js');
-      } catch (e) {}
+      if ('serviceWorker' in navigator) {
+        try { swRegistration = await navigator.serviceWorker.register('./sw.js'); } catch (e) {}
+      }
     }
 
     function startBackgroundTimerWorker() {
-      const workerCode = `setInterval(() => postMessage('tick'), 3000);`;
       try {
-        const worker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' })));
-        worker.onmessage = () => checkTenMinuteZekrTimer();
+        const w = new Worker(URL.createObjectURL(new Blob([`setInterval(()=>postMessage(1),3000)`], { type: 'application/javascript' })));
+        w.onmessage = () => checkTenMinuteZekrTimer();
       } catch (e) {
         setInterval(checkTenMinuteZekrTimer, 4000);
       }
     }
 
-    let toastTimeout = null;
-    function showToast(title, body) {
-      const toast = document.getElementById('in-app-toast');
-      document.getElementById('toast-title').innerText = title;
-      document.getElementById('toast-body').innerText = body;
-      toast.classList.add('show');
+    function showToast(t, b) {
+      const el = document.getElementById('in-app-toast');
+      document.getElementById('toast-title').innerText = t;
+      document.getElementById('toast-body').innerText = b;
+      el.classList.add('show');
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.remove('show'), 6500);
+      toastTimeout = setTimeout(() => el.classList.remove('show'), 5500);
     }
 
     function playSoftChime() {
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(528, ctx.currentTime);
-        gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.45);
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return;
+        const ctx = new C();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(528, ctx.currentTime);
+        g.gain.setValueAtTime(0.08, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + 0.4);
       } catch (e) {}
     }
 
-    function speakArabicText(text, rate = 0.94, withChime = false) {
+    function speakArabicText(text, rate = 0.94, chime = false) {
       if (!('speechSynthesis' in window)) return;
       try {
-        if (withChime) playSoftChime();
+        if (chime) playSoftChime();
         window.speechSynthesis.cancel();
         window.speechSynthesis.resume();
         setTimeout(() => {
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = 'ar-SA';
-          utterance.rate = rate;
-          utterance.volume = 1.0;
-          window.speechSynthesis.speak(utterance);
-        }, withChime ? 250 : 60);
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ar-SA';
+          u.rate = rate;
+          u.volume = 1;
+          window.speechSynthesis.speak(u);
+        }, chime ? 220 : 50);
       } catch (e) {}
     }
 
     function createSilentWavBlobUrl() {
-      const sampleRate = 8000, numSamples = sampleRate * 2;
-      const buffer = new ArrayBuffer(44 + numSamples);
-      const view = new DataView(buffer);
-      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-      writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples, true);
-      writeStr(8, 'WAVE'); writeStr(12, 'fmt '); view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
-      view.setUint16(32, 1, true); view.setUint16(34, 8, true);
-      writeStr(36, 'data'); view.setUint32(40, numSamples, true);
-      for (let i = 0; i < numSamples; i++) view.setUint8(44 + i, 128);
-      return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+      const sr = 8000;
+      const ns = sr * 2;
+      const buf = new ArrayBuffer(44 + ns);
+      const v = new DataView(buf);
+      const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+      ws(0, 'RIFF');
+      v.setUint32(4, 36 + ns, true);
+      ws(8, 'WAVE');
+      ws(12, 'fmt ');
+      v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true);
+      v.setUint16(22, 1, true);
+      v.setUint32(24, sr, true);
+      v.setUint32(28, sr, true);
+      v.setUint16(32, 1, true);
+      v.setUint16(34, 8, true);
+      ws(36, 'data');
+      v.setUint32(40, ns, true);
+      for (let i = 0; i < ns; i++) v.setUint8(44 + i, 128);
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     }
 
-    function updateLockScreenZekr(zekrText) {
+    function updateLockScreenZekr(t) {
       if ('mediaSession' in navigator) {
         try {
           navigator.mediaSession.metadata = new MediaMetadata({
-            title: zekrText,
-            artist: '🌿 رفيق الصلاة - ذكر كل 10 دقائق',
+            title: t,
+            artist: '🌿 رفيق الصلاة',
             album: 'الأذكار اليومية',
             artwork: [{ src: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png', sizes: '512x512', type: 'image/png' }]
           });
@@ -631,394 +1284,565 @@
       }
     }
 
-    function startBackgroundKeepAlive(initialZekr) {
-      const bgAudio = document.getElementById('bg-keepalive-audio');
-      if (!bgAudio.src) bgAudio.src = createSilentWavBlobUrl();
-      bgAudio.volume = 0.25;
-      bgAudio.play().then(() => { if (initialZekr) updateLockScreenZekr(initialZekr); }).catch(() => {});
+    function startBackgroundKeepAlive(t) {
+      const a = document.getElementById('bg-keepalive-audio');
+      if (!a.src) a.src = createSilentWavBlobUrl();
+      a.volume = 0.25;
+      a.play().then(() => { if (t) updateLockScreenZekr(t); }).catch(() => {});
     }
 
-    document.addEventListener('click', (event) => {
+    document.addEventListener('click', (e) => {
       startBackgroundKeepAlive(document.getElementById('live-zekr').innerText);
       if (!salawatClickEnabled) return;
-      const btn = event.target.closest('button');
+      const btn = e.target.closest('button');
       if (!btn || btn.disabled || btn.dataset.noSalawat === 'true') return;
       speakArabicText('صَلِّ عَلَى مُحَمَّدٍ', 1.05, false);
     });
 
     function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach((el) => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
       if (btn) btn.classList.add('active');
       if (tabId === 'qibla') initQiblaCompass();
+      if (tabId === 'chat') { scrollChatBottom(); updatePresenceState(false); }
     }
 
     const regularAdhkar = [
-      "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
-      "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
-      "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
-      "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
-      "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
-      "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ"
+      'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
+      'لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
+      'اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ',
+      'أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ',
+      'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ'
     ];
     const fridayAdhkar = [
-      "يوم الجمعة: لا تنسوا قراءة سورة الكهف، فهي نور ما بين الجمعتين",
-      "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ فِي الْأَوَّلِينَ وَالْآخِرِينَ",
-      "في يوم الجمعة ساعة إجابة، فأكثروا من الدعاء والاستغفار"
+      'يوم الجمعة: لا تنسوا قراءة سورة الكهف، فهي نور ما بين الجمعتين',
+      'اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ فِي الْأَوَّلِينَ وَالْآخِرِينَ'
     ];
-
-    function isTodayFriday() { return new Date().getDay() === 5; }
+    const isTodayFriday = () => new Date().getDay() === 5;
     let zekrIdx = parseInt(localStorage.getItem('last_zekr_idx') || '0', 10);
 
     function triggerZekrAlert() {
-      const activeList = isTodayFriday() ? fridayAdhkar : regularAdhkar;
-      zekrIdx = (zekrIdx + 1) % activeList.length;
+      const list = isTodayFriday() ? fridayAdhkar : regularAdhkar;
+      zekrIdx = (zekrIdx + 1) % list.length;
       localStorage.setItem('last_zekr_idx', String(zekrIdx));
       localStorage.setItem('last_zekr_time', String(Date.now()));
-
-      const currentText = activeList[zekrIdx];
-      document.getElementById('live-zekr').innerText = currentText;
-      updateLockScreenZekr(currentText);
-      speakArabicText(currentText, 0.92, true);
-      showToast('🌿 ذكر المسلم', currentText);
-      sendSystemNotification('🌿 رفيق الصلاة - ذكر', currentText);
+      const txt = list[zekrIdx];
+      document.getElementById('live-zekr').innerText = txt;
+      updateLockScreenZekr(txt);
+      speakArabicText(txt, 0.92, true);
+      showToast('🌿 ذكر المسلم', txt);
+      sendSystemNotification('🌿 رفيق الصلاة - ذكر', txt);
     }
 
     async function testZekrNotification() {
-      if ('Notification' in window && Notification.permission !== 'granted') {
-        await Notification.requestPermission();
-      }
+      if ('Notification' in window && Notification.permission !== 'granted') await Notification.requestPermission();
       triggerZekrAlert();
     }
 
     function checkTenMinuteZekrTimer() {
-      const lastTime = parseInt(localStorage.getItem('last_zekr_time') || '0', 10);
-      if (!lastTime) { localStorage.setItem('last_zekr_time', String(Date.now())); return; }
-      if (Date.now() - lastTime >= TEN_MINUTES_MS) triggerZekrAlert();
+      const lt = parseInt(localStorage.getItem('last_zekr_time') || '0', 10);
+      if (!lt) { localStorage.setItem('last_zekr_time', String(Date.now())); return; }
+      if (Date.now() - lt >= TEN_MINUTES_MS) triggerZekrAlert();
     }
 
-    // ================= 4. نظام مواقيت الصلاة (مكة، المدينة، القدس) =================
+    // ================= 3. مواقيت الصلاة (الأردن + الحرمين والقدس) =================
     const prayerMeta = {
-      fajr:    { icon: '🌅', isFard: true },
+      fajr: { icon: '🌅', isFard: true },
       sunrise: { icon: '☀️', isFard: false },
-      dhuhr:   { icon: '🕌', isFard: true },
-      asr:     { icon: '🌤️', isFard: true },
+      dhuhr: { icon: '🕌', isFard: true },
+      asr: { icon: '🌤️', isFard: true },
       maghrib: { icon: '🌇', isFard: true },
-      isha:    { icon: '🌙', isFard: true }
+      isha: { icon: '🌙', isFard: true }
     };
 
-    function getPrayerNameAr(key) {
-      if (key === 'dhuhr' && isTodayFriday()) return 'الجمعة';
-      return { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' }[key] || key;
-    }
+    const getPrayerNameAr = (k) => (k === 'dhuhr' && isTodayFriday())
+      ? 'الجمعة'
+      : ({ fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' }[k] || k);
 
-    function getLocalDateKey(dateObj = new Date()) {
-      return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-    }
-
+    const getLocalDateKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     let currentActivePrayer = 'fajr';
     let lastNotifiedKey = '';
 
     function updatePrayerSystem() {
       const now = new Date();
+      const tz = 'Asia/Amman';
       document.getElementById('friday-banner').style.display = isTodayFriday() ? 'block' : 'none';
+      const coords = new adhan.Coordinates(activeJordanCoords.lat, activeJordanCoords.lon);
+      const params = getAdhanParams('jordan');
 
-      const cityCfg = CITIES_CONFIG[selectedCityKey] || CITIES_CONFIG.makkah;
-      const activeCoords = new adhan.Coordinates(cityCfg.lat, cityCfg.lon);
-      const activeParams = getAdhanParams(cityCfg.method);
+      document.getElementById('clock').innerText = now.toLocaleTimeString('ar-JO', { hour12: true, timeZone: tz });
+      document.getElementById('gregorian-date').innerText = now.toLocaleDateString('ar-JO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: tz });
+      document.getElementById('hijri-date').innerText = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric', timeZone: tz }).format(now);
 
-      document.getElementById('clock').innerText = now.toLocaleTimeString('ar-JO', { hour12: true, timeZone: cityCfg.tz });
-      document.getElementById('gregorian-date').innerText = now.toLocaleDateString('ar-JO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: cityCfg.tz });
-      document.getElementById('hijri-date').innerText = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric', timeZone: cityCfg.tz }).format(now);
+      const pt = new adhan.PrayerTimes(coords, now, params);
+      const cur = pt.currentPrayer();
+      const nxt = pt.nextPrayer();
+      if (cur !== adhan.Prayer.None && cur !== adhan.Prayer.Sunrise) currentActivePrayer = cur;
 
-      const prayerTimes = new adhan.PrayerTimes(activeCoords, now, activeParams);
-      const current = prayerTimes.currentPrayer();
-      const next = prayerTimes.nextPrayer();
+      const nxtKey = nxt !== adhan.Prayer.None ? nxt : 'fajr';
+      const nxtTime = nxt !== adhan.Prayer.None
+        ? pt.timeForPrayer(nxt)
+        : new adhan.PrayerTimes(coords, new Date(now.getTime() + 86400000), params).fajr;
+      const nxtAr = getPrayerNameAr(nxtKey);
+      document.getElementById('next-prayer-name').innerText = nxtAr;
 
-      if (current !== adhan.Prayer.None && current !== adhan.Prayer.Sunrise) currentActivePrayer = current;
+      const diff = Math.max(0, nxtTime - now);
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      document.getElementById('countdown').innerText = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 
-      const nextPrayerKey = next !== adhan.Prayer.None ? next : 'fajr';
-      const nextPrayerTime = next !== adhan.Prayer.None
-        ? prayerTimes.timeForPrayer(next)
-        : new adhan.PrayerTimes(activeCoords, new Date(now.getTime() + 86400000), activeParams).fajr;
-
-      const nextNameAr = getPrayerNameAr(nextPrayerKey);
-      document.getElementById('next-prayer-name').innerText = nextNameAr;
-
-      const diffMs = Math.max(0, nextPrayerTime - now);
-      const hrs = Math.floor(diffMs / 3600000);
-      const mins = Math.floor((diffMs % 3600000) / 60000);
-      const secs = Math.floor((diffMs % 60000) / 1000);
-      document.getElementById('countdown').innerText =
-        `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
-
-      if (hrs === 1 && mins === 0 && secs <= 2 && lastNotifiedKey !== `pre_${nextPrayerKey}`) {
-        lastNotifiedKey = `pre_${nextPrayerKey}`;
-        const msg = `اقترب موعد ${nextNameAr}، بقي ساعة واحدة`;
+      if (h === 1 && m === 0 && s <= 2 && lastNotifiedKey !== `pre_${nxtKey}`) {
+        lastNotifiedKey = `pre_${nxtKey}`;
+        const msg = `اقترب موعد ${nxtAr}، بقي ساعة واحدة`;
         speakArabicText(msg, 0.94, true);
-        showToast(`⏰ اقترب موعد ${nextNameAr}`, msg);
-        sendSystemNotification(`اقترب موعد ${nextNameAr}`, msg);
+        showToast(`⏰ اقترب موعد ${nxtAr}`, msg);
+        sendSystemNotification(`اقترب موعد ${nxtAr}`, msg);
       }
 
-      if (hrs === 0 && mins === 0 && secs <= 2 && prayerMeta[nextPrayerKey].isFard && lastNotifiedKey !== `adhan_${nextPrayerKey}`) {
-        lastNotifiedKey = `adhan_${nextPrayerKey}`;
-        triggerAdhan(nextNameAr);
+      if (h === 0 && m === 0 && s <= 2 && prayerMeta[nxtKey].isFard && lastNotifiedKey !== `adhan_${nxtKey}`) {
+        lastNotifiedKey = `adhan_${nxtKey}`;
+        triggerAdhan(nxtAr);
       }
 
-      renderPrayersList(prayerTimes, now, cityCfg.tz);
+      renderPrayersList(pt, now, tz);
       renderHolyCitiesComparison(now);
     }
 
-    function renderPrayersList(prayerTimes, now, tz) {
-      const listEl = document.getElementById('prayers-list');
+    function renderPrayersList(pt, now, tz) {
       const todayKey = getLocalDateKey(now);
       const myPrayed = JSON.parse(localStorage.getItem('prayed_' + todayKey) || '{}');
+      const done = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].filter((k) => myPrayed[k]).length;
+      document.getElementById('daily-progress-text').innerText = `${done} / 5`;
+      document.getElementById('daily-progress-bar').style.width = `${(done / 5) * 100}%`;
 
-      const doneCount = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].filter(k => myPrayed[k]).length;
-      document.getElementById('daily-progress-text').innerText = `${doneCount} / 5`;
-      document.getElementById('daily-progress-bar').style.width = `${(doneCount / 5) * 100}%`;
-
-      let html = '';
-      for (const [key, meta] of Object.entries(prayerMeta)) {
-        const pTime = prayerTimes.timeForPrayer(key);
-        const timeStr = pTime.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', timeZone: tz });
-        const hasEntered = now >= pTime;
-        const isCurrent = (key === currentActivePrayer);
-        const isDone = myPrayed[key];
-        const labelAr = getPrayerNameAr(key);
-
-        html += `
-          <div class="prayer-row ${isCurrent ? 'active-prayer' : ''}">
+      document.getElementById('prayers-list').innerHTML = Object.entries(prayerMeta).map(([k, meta]) => {
+        const pTime = pt.timeForPrayer(k);
+        const tStr = pTime.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', timeZone: tz });
+        const entered = now >= pTime;
+        const isCur = k === currentActivePrayer;
+        const isDone = myPrayed[k];
+        return `
+          <div class="prayer-row ${isCur ? 'active-prayer' : ''}">
             <div class="prayer-info">
               <div class="prayer-icon">${meta.icon}</div>
               <div>
-                <div class="prayer-name">${labelAr}</div>
-                <div class="prayer-time">${timeStr}</div>
+                <div class="prayer-name">${getPrayerNameAr(k)}</div>
+                <div class="prayer-time">${tStr}</div>
               </div>
             </div>
             <div>
-              ${meta.isFard ? `
-                <button class="btn ${isDone ? 'btn-prayed' : 'btn-pray'}"
-                        ${!hasEntered || isDone ? 'disabled' : ''}
-                        onclick="markPrayerDone('${key}')">
-                  ${isDone ? 'تمت الصلاة ✓' : (hasEntered ? 'صليت الفرض' : 'لم يحن بعد')}
-                </button>
-              ` : '<span style="font-size:0.8rem; color:var(--text-muted);">وقت الشروق</span>'}
+              ${meta.isFard
+                ? `<button class="btn ${isDone ? 'btn-prayed' : 'btn-pray'}" ${!entered || isDone ? 'disabled' : ''} onclick="markPrayerDone('${k}')">${isDone ? 'تمت الصلاة ✓' : (entered ? 'صليت الفرض' : 'لم يحن بعد')}</button>`
+                : '<span style="font-size: 0.78rem; color: var(--text-muted);">وقت الشروق</span>'}
             </div>
-          </div>
-        `;
-      }
-      listEl.innerHTML = html;
-    }
-
-    function renderHolyCitiesComparison(now) {
-      const container = document.getElementById('holy-cities-container');
-      const holyKeys = [
-        { key: 'makkah', icon: '🕋' },
-        { key: 'madinah', icon: '🕌' },
-        { key: 'jerusalem', icon: '🇵🇸' }
-      ];
-      const cols = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
-
-      container.innerHTML = holyKeys.map(item => {
-        const cfg = CITIES_CONFIG[item.key];
-        const pt = new adhan.PrayerTimes(new adhan.Coordinates(cfg.lat, cfg.lon), now, getAdhanParams(cfg.method));
-        const localTimeNow = now.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', timeZone: cfg.tz });
-
-        const cells = cols.map(c => {
-          const t = pt.timeForPrayer(c).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', timeZone: cfg.tz });
-          return `<div class="holy-time-cell"><span>${getPrayerNameAr(c)}</span><strong>${t}</strong></div>`;
-        }).join('');
-
-        return `
-          <div class="holy-city-box">
-            <div class="holy-city-header">
-              <span>${item.icon} ${cfg.name}</span>
-              <span style="font-size:0.78rem; color:var(--text-muted);">الآن: ${localTimeNow}</span>
-            </div>
-            <div class="holy-times-strip">${cells}</div>
-          </div>
-        `;
+          </div>`;
       }).join('');
     }
 
-    // ================= 5. إدارة الغرف والمشتركين =================
+    function renderHolyCitiesComparison(now) {
+      const cols = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      document.getElementById('holy-cities-container').innerHTML = HOLY_CITIES.map((c) => {
+        const pt = new adhan.PrayerTimes(new adhan.Coordinates(c.lat, c.lon), now, getAdhanParams(c.method));
+        const nowStr = now.toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', timeZone: c.tz });
+        const cells = cols.map((col) => `
+          <div class="holy-time-cell">
+            <span>${getPrayerNameAr(col)}</span>
+            <strong>${pt.timeForPrayer(col).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit', timeZone: c.tz })}</strong>
+          </div>`).join('');
+        return `
+          <div class="holy-city-box">
+            <div class="holy-city-header">
+              <span>${c.icon} ${c.name}</span>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">الآن: ${nowStr}</span>
+            </div>
+            <div class="holy-times-strip">${cells}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // ================= 4. الغرف والمشتركين =================
     function getSavedRooms() {
-      let rooms = JSON.parse(localStorage.getItem('saved_rooms_list') || '[]');
-      const current = localStorage.getItem('room_code') || 'jordan1';
-      if (!rooms.includes(current)) rooms.unshift(current);
-      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
-      return rooms;
+      let r = JSON.parse(localStorage.getItem('saved_rooms_list') || '[]');
+      const cur = localStorage.getItem('room_code') || 'jordan1';
+      if (!r.includes(cur)) r.unshift(cur);
+      localStorage.setItem('saved_rooms_list', JSON.stringify(r));
+      return r;
     }
 
     function renderRoomsSelect() {
       const rooms = getSavedRooms();
-      const current = localStorage.getItem('room_code') || 'jordan1';
-      document.getElementById('current-room-label').innerText = current;
-      const sel = document.getElementById('rooms-select');
-      sel.innerHTML = rooms.map(r => `<option value="${r}" ${r === current ? 'selected' : ''}>${r}</option>`).join('');
+      const cur = localStorage.getItem('room_code') || 'jordan1';
+      document.getElementById('current-room-label').innerText = cur;
+      document.getElementById('chat-room-title').innerText = cur;
+      document.getElementById('rooms-select').innerHTML = rooms.map((r) => `<option value="${r}" ${r === cur ? 'selected' : ''}>${r}</option>`).join('');
     }
 
     function switchSelectedRoom() {
-      const selected = document.getElementById('rooms-select').value;
-      localStorage.setItem('room_code', selected);
-      document.getElementById('current-room-label').innerText = selected;
+      const s = document.getElementById('rooms-select').value;
+      localStorage.setItem('room_code', s);
+      renderRoomsSelect();
       fetchFriendsLogs();
+      initChatForRoom();
     }
 
     async function renameCurrentRoom() {
-      const oldRoom = localStorage.getItem('room_code') || 'jordan1';
-      const newRoomInput = prompt(`اكتب الاسم الجديد للغرفة (${oldRoom})\nملاحظة: سيبقى جميع المشتركين في الغرفة بعد التعديل:`, oldRoom);
-      if (!newRoomInput) return;
-      const newRoom = newRoomInput.trim();
-      if (!newRoom || newRoom === oldRoom) return;
-
-      const { error } = await supabaseClient
-        .from('prayer_logs')
-        .update({ room_code: newRoom })
-        .eq('room_code', oldRoom);
-
-      if (error) {
-        alert('تعذر تعديل اسم الغرفة: ' + error.message);
-        return;
-      }
-
-      let rooms = getSavedRooms().map(r => (r === oldRoom ? newRoom : r));
-      rooms = [...new Set(rooms)];
+      const oldR = localStorage.getItem('room_code') || 'jordan1';
+      const inp = prompt(`اكتب الاسم الجديد للغرفة (${oldR}):`, oldR);
+      if (!inp) return;
+      const newR = inp.trim();
+      if (!newR || newR === oldR) return;
+      const { error } = await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR);
+      if (error) return alert('تعذر تعديل الاسم: ' + error.message);
+      await sb.from('group_messages').update({ room_code: newR }).eq('room_code', oldR);
+      let rooms = [...new Set(getSavedRooms().map((r) => (r === oldR ? newR : r)))];
       localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
-      localStorage.setItem('room_code', newRoom);
+      localStorage.setItem('room_code', newR);
       renderRoomsSelect();
-      showToast('✅ تم تعديل اسم الغرفة', `أصبح اسم الغرفة "${newRoom}" مع بقاء جميع المشتركين.`);
+      showToast('✅ تم تعديل اسم الغرفة', newR);
       fetchFriendsLogs();
+      initChatForRoom();
     }
 
     function createNewRoom() {
-      const newGroupInput = prompt('اكتب اسم أو كود المجموعة الجديدة:');
-      if (!newGroupInput) return;
-      const newGroup = newGroupInput.trim();
-      if (!newGroup) return;
-
+      const inp = prompt('اكتب اسم أو كود المجموعة الجديدة:');
+      if (!inp) return;
+      const g = inp.trim();
+      if (!g) return;
       let rooms = getSavedRooms();
-      if (!rooms.includes(newGroup)) rooms.unshift(newGroup);
+      if (!rooms.includes(g)) rooms.unshift(g);
       localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
-      localStorage.setItem('room_code', newGroup);
+      localStorage.setItem('room_code', g);
       renderRoomsSelect();
-      showToast('➕ مجموعة جديدة', `تم إنشاء والانتقال إلى مجموعة "${newGroup}"`);
+      showToast('➕ مجموعة جديدة', g);
       fetchFriendsLogs();
+      initChatForRoom();
     }
 
     function checkInviteLink() {
-      const invitedRoom = new URLSearchParams(window.location.search).get('room');
-      if (invitedRoom) {
-        const clean = invitedRoom.trim();
-        let rooms = getSavedRooms();
-        if (!rooms.includes(clean)) rooms.unshift(clean);
-        localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
-        localStorage.setItem('room_code', clean);
+      const inv = new URLSearchParams(window.location.search).get('room');
+      if (inv) {
+        const c = inv.trim();
+        let r = getSavedRooms();
+        if (!r.includes(c)) r.unshift(c);
+        localStorage.setItem('saved_rooms_list', JSON.stringify(r));
+        localStorage.setItem('room_code', c);
         document.getElementById('invite-badge').style.display = 'block';
         window.history.replaceState({}, document.title, window.location.pathname);
       }
     }
 
     function saveUserSetup() {
-      const name = document.getElementById('username-input').value.trim();
-      if (!name) return alert('يرجى كتابة اسمك أولاً ليظهر لأصدقائك');
-      localStorage.setItem('user_name', name);
+      const n = document.getElementById('username-input').value.trim();
+      if (!n) return alert('يرجى كتابة اسمك أولاً');
+      localStorage.setItem('user_name', n);
       document.getElementById('invite-badge').style.display = 'none';
-      const room = localStorage.getItem('room_code') || 'jordan1';
-      showToast('✅ تم حفظ الاسم', `أهلاً بك يا ${name} في مجموعة (${room})`);
+      showToast('✅ تم حفظ الاسم', `أهلاً بك يا ${n}`);
       fetchFriendsLogs();
+      initChatForRoom();
     }
 
-    async function markPrayerDone(prayerKey) {
-      const userName = localStorage.getItem('user_name');
-      const roomCode = localStorage.getItem('room_code') || 'jordan1';
-      if (!userName) return alert('الرجاء كتابة اسمك في الأعلى وحفظه أولاً!');
-
-      const todayKey = getLocalDateKey();
-      const myPrayed = JSON.parse(localStorage.getItem('prayed_' + todayKey) || '{}');
-      myPrayed[prayerKey] = true;
-      localStorage.setItem('prayed_' + todayKey, JSON.stringify(myPrayed));
+    async function markPrayerDone(k) {
+      const u = localStorage.getItem('user_name');
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      if (!u) return alert('الرجاء كتابة اسمك في الأعلى وحفظه أولاً!');
+      const tk = getLocalDateKey();
+      const mp = JSON.parse(localStorage.getItem('prayed_' + tk) || '{}');
+      mp[k] = true;
+      localStorage.setItem('prayed_' + tk, JSON.stringify(mp));
       updatePrayerSystem();
-
-      await supabaseClient.from('prayer_logs').upsert({
-        room_code: roomCode, user_name: userName, prayer_name: prayerKey,
-        prayer_date: todayKey, completed_at: new Date().toISOString()
+      await sb.from('prayer_logs').upsert({
+        room_code: room,
+        user_name: u,
+        prayer_name: k,
+        prayer_date: tk,
+        completed_at: new Date().toISOString()
       });
       fetchFriendsLogs();
     }
 
     async function fetchFriendsLogs() {
-      const container = document.getElementById('friends-all-prayers-list');
-      const roomCode = localStorage.getItem('room_code') || 'jordan1';
-      const todayKey = getLocalDateKey();
-
-      const { data, error } = await supabaseClient
-        .from('prayer_logs').select('*').eq('room_code', roomCode).eq('prayer_date', todayKey)
-        .order('completed_at', { ascending: true });
-
+      const c = document.getElementById('friends-all-prayers-list');
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      const tk = getLocalDateKey();
+      const { data, error } = await sb.from('prayer_logs').select('*').eq('room_code', room).eq('prayer_date', tk).order('completed_at', { ascending: true });
       if (error) {
-        container.innerHTML = `<span style="font-size:0.82rem; color:#f87171;">خطأ في الاتصال: ${error.message}</span>`;
+        c.innerHTML = `<span style="font-size: 0.8rem; color: #f87171;">${error.message}</span>`;
         return;
       }
-
-      const fardKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
-      container.innerHTML = fardKeys.map(pKey => {
-        const pLogs = (data || []).filter(row => row.prayer_name === pKey);
-        const pTitle = getPrayerNameAr(pKey);
+      (data || []).forEach((r) => knownGroupMembers.add(r.user_name));
+      renderChatMembers();
+      c.innerHTML = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((pk) => {
+        const logs = (data || []).filter((r) => r.prayer_name === pk);
+        const pt = getPrayerNameAr(pk);
         return `
           <div class="prayer-log-group">
             <div class="prayer-log-title">
-              <span>${prayerMeta[pKey].icon} ${pTitle}</span>
-              <span style="font-size:0.78rem; color:var(--text-muted);">${pLogs.length} مصلّين</span>
+              <span>${prayerMeta[pk].icon} ${pt}</span>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">${logs.length} مصلّين</span>
             </div>
             <div class="friends-grid">
-              ${pLogs.length > 0
-                ? pLogs.map(row => {
-                    const time = row.completed_at ? new Date(row.completed_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' }) : '';
-                    return `<div class="friend-badge">✅ <strong>${row.user_name}</strong> <span style="font-size:0.72rem;">(${time})</span></div>`;
-                  }).join('')
-                : `<span style="font-size:0.78rem; color:var(--text-muted);">لم يسجل أحد صلاة ${pTitle} بعد</span>`
-              }
+              ${logs.length
+                ? logs.map((r) => `<div class="friend-badge">✅ <strong>${r.user_name}</strong> <span style="font-size: 0.7rem;">(${r.completed_at ? new Date(r.completed_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' }) : ''})</span></div>`).join('')
+                : `<span style="font-size: 0.76rem; color: var(--text-muted);">لم يسجل أحد صلاة ${pt} بعد</span>`}
             </div>
-          </div>
-        `;
+          </div>`;
       }).join('');
-    }
-
-    function setupRealtimeSync() {
-      fetchFriendsLogs();
-      supabaseClient.channel('public:prayer_logs')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'prayer_logs' }, () => fetchFriendsLogs())
-        .subscribe();
     }
 
     function shareApp() {
       const room = localStorage.getItem('room_code') || 'jordan1';
-      const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room)}`;
-      const text = `انضم معي في تطبيق رفيق الصلاة (مجموعة: ${room}) لنتابع صلواتنا سوياً:\n${inviteUrl}`;
-      if (navigator.share) navigator.share({ title: 'رفيق الصلاة', text, url: inviteUrl });
-      else { navigator.clipboard.writeText(text); showToast('🔗 تم نسخ الرابط', 'أرسله لأصدقائك للانضمام المباشر'); }
+      const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room)}`;
+      const txt = `انضم معي في تطبيق رفيق الصلاة (مجموعة: ${room}):\n${url}`;
+      if (navigator.share) navigator.share({ title: 'رفيق الصلاة', text: txt, url });
+      else {
+        navigator.clipboard.writeText(txt);
+        showToast('🔗 تم نسخ الرابط', 'أرسله لأصدقائك للانضمام المباشر');
+      }
+    }
+
+    // ================= 5. محادثة المجموعة =================
+    let chatChannel = null;
+    let knownGroupMembers = new Set();
+    let onlinePresenceMap = {};
+    let typingTimeout = null;
+    let isCurrentlyTyping = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let recInterval = null;
+    let recSeconds = 0;
+    let recCanceled = false;
+
+    const getSnapCloudHtml = () => `<span class="snap-cloud" title="يكتب الآن..."><i></i><i></i><i></i></span>`;
+    const detectTextDir = (txt) => (/[\u0600-\u06FF]/.test(txt || '') ? 'rtl' : 'ltr');
+
+    function renderChatMembers() {
+      const listEl = document.getElementById('chat-members-list');
+      const myName = localStorage.getItem('user_name') || '';
+      if (myName) knownGroupMembers.add(myName);
+
+      const allNames = new Set([...knownGroupMembers, ...Object.keys(onlinePresenceMap)]);
+      const typingUsers = [];
+      let onlineCount = 0;
+
+      const pills = [...allNames].map((name) => {
+        const pres = onlinePresenceMap[name];
+        const isOnline = Boolean(pres);
+        if (isOnline) onlineCount++;
+        const isTyping = Boolean(pres && pres.is_typing);
+        if (isTyping && name !== myName) typingUsers.push(name);
+
+        return `
+          <div class="member-pill">
+            <span class="status-dot ${isOnline ? 'online' : 'offline'}"></span>
+            <strong dir="auto">${escapeHtml(name)}</strong>
+            <span style="font-size: 0.68rem; color: ${isOnline ? '#6ee7b7' : '#94a3b8'};">${isOnline ? 'متصل' : 'غير متصل'}</span>
+            ${isTyping ? getSnapCloudHtml() : ''}
+          </div>`;
+      });
+
+      document.getElementById('chat-online-summary').innerText = `متصل الآن: ${onlineCount} من ${allNames.size} أعضاء`;
+      listEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size: 0.78rem; color: var(--text-muted);">اكتب اسمك في تبويب الصلاة للانضمام للمحادثة</span>';
+
+      const banner = document.getElementById('live-typing-banner');
+      banner.innerHTML = typingUsers.length ? `${getSnapCloudHtml()} <span>${escapeHtml(typingUsers.join('، '))} يكتب الآن...</span>` : '';
+    }
+
+    async function updatePresenceState(typingFlag) {
+      if (!chatChannel) return;
+      const myName = localStorage.getItem('user_name');
+      if (!myName) return;
+      isCurrentlyTyping = typingFlag;
+      try {
+        await chatChannel.track({ user_name: myName, is_typing: typingFlag, online_at: new Date().toISOString() });
+      } catch (e) {}
+    }
+
+    function handleChatInput(el) {
+      const val = el.value;
+      el.dir = val.trim() ? detectTextDir(val) : 'auto';
+      if (!isCurrentlyTyping) updatePresenceState(true);
+      clearTimeout(typingTimeout);
+      typingTimeout = setTimeout(() => updatePresenceState(false), 2200);
+    }
+
+    function scrollChatBottom() {
+      const box = document.getElementById('chat-messages-box');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function renderSingleMessage(m) {
+      const myName = localStorage.getItem('user_name') || '';
+      const isMine = m.sender_name === myName;
+      const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' }) : '';
+      const txtDir = detectTextDir(m.content || '');
+      const bodyHtml = m.msg_type === 'audio' && m.audio_data
+        ? `<audio controls src="${m.audio_data}" style="width: 210px; max-width: 100%; height: 36px; margin-top: 4px;"></audio>`
+        : `<div class="msg-text" dir="${txtDir}" style="text-align: ${txtDir === 'rtl' ? 'right' : 'left'};">${escapeHtml(m.content || '')}</div>`;
+
+      return `
+        <div class="msg-bubble ${isMine ? 'msg-mine' : 'msg-other'}">
+          <div class="msg-sender"><span dir="auto">${escapeHtml(m.sender_name)}</span><span class="msg-time">${timeStr}</span></div>
+          ${bodyHtml}
+        </div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    async function loadChatMessages() {
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      const box = document.getElementById('chat-messages-box');
+      const { data, error } = await sb.from('group_messages').select('*').eq('room_code', room).order('created_at', { ascending: true }).limit(80);
+      if (error) {
+        box.innerHTML = `<div style="text-align: center; color: #fca5a5; font-size: 0.82rem; padding: 12px;">⚠️ تأكد من إنشاء جدول <b>group_messages</b> في Supabase لتفعيل المحادثة.</div>`;
+        return;
+      }
+      (data || []).forEach((m) => knownGroupMembers.add(m.sender_name));
+      renderChatMembers();
+      box.innerHTML = (data && data.length)
+        ? data.map(renderSingleMessage).join('')
+        : '<div style="text-align: center; color: var(--text-muted); font-size: 0.84rem; margin: auto;">لا توجد رسائل بعد.. ابدأ المحادثة مع مجموعتك!</div>';
+      scrollChatBottom();
+    }
+
+    async function initChatForRoom() {
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      document.getElementById('chat-room-title').innerText = room;
+      knownGroupMembers.clear();
+      onlinePresenceMap = {};
+      const myName = localStorage.getItem('user_name');
+      if (myName) knownGroupMembers.add(myName);
+
+      const { data: hist } = await sb.from('prayer_logs').select('user_name').eq('room_code', room).limit(100);
+      (hist || []).forEach((r) => knownGroupMembers.add(r.user_name));
+
+      if (chatChannel) {
+        await sb.removeChannel(chatChannel);
+        chatChannel = null;
+      }
+      await loadChatMessages();
+
+      chatChannel = sb.channel(`room_chat:${room}`, {
+        config: { presence: { key: myName || ('guest_' + Math.random().toString(36).slice(2, 7)) } }
+      });
+
+      chatChannel
+        .on('presence', { event: 'sync' }, () => {
+          const state = chatChannel.presenceState();
+          onlinePresenceMap = {};
+          Object.values(state).forEach((entries) => {
+            entries.forEach((item) => {
+              if (item.user_name) {
+                knownGroupMembers.add(item.user_name);
+                onlinePresenceMap[item.user_name] = item;
+              }
+            });
+          });
+          renderChatMembers();
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages', filter: `room_code=eq.${room}` }, (payload) => {
+          const m = payload.new;
+          knownGroupMembers.add(m.sender_name);
+          renderChatMembers();
+          const box = document.getElementById('chat-messages-box');
+          if (box.innerText.includes('لا توجد رسائل بعد')) box.innerHTML = '';
+          box.insertAdjacentHTML('beforeend', renderSingleMessage(m));
+          scrollChatBottom();
+        })
+        .subscribe(async (status) => {
+          if (status === 'SUBSCRIBED' && myName) await updatePresenceState(false);
+        });
+    }
+
+    async function sendChatMessage() {
+      const myName = localStorage.getItem('user_name');
+      if (!myName) return alert('يرجى كتابة اسمك في تبويب الصلاة وحفظه أولاً!');
+      const inp = document.getElementById('chat-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      inp.value = '';
+      inp.dir = 'auto';
+      clearTimeout(typingTimeout);
+      updatePresenceState(false);
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      await sb.from('group_messages').insert({ room_code: room, sender_name: myName, msg_type: 'text', content: txt });
+    }
+
+    async function toggleVoiceRecording() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        stopAndSendVoice();
+        return;
+      }
+      const myName = localStorage.getItem('user_name');
+      if (!myName) return alert('يرجى كتابة اسمك في تبويب الصلاة وحفظه أولاً!');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        recCanceled = false;
+        recSeconds = 0;
+        mediaRecorder = new MediaRecorder(stream, { audioBitsPerSecond: 24000 });
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach((t) => t.stop());
+          document.getElementById('recording-bar').style.display = 'none';
+          document.getElementById('chat-text-controls').style.display = 'flex';
+          document.getElementById('mic-record-btn').classList.remove('recording');
+          if (recCanceled || !audioChunks.length) return;
+          const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+          const reader = new FileReader();
+          reader.onloadend = async () => {
+            const room = localStorage.getItem('room_code') || 'jordan1';
+            await sb.from('group_messages').insert({
+              room_code: room,
+              sender_name: myName,
+              msg_type: 'audio',
+              content: '🎤 رسالة صوتية',
+              audio_data: reader.result
+            });
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        document.getElementById('chat-text-controls').style.display = 'none';
+        document.getElementById('recording-bar').style.display = 'flex';
+        document.getElementById('mic-record-btn').classList.add('recording');
+        document.getElementById('rec-timer').innerText = '00:00';
+        recInterval = setInterval(() => {
+          recSeconds++;
+          document.getElementById('rec-timer').innerText = `00:${String(recSeconds).padStart(2, '0')}`;
+          if (recSeconds >= 45) stopAndSendVoice();
+        }, 1000);
+      } catch (e) {
+        alert('يرجى السماح بصلاحية الميكروفون لتسجيل الرسائل الصوتية.');
+      }
+    }
+
+    function stopAndSendVoice() {
+      clearInterval(recInterval);
+      if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    }
+
+    function cancelVoiceRecording() {
+      recCanceled = true;
+      stopAndSendVoice();
     }
 
     // ================= 6. الأذان والإشعارات =================
     async function enableNotificationsAndAudio() {
       localStorage.setItem('last_zekr_time', String(Date.now()));
       startBackgroundKeepAlive(document.getElementById('live-zekr').innerText);
-
       let perm = 'default';
       if ('Notification' in window) perm = await Notification.requestPermission();
-
-      const audio = document.getElementById('adhan-audio');
-      audio.src = MUEZZINS[selectedMuezzinKey].url;
-      audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
-
+      const a = document.getElementById('adhan-audio');
+      a.src = MUEZZINS[selectedMuezzinKey].url;
+      a.play().then(() => { a.pause(); a.currentTime = 0; }).catch(() => {});
       if ('wakeLock' in navigator) {
         try { await navigator.wakeLock.request('screen'); } catch (e) {}
       }
-
-      document.getElementById('notif-btn').innerText = perm === 'granted' ? '✅ الإشعارات والأذان مفعّلة' : '✅ الصوت والإشعارات مفعّلة';
+      document.getElementById('notif-btn').innerText = perm === 'granted' ? '✅ الإشعارات والأذان مفعّلة' : '✅ الصوت مفعّل';
       triggerZekrAlert();
     }
 
@@ -1026,193 +1850,175 @@
       triggerAdhan(getPrayerNameAr(currentActivePrayer));
     }
 
-    function triggerAdhan(prayerNameAr) {
+    function triggerAdhan(pAr) {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      const muezzin = MUEZZINS[selectedMuezzinKey] || MUEZZINS.makkah;
-      document.getElementById('modal-prayer-name').innerText = prayerNameAr;
-      document.getElementById('modal-muezzin-name').innerText = `بصوت: ${muezzin.name}`;
+      const m = MUEZZINS[selectedMuezzinKey] || MUEZZINS.makkah;
+      document.getElementById('modal-prayer-name').innerText = pAr;
+      document.getElementById('modal-muezzin-name').innerText = `بصوت: ${m.name}`;
       document.getElementById('adhan-modal').style.display = 'flex';
-
-      const adhanEl = document.getElementById('adhan-audio');
-      adhanEl.src = muezzin.url;
-      adhanEl.currentTime = 0;
-      adhanEl.play().catch(() => showToast(`🕌 حان موعد ${prayerNameAr}`, 'اضغط على الشاشة لتفعيل الصوت'));
-
-      updateLockScreenZekr(`🕌 حان الآن موعد ${prayerNameAr}`);
-      sendSystemNotification(`🕌 حان الآن موعد ${prayerNameAr}`, 'حيّ على الصلاة .. حيّ على الفلاح');
+      const el = document.getElementById('adhan-audio');
+      el.src = m.url;
+      el.currentTime = 0;
+      el.play().catch(() => showToast(`🕌 حان موعد ${pAr}`, 'اضغط على الشاشة لتفعيل الصوت'));
+      updateLockScreenZekr(`🕌 حان الآن موعد ${pAr}`);
+      sendSystemNotification(`🕌 حان الآن موعد ${pAr}`, 'حيّ على الصلاة .. حيّ على الفلاح');
     }
 
     function stopAdhan() {
-      const audio = document.getElementById('adhan-audio');
-      audio.pause(); audio.currentTime = 0;
+      const a = document.getElementById('adhan-audio');
+      a.pause();
+      a.currentTime = 0;
       document.getElementById('adhan-modal').style.display = 'none';
       updateLockScreenZekr(document.getElementById('live-zekr').innerText);
     }
 
     async function sendSystemNotification(title, body) {
       if (!('Notification' in window) || Notification.permission !== 'granted') return;
-      const options = {
-        body, icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
-        badge: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
-        tag: 'rafeeq-salat', renotify: true, vibrate: [200, 100, 200]
-      };
+      const opt = { body, icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png', tag: 'rafeeq-salat', renotify: true };
       try {
         const reg = swRegistration || await navigator.serviceWorker.getRegistration();
-        if (reg) { await reg.showNotification(title, options); return; }
-        new Notification(title, options);
+        if (reg) { await reg.showNotification(title, opt); return; }
+        new Notification(title, opt);
       } catch (e) {}
     }
 
-    // ================= 7. القرآن الكريم وتعليم الآية =================
+    // ================= 7. القرآن الكريم بالرسم العثماني =================
     const reciterServers = {
-      alafasy:  'https://server8.mp3quran.net/afs/',
+      alafasy: 'https://server8.mp3quran.net/afs/',
       minshawi: 'https://server10.mp3quran.net/minsh/',
-      husary:   'https://server13.mp3quran.net/husr/',
-      sudais:   'https://server11.mp3quran.net/sds/'
+      husary: 'https://server13.mp3quran.net/husr/',
+      sudais: 'https://server11.mp3quran.net/sds/'
     };
     let surahsListCache = [];
-
-    function getQuranBookmark() {
-      return JSON.parse(localStorage.getItem('quran_ayah_bookmark') || 'null');
-    }
+    const getQuranBookmark = () => JSON.parse(localStorage.getItem('quran_ayah_bookmark') || 'null');
 
     function updateBookmarkBannerUI() {
       const bm = getQuranBookmark();
-      const el = document.getElementById('bookmark-status-text');
-      el.innerText = bm ? `${bm.surahName} - آية ${bm.ayah}` : 'اضغط على أي آية لتعليمها';
+      document.getElementById('bookmark-status-text').innerText = bm ? `${bm.surahName} - آية ${bm.ayah}` : 'اضغط على أي آية لتعليمها';
     }
 
-    function selectAyahBookmark(surahNum, ayahNum) {
-      const surahObj = surahsListCache.find(s => String(s.number) === String(surahNum));
-      const surahName = surahObj ? surahObj.name : `سورة ${surahNum}`;
-      localStorage.setItem('quran_ayah_bookmark', JSON.stringify({ surah: String(surahNum), surahName, ayah: ayahNum }));
-
-      document.querySelectorAll('.ayah-span').forEach(sp => sp.classList.remove('bookmarked-ayah'));
-      const targetEl = document.getElementById(`ayah-${ayahNum}`);
-      if (targetEl) targetEl.classList.add('bookmarked-ayah');
-
+    function selectAyahBookmark(sNum, aNum) {
+      const sObj = surahsListCache.find((s) => String(s.number) === String(sNum));
+      const sName = sObj ? sObj.name : `سورة ${sNum}`;
+      localStorage.setItem('quran_ayah_bookmark', JSON.stringify({ surah: String(sNum), surahName: sName, ayah: aNum }));
+      document.querySelectorAll('.ayah-span').forEach((sp) => sp.classList.remove('bookmarked-ayah'));
+      const t = document.getElementById(`ayah-${aNum}`);
+      if (t) t.classList.add('bookmarked-ayah');
       updateBookmarkBannerUI();
-      showToast('🔖 تم حفظ موضع القراءة', `${surahName} - آية رقم ${ayahNum}`);
+      showToast('🔖 تم حفظ موضع القراءة', `${sName} - آية ${aNum}`);
     }
 
     async function jumpToBookmarkedAyah() {
       const bm = getQuranBookmark();
-      if (!bm) {
-        showToast('ℹ️ تنبيه', 'اضغط على أي آية داخل النص القرآني لتعليمها أولاً.');
-        return;
-      }
-      const select = document.getElementById('surah-select');
-      if (select.value !== bm.surah) {
-        select.value = bm.surah;
+      if (!bm) return showToast('ℹ️ تنبيه', 'اضغط على أي آية لتعليمها أولاً.');
+      const sel = document.getElementById('surah-select');
+      if (sel.value !== bm.surah) {
+        sel.value = bm.surah;
         await loadSurah(false, bm.ayah);
       } else {
         scrollToAyah(bm.ayah);
       }
     }
 
-    function scrollToAyah(ayahNum) {
-      const el = document.getElementById(`ayah-${ayahNum}`);
+    const scrollToAyah = (n) => {
+      const el = document.getElementById(`ayah-${n}`);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    };
 
     async function initQuran() {
-      const select = document.getElementById('surah-select');
+      const sel = document.getElementById('surah-select');
       updateBookmarkBannerUI();
       try {
         const res = await fetch('https://api.alquran.cloud/v1/surah');
         const json = await res.json();
         surahsListCache = json.data;
-        select.innerHTML = json.data.map(s => `<option value="${s.number}">${s.number}. ${s.name} (${s.numberOfAyahs} آية)</option>`).join('');
-
+        sel.innerHTML = json.data.map((s) => `<option value="${s.number}">${s.number}. ${s.name} (${s.numberOfAyahs} آية)</option>`).join('');
         const bm = getQuranBookmark();
-        const initialSurah = isTodayFriday() ? '18' : (bm ? bm.surah : (localStorage.getItem('last_surah') || '1'));
-        select.value = initialSurah;
-        await loadSurah(false, bm && bm.surah === initialSurah ? bm.ayah : null);
+        const initS = isTodayFriday() ? '18' : (bm ? bm.surah : (localStorage.getItem('last_surah') || '1'));
+        sel.value = initS;
+        await loadSurah(false, bm && bm.surah === initS ? bm.ayah : null);
       } catch (e) {
-        document.getElementById('quran-display').innerText = 'يرجى التأكد من الاتصال بالإنترنت لتحميل السور.';
+        document.getElementById('quran-display').innerText = 'يرجى التأكد من الاتصال بالإنترنت.';
       }
     }
 
-    async function loadSurah(autoPlay = false, highlightAyahNum = null) {
-      const surahNum = document.getElementById('surah-select').value || '1';
-      localStorage.setItem('last_surah', surahNum);
-      const display = document.getElementById('quran-display');
-      display.innerText = 'جاري تحميل الآيات...';
+    async function loadSurah(autoPlay = false, highlightAyah = null) {
+      const sNum = document.getElementById('surah-select').value || '1';
+      localStorage.setItem('last_surah', sNum);
+      const disp = document.getElementById('quran-display');
+      disp.innerText = 'جاري تحميل الآيات بالرسم العثماني...';
       updateAudioSource(autoPlay);
-
       const bm = getQuranBookmark();
-      const targetAyah = highlightAyahNum || (bm && bm.surah === String(surahNum) ? bm.ayah : null);
-
+      const target = highlightAyah || (bm && bm.surah === String(sNum) ? bm.ayah : null);
       try {
-        const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}`);
+        const res = await fetch(`https://api.alquran.cloud/v1/surah/${sNum}/quran-uthmani`);
         const json = await res.json();
-        display.innerHTML = json.data.ayahs.map(a => {
-          const isMarked = targetAyah && Number(targetAyah) === a.numberInSurah;
-          return `<span class="ayah-span ${isMarked ? 'bookmarked-ayah' : ''}" id="ayah-${a.numberInSurah}" onclick="selectAyahBookmark(${surahNum}, ${a.numberInSurah})">${a.text} <span class="ayah-num">﴿${a.numberInSurah}﴾</span></span> `;
+        disp.innerHTML = json.data.ayahs.map((a) => {
+          const marked = target && Number(target) === a.numberInSurah;
+          return `<span class="ayah-span ${marked ? 'bookmarked-ayah' : ''}" id="ayah-${a.numberInSurah}" onclick="selectAyahBookmark(${sNum}, ${a.numberInSurah})">${a.text} <span class="ayah-num">﴿${a.numberInSurah}﴾</span></span> `;
         }).join('');
-
-        if (targetAyah) setTimeout(() => scrollToAyah(targetAyah), 150);
+        if (target) setTimeout(() => scrollToAyah(target), 150);
       } catch (e) {
-        display.innerText = 'تعذر تحميل النص، تحقق من الاتصال بالإنترنت.';
+        disp.innerText = 'تعذر تحميل النص العثماني، تحقق من الإنترنت.';
       }
     }
 
     function updateAudioSource(autoPlay = false) {
-      const surahNum = String(document.getElementById('surah-select').value || '1').padStart(3, '0');
-      const reciter = document.getElementById('reciter-select').value;
-      const audioPlayer = document.getElementById('quran-audio');
-      audioPlayer.src = `${reciterServers[reciter] || reciterServers.alafasy}${surahNum}.mp3`;
-      if (autoPlay) audioPlayer.play().catch(() => {});
+      const s = String(document.getElementById('surah-select').value || '1').padStart(3, '0');
+      const r = document.getElementById('reciter-select').value;
+      const p = document.getElementById('quran-audio');
+      p.src = `${reciterServers[r] || reciterServers.alafasy}${s}.mp3`;
+      if (autoPlay) p.play().catch(() => {});
     }
 
     function playSurahKahfNow() {
-      switchTab('quran', document.querySelectorAll('.nav-item')[1]);
+      switchTab('quran', document.querySelectorAll('.nav-item')[2]);
       document.getElementById('surah-select').value = '18';
       loadSurah(true);
     }
 
-    // ================= 8. الأذكار التفاعلية والمناسبات =================
+    // ================= 8. الأذكار والمناسبات =================
     const dailyHisnItems = [
       { text: 'أَسْتَغْفِرُ اللَّهَ (ثلاثاً) اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', target: 1 },
       { text: 'سُبْحَانَ اللَّهِ (دبر كل صلاة 33 مرة)', target: 33 },
       { text: 'الْحَمْدُ لِلَّهِ (دبر كل صلاة 33 مرة)', target: 33 },
       { text: 'اللَّهُ أَكْبَرُ (دبر كل صلاة 33 مرة)', target: 33 },
-      { text: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا (صباحاً ومساءً 3 مرات)', target: 3 }
+      { text: 'رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا (3 مرات)', target: 3 }
     ];
+    const hisnCounts = {};
 
     function renderHisnList() {
-      document.getElementById('hisn-list').innerHTML = dailyHisnItems.map((item, idx) => `
-        <div class="hisn-item" id="hisn-card-${idx}" onclick="tapHisnItem(${idx})">
-          <div style="font-size:0.92rem; line-height:1.65;">${item.text}</div>
-          <div style="margin-top:6px; font-size:0.8rem; color:var(--gold); font-weight:800;">
-            العدّاد: <span id="hisn-count-${idx}">0</span> / ${item.target}
+      document.getElementById('hisn-list').innerHTML = dailyHisnItems.map((it, i) => `
+        <div class="hisn-item" id="hisn-card-${i}" onclick="tapHisnItem(${i})">
+          <div style="font-size: 0.9rem; line-height: 1.6;">${it.text}</div>
+          <div style="margin-top: 5px; font-size: 0.78rem; color: var(--gold); font-weight: 800;">
+            العدّاد: <span id="hisn-count-${i}">0</span> / ${it.target}
           </div>
-        </div>
-      `).join('');
+        </div>`).join('');
     }
 
-    const hisnCounts = {};
-    function tapHisnItem(idx) {
-      const target = dailyHisnItems[idx].target;
-      hisnCounts[idx] = (hisnCounts[idx] || 0) + 1;
-      if (hisnCounts[idx] > target) hisnCounts[idx] = 0;
-      document.getElementById(`hisn-count-${idx}`).innerText = hisnCounts[idx];
-      document.getElementById(`hisn-card-${idx}`).classList.toggle('done', hisnCounts[idx] === target);
+    function tapHisnItem(i) {
+      const t = dailyHisnItems[i].target;
+      hisnCounts[i] = (hisnCounts[i] || 0) + 1;
+      if (hisnCounts[i] > t) hisnCounts[i] = 0;
+      document.getElementById(`hisn-count-${i}`).innerText = hisnCounts[i];
+      document.getElementById(`hisn-card-${i}`).classList.toggle('done', hisnCounts[i] === t);
       if (navigator.vibrate) navigator.vibrate(20);
     }
 
     function renderEvents() {
       const today = new Date();
-      const events = [
+      const evs = [
         { name: 'شهر رمضان المبارك 🌙', date: new Date('2027-02-08') },
         { name: 'عيد الفطر السعيد 🎉', date: new Date('2027-03-10') },
         { name: 'موسم الحج وعيد الأضحى 🕋', date: new Date('2027-05-17') },
         { name: 'المولد النبوي الشريف 🕌', date: new Date('2027-08-15') }
       ];
-      document.getElementById('events-list').innerHTML = events.map(ev => {
-        const days = Math.max(0, Math.ceil((ev.date - today) / 86400000));
-        return `<div class="prayer-row"><strong>${ev.name}</strong><span style="color:var(--gold); font-weight:800;">باقي ${days} يوم</span></div>`;
-      }).join('');
+      document.getElementById('events-list').innerHTML = evs.map((e) => `
+        <div class="prayer-row">
+          <strong>${e.name}</strong>
+          <span style="color: var(--gold); font-weight: 800;">باقي ${Math.max(0, Math.ceil((e.date - today) / 86400000))} يوم</span>
+        </div>`).join('');
     }
 
     let tasbeehCount = 0;
@@ -1221,9 +2027,12 @@
       document.getElementById('tasbeeh-count').innerText = tasbeehCount;
       if (navigator.vibrate) navigator.vibrate(25);
     }
-    function resetTasbeeh() { tasbeehCount = 0; document.getElementById('tasbeeh-count').innerText = 0; }
+    function resetTasbeeh() {
+      tasbeehCount = 0;
+      document.getElementById('tasbeeh-count').innerText = 0;
+    }
 
-    // ================= 9. محرك البوصلة المصلّح (Quaternion + W3C + مؤشر الشمس) =================
+    // ================= 9. البوصلة =================
     let qiblaLat = 31.9539;
     let qiblaLon = 35.9106;
     let targetQiblaAngle = 160.8;
@@ -1233,110 +2042,66 @@
     let lastVibrateTime = 0;
 
     function calculateExactQibla(lat, lon) {
-      const kaabaLat = 21.422487 * Math.PI / 180;
-      const kaabaLon = 39.826206 * Math.PI / 180;
-      const phi1 = lat * Math.PI / 180;
-      const dLon = kaabaLon - (lon * Math.PI / 180);
-      const y = Math.sin(dLon) * Math.cos(kaabaLat);
-      const x = Math.cos(phi1) * Math.sin(kaabaLat) - Math.sin(phi1) * Math.cos(kaabaLat) * Math.cos(dLon);
-      return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+      const kLat = 21.422487 * Math.PI / 180;
+      const kLon = 39.826206 * Math.PI / 180;
+      const p1 = lat * Math.PI / 180;
+      const dL = kLon - (lon * Math.PI / 180);
+      return (Math.atan2(Math.sin(dL) * Math.cos(kLat), Math.cos(p1) * Math.sin(kLat) - Math.sin(p1) * Math.cos(kLat) * Math.cos(dL)) * 180 / Math.PI + 360) % 360;
     }
 
-    // حساب زاوية الشمس الفلكية الحقيقية (كمرجع بصري مضمون 100% حتى بدون حساس مغناطيسي)
     function calculateSolarAzimuth(date, lat, lon) {
       const rad = Math.PI / 180;
-      const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
-      const decl = 23.44 * Math.sin((360 / 365 * (dayOfYear - 81)) * rad) * rad;
-      const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
-      const solarTime = (utcHours + lon / 15 + 24) % 24;
-      const hourAngle = (solarTime - 12) * 15 * rad;
+      const doy = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+      const decl = 23.44 * Math.sin((360 / 365 * (doy - 81)) * rad) * rad;
+      const utcH = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+      const ha = ((utcH + lon / 15 + 24) % 24 - 12) * 15 * rad;
       const phi = lat * rad;
-
-      const sinAlt = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(hourAngle);
-      const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
-      if (alt <= 0) return null; // الليل
-
-      const cosAz = (Math.sin(decl) - Math.sin(alt) * Math.sin(phi)) / (Math.cos(alt) * Math.cos(phi));
-      let az = Math.acos(Math.max(-1, Math.min(1, cosAz))) / rad;
-      if (Math.sin(hourAngle) > 0) az = 360 - az;
-      return az;
+      const alt = Math.asin(Math.max(-1, Math.min(1, Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(ha))));
+      if (alt <= 0) return null;
+      let az = Math.acos(Math.max(-1, Math.min(1, (Math.sin(decl) - Math.sin(alt) * Math.sin(phi)) / (Math.cos(alt) * Math.cos(phi))))) / rad;
+      return Math.sin(ha) > 0 ? 360 - az : az;
     }
 
-    function getDirectionNameAr(deg) {
-      const dirs = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
-      return dirs[Math.round(deg / 45) % 8];
+    const getDirectionNameAr = (d) => ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'][Math.round(d / 45) % 8];
+
+    function computeTrueCompassHeading(a, b, g) {
+      const r = Math.PI / 180;
+      const A = a * r;
+      const B = (b || 0) * r;
+      const G = (g || 0) * r;
+      const cA = Math.cos(A);
+      const sA = Math.sin(A);
+      const cB = Math.cos(B);
+      const sB = Math.sin(B);
+      const cG = Math.cos(G);
+      const sG = Math.sin(G);
+      const [e, n] = Math.abs(cB) < 0.25 ? [-cA * sG - sA * sB * cG, -sA * sG + cA * sB * cG] : [-sA * cB, cA * cB];
+      return (Math.atan2(e, n) * 180 / Math.PI + 360) % 360;
     }
 
-    // المعادلة الهندسية الصحيحة لمواصفات W3C DeviceOrientation
-    function computeTrueCompassHeading(alpha, beta, gamma) {
-      const rad = Math.PI / 180;
-      const a = alpha * rad;
-      const b = (beta || 0) * rad;
-      const g = (gamma || 0) * rad;
-
-      const cA = Math.cos(a), sA = Math.sin(a);
-      const cB = Math.cos(b), sB = Math.sin(b);
-      const cG = Math.cos(g), sG = Math.sin(g);
-
-      let east, north;
-      if (Math.abs(cB) < 0.25) {
-        // الهاتف مائل بشكل شبه عمودي -> نستخدم اتجاه ظهر الكاميرا
-        east = -cA * sG - sA * sB * cG;
-        north = -sA * sG + cA * sB * cG;
-      } else {
-        // الهاتف أفقي أو مائل قليلاً -> نستخدم اتجاه رأس الهاتف
-        east = -sA * cB;
-        north = cA * cB;
-      }
-
-      return (Math.atan2(east, north) * (180 / Math.PI) + 360) % 360;
-    }
-
-    // حساب الشمال الحقيقي من مصفوفة Quaternion في Android Chrome
     function computeHeadingFromQuaternion(q) {
       const [x, y, z, w] = q;
       const zUp = 1 - 2 * (x * x + y * y);
-      let east, north;
-      if (Math.abs(zUp) < 0.25) {
-        // الهاتف عمودي -> متجه ظهر الهاتف [0, 0, -1]
-        east = -2 * (x * z + w * y);
-        north = -2 * (y * z - w * x);
-      } else {
-        // الهاتف أفقي -> متجه رأس الهاتف [0, 1, 0]
-        east = 2 * (x * y - w * z);
-        north = 1 - 2 * (x * x + z * z);
-      }
-      return (Math.atan2(east, north) * (180 / Math.PI) + 360) % 360;
+      const [e, n] = Math.abs(zUp) < 0.25 ? [-2 * (x * z + w * y), -2 * (y * z - w * x)] : [2 * (x * y - w * z), 1 - 2 * (x * x + z * z)];
+      return (Math.atan2(e, n) * 180 / Math.PI + 360) % 360;
     }
 
     function updateQiblaDisplay() {
       document.getElementById('qibla-deg').innerText = `${targetQiblaAngle.toFixed(1)}° (${getDirectionNameAr(targetQiblaAngle)})`;
       document.getElementById('qibla-pointer-ring').style.transform = `rotate(${targetQiblaAngle}deg)`;
-
       const sunAz = calculateSolarAzimuth(new Date(), qiblaLat, qiblaLon);
-      const sunRing = document.getElementById('sun-pointer-ring');
+      const sr = document.getElementById('sun-pointer-ring');
       if (sunAz !== null) {
-        sunRing.style.display = 'flex';
-        sunRing.style.transform = `rotate(${sunAz}deg)`;
+        sr.style.display = 'flex';
+        sr.style.transform = `rotate(${sunAz}deg)`;
       } else {
-        sunRing.style.display = 'none';
+        sr.style.display = 'none';
       }
     }
 
     function initQiblaCompass() {
-      const statusEl = document.getElementById('compass-status');
+      const st = document.getElementById('compass-status');
       updateQiblaDisplay();
-
-      if ('geolocation' in navigator) {
-        navigator.geolocation.getCurrentPosition(pos => {
-          qiblaLat = pos.coords.latitude;
-          qiblaLon = pos.coords.longitude;
-          targetQiblaAngle = calculateExactQibla(qiblaLat, qiblaLon);
-          updateQiblaDisplay();
-        }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
-      }
-
-      // تنظيف المستمعات السابقة
       window.removeEventListener('deviceorientationabsolute', onAbsOrientation, true);
       window.removeEventListener('deviceorientation', onStdOrientation, true);
       if (absSensor) {
@@ -1345,57 +2110,41 @@
       }
       gotAbsoluteData = false;
 
-      // 1. iOS Safari
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission().then(state => {
-          if (state === 'granted') {
-            window.addEventListener('deviceorientation', onStdOrientation, true);
-          } else {
-            statusEl.innerText = '⚠️ تم رفض إذن البوصلة — اسمح بالحركة والاتجاه في إعدادات Safari.';
-          }
+        DeviceOrientationEvent.requestPermission().then((s) => {
+          if (s === 'granted') window.addEventListener('deviceorientation', onStdOrientation, true);
+          else st.innerText = '⚠️ اسمح بالحركة والاتجاه في إعدادات المتصفح.';
         }).catch(() => {});
         return;
       }
 
-      // 2. Android Chrome: تشغيل AbsoluteOrientationSensor أولاً
       if ('AbsoluteOrientationSensor' in window) {
         try {
           absSensor = new AbsoluteOrientationSensor({ frequency: 30, referenceFrame: 'device' });
           absSensor.addEventListener('reading', () => {
-            if (!absSensor.quaternion) return;
-            gotAbsoluteData = true;
-            updateCompassDial(computeHeadingFromQuaternion(absSensor.quaternion));
+            if (absSensor.quaternion) {
+              gotAbsoluteData = true;
+              updateCompassDial(computeHeadingFromQuaternion(absSensor.quaternion));
+            }
           });
           absSensor.start();
         } catch (e) {}
       }
 
-      // 3. مستمع الشمال المطلق القياسي
       window.addEventListener('deviceorientationabsolute', onAbsOrientation, true);
-
-      // 4. مستمع احتياطي إذا لم يرسل الحساس المطلق خلال ثانية
-      setTimeout(() => {
-        if (!gotAbsoluteData) {
-          window.addEventListener('deviceorientation', onStdOrientation, true);
-        }
-      }, 1000);
-
-      // 5. فحص تشخيصي بعد 2.5 ثانية في حال كان الحساس معطلاً من المتصفح أو غير مدعوم في الجهاز
+      setTimeout(() => { if (!gotAbsoluteData) window.addEventListener('deviceorientation', onStdOrientation, true); }, 1000);
       setTimeout(() => {
         if (!gotAbsoluteData && document.getElementById('phone-heading-text').innerText.includes('جاري')) {
-          if (!window.isSecureContext) {
-            statusEl.innerText = '⚠️ البوصلة تتطلب فتح التطبيق عبر رابط آمن (https) لكي يسمح المتصفح بالحساسات.';
-          } else {
-            statusEl.innerText = '⚠️ هاتفك لا يرسل إشارة البوصلة المغناطيسية — يمكنك توجيه رمز الشمس (☀️) على القرص نحو الشمس في السماء ليشير السهم إلى القبلة بدقة.';
-          }
+          st.innerText = '⚠️ وجّه رمز الشمس (☀️) على القرص نحو الشمس في السماء ليشير السهم إلى القبلة بدقة.';
         }
       }, 2500);
     }
 
     function onAbsOrientation(e) {
-      if (typeof e.alpha !== 'number' || isNaN(e.alpha)) return;
-      gotAbsoluteData = true;
-      updateCompassDial(computeTrueCompassHeading(e.alpha, e.beta, e.gamma));
+      if (typeof e.alpha === 'number' && !isNaN(e.alpha)) {
+        gotAbsoluteData = true;
+        updateCompassDial(computeTrueCompassHeading(e.alpha, e.beta, e.gamma));
+      }
     }
 
     function onStdOrientation(e) {
@@ -1404,159 +2153,40 @@
         updateCompassDial(e.webkitCompassHeading);
         return;
       }
-      if (e.absolute === true && typeof e.alpha === 'number' && !isNaN(e.alpha)) {
-        gotAbsoluteData = true;
-        updateCompassDial(computeTrueCompassHeading(e.alpha, e.beta, e.gamma));
-        return;
-      }
-      if (!gotAbsoluteData && typeof e.alpha === 'number' && !isNaN(e.alpha)) {
+      if (typeof e.alpha === 'number' && !isNaN(e.alpha)) {
+        if (e.absolute) gotAbsoluteData = true;
         updateCompassDial(computeTrueCompassHeading(e.alpha, e.beta, e.gamma));
       }
     }
 
-    function updateCompassDial(phoneHeading) {
-      const targetRoseAngle = (360 - phoneHeading) % 360;
-      const stepDiff = ((targetRoseAngle - currentRoseRotation + 540) % 360) - 180;
-      currentRoseRotation = (currentRoseRotation + stepDiff * 0.35 + 360) % 360;
-
+    function updateCompassDial(h) {
+      const t = (360 - h) % 360;
+      const diff = ((t - currentRoseRotation + 540) % 360) - 180;
+      currentRoseRotation = (currentRoseRotation + diff * 0.35 + 360) % 360;
       document.getElementById('compass-rose').style.transform = `rotate(${currentRoseRotation}deg)`;
-      document.getElementById('phone-heading-text').innerText = `${Math.round(phoneHeading)}° (${getDirectionNameAr(phoneHeading)})`;
+      document.getElementById('phone-heading-text').innerText = `${Math.round(h)}° (${getDirectionNameAr(h)})`;
 
-      const signedDiff = ((targetQiblaAngle - phoneHeading + 540) % 360) - 180;
-      const absDiff = Math.abs(signedDiff);
-      const circle = document.getElementById('compass-circle');
-      const statusEl = document.getElementById('compass-status');
+      const sDiff = ((targetQiblaAngle - h + 540) % 360) - 180;
+      const aDiff = Math.abs(sDiff);
+      const c = document.getElementById('compass-circle');
+      const st = document.getElementById('compass-status');
 
-      if (absDiff <= 6) {
-        circle.style.borderColor = '#10b981';
-        circle.style.boxShadow = '0 0 38px rgba(16, 185, 129, 0.95)';
-        statusEl.innerText = '🎯 أنت الآن باتجاه القبلة تماماً! (الله أكبر)';
+      if (aDiff <= 6) {
+        c.style.borderColor = '#10b981';
+        c.style.boxShadow = '0 0 38px rgba(16, 185, 129, 0.95)';
+        st.innerText = '🎯 أنت الآن باتجاه القبلة تماماً! (الله أكبر)';
         if (navigator.vibrate && Date.now() - lastVibrateTime > 2500) {
           navigator.vibrate(80);
           lastVibrateTime = Date.now();
         }
       } else {
-        circle.style.borderColor = '#fbbf24';
-        circle.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.25)';
-        const turnDir = signedDiff > 0 ? 'لليمين ↻' : 'لليسار ↺';
-        statusEl.innerText = `أدر الهاتف ${turnDir} بمقدار ${Math.round(absDiff)}° لمحاذاة سهم القبلة`;
+        c.style.borderColor = '#fbbf24';
+        c.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.25)';
+        st.innerText = `أدر الهاتف ${sDiff > 0 ? 'لليمين ↻' : 'لليسار ↺'} بمقدار ${Math.round(aDiff)}°`;
       }
     }
 
-    // ================= 10. ركن الأطفال برسوم توضيحية شبه حقيقية =================
-    function buildKidSvg(sceneType) {
-      const commonDefs = `
-        <defs>
-          <radialGradient id="skin" cx="45%" cy="40%" r="60%">
-            <stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#eab308"/>
-          </radialGradient>
-          <linearGradient id="thobe" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/>
-          </linearGradient>
-          <linearGradient id="rug" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#064e3b"/>
-          </linearGradient>
-        </defs>
-      `;
-
-      const wuduScenes = {
-        hands: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <rect x="20" y="125" width="180" height="45" rx="8" fill="#94a3b8"/>
-          <path d="M170 25 H135 Q125 25 125 38 V52" fill="none" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
-          <path d="M125 54 Q118 85 122 115 M125 54 Q132 85 128 115" stroke="#38bdf8" stroke-width="4" fill="none"/>
-          <ellipse cx="98" cy="105" rx="26" ry="12" transform="rotate(-15 98 105)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <ellipse cx="145" cy="105" rx="26" ry="12" transform="rotate(15 145 105)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <circle cx="115" cy="92" r="3" fill="#0ea5e9"/><circle cx="132" cy="88" r="3.5" fill="#0ea5e9"/>
-        </svg>`,
-        mouth: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <circle cx="110" cy="78" r="38" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M74 62 Q110 32 146 62 Z" fill="#ffffff" stroke="#cbd5e1"/>
-          <circle cx="96" cy="74" r="3.5" fill="#1e293b"/><circle cx="124" cy="74" r="3.5" fill="#1e293b"/>
-          <path d="M103 94 Q110 100 117 94" stroke="#991b1b" stroke-width="2.5" fill="none"/>
-          <ellipse cx="115" cy="116" rx="24" ry="12" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M102 112 Q115 104 128 112" fill="#38bdf8" opacity="0.85"/>
-        </svg>`,
-        face: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <circle cx="110" cy="76" r="40" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M72 58 Q110 28 148 58 Z" fill="#ffffff" stroke="#cbd5e1"/>
-          <path d="M90 72 Q96 68 102 72 M118 72 Q124 68 130 72" stroke="#1e293b" stroke-width="2.5" fill="none"/>
-          <ellipse cx="80" cy="92" rx="14" ry="22" transform="rotate(-15 80 92)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <ellipse cx="140" cy="92" rx="14" ry="22" transform="rotate(15 140 92)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <circle cx="92" cy="112" r="3.5" fill="#0ea5e9"/><circle cx="128" cy="115" r="3.5" fill="#0ea5e9"/>
-        </svg>`,
-        arms: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <path d="M45 105 L125 85 L165 92" stroke="url(#skin)" stroke-width="24" stroke-linecap="round" fill="none"/>
-          <path d="M45 105 L125 85 L165 92" stroke="#b45309" stroke-width="1.5" fill="none"/>
-          <ellipse cx="118" cy="78" rx="22" ry="11" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <circle cx="95" cy="98" r="4" fill="#38bdf8"/><circle cx="135" cy="92" r="4" fill="#38bdf8"/>
-        </svg>`,
-        head: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <circle cx="110" cy="88" r="38" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M74 78 Q110 42 146 78" fill="#1e293b"/>
-          <ellipse cx="92" cy="54" rx="18" ry="9" transform="rotate(-20 92 54)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <ellipse cx="128" cy="54" rx="18" ry="9" transform="rotate(20 128 54)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <circle cx="96" cy="86" r="3" fill="#1e293b"/><circle cx="124" cy="86" r="3" fill="#1e293b"/>
-        </svg>`,
-        feet: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <path d="M95 35 V115 L145 125 Q155 128 152 136 H82 V35 Z" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <circle cx="112" cy="132" r="4" fill="#38bdf8"/><circle cx="132" cy="134" r="4" fill="#38bdf8"/>
-          <rect x="40" y="140" width="140" height="14" rx="6" fill="#0284c7" opacity="0.5"/>
-        </svg>`
-      };
-
-      const salahScenes = {
-        takbir: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <polygon points="55,165 165,165 150,125 70,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M88 68 L132 68 L138 142 L82 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
-          <circle cx="110" cy="46" r="18" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M93 38 Q110 22 127 38 Z" fill="#ffffff" stroke="#cbd5e1"/>
-          <path d="M88 74 L68 52" stroke="url(#thobe)" stroke-width="12" stroke-linecap="round"/>
-          <path d="M132 74 L152 52" stroke="url(#thobe)" stroke-width="12" stroke-linecap="round"/>
-          <circle cx="66" cy="48" r="7" fill="url(#skin)"/><circle cx="154" cy="48" r="7" fill="url(#skin)"/>
-        </svg>`,
-        qiyam: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <polygon points="55,165 165,165 150,125 70,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M88 68 L132 68 L138 142 L82 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
-          <circle cx="110" cy="46" r="18" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M93 38 Q110 22 127 38 Z" fill="#ffffff" stroke="#cbd5e1"/>
-          <path d="M88 74 Q92 92 112 90 M132 74 Q128 92 108 90" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" fill="none"/>
-          <ellipse cx="110" cy="90" rx="12" ry="6" fill="url(#skin)"/>
-        </svg>`,
-        ruku: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <polygon points="45,165 175,165 160,125 60,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M82 142 V84 H136" stroke="url(#thobe)" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
-          <path d="M128 84 V116" stroke="url(#thobe)" stroke-width="10" stroke-linecap="round"/>
-          <circle cx="128" cy="118" r="6" fill="url(#skin)"/>
-          <circle cx="152" cy="84" r="16" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M150 68 Q168 78 156 98 Z" fill="#ffffff" stroke="#cbd5e1"/>
-        </svg>`,
-        itidal: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <polygon points="55,165 165,165 150,125 70,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M88 68 L132 68 L138 142 L82 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
-          <circle cx="110" cy="46" r="18" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M93 38 Q110 22 127 38 Z" fill="#ffffff" stroke="#cbd5e1"/>
-          <path d="M86 72 L80 112 M134 72 L140 112" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
-        </svg>`,
-        sujood: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <polygon points="40,165 180,165 165,122 55,122" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M72 138 Q85 95 128 118 L145 138 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
-          <circle cx="152" cy="132" r="14" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M148 118 Q166 122 162 140 Z" fill="#ffffff"/>
-          <ellipse cx="136" cy="142" rx="10" ry="5" fill="url(#skin)"/>
-        </svg>`,
-        tashahhud: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
-          <polygon points="50,165 170,165 155,122 65,122" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
-          <path d="M88 74 L132 74 L142 142 L78 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
-          <circle cx="110" cy="52" r="17" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
-          <path d="M94 44 Q110 28 126 44 Z" fill="#ffffff" stroke="#cbd5e1"/>
-          <ellipse cx="128" cy="116" rx="11" ry="6" fill="url(#skin)"/>
-          <line x1="134" y1="114" x2="146" y2="108" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
-        </svg>`
-      };
-
-      return wuduScenes[sceneType] || salahScenes[sceneType] || salahScenes.qiyam;
-    }
-
+    // ================= 10. ركن الأطفال (فيديو تعليمي متحرك بالصوت والصورة) =================
     const kidsContent = {
       wudu: [
         { scene: 'hands', title: '1. النية وغسل الكفين', desc: 'أقول بسم الله، وأغسل يديّ إلى الرسغين ثلاث مرات.' },
@@ -1576,45 +2206,260 @@
       ]
     };
 
-    let currentKidsMode = 'wudu', currentKidIdx = 0;
+    let currentKidsMode = 'wudu';
+    let currentKidIdx = 0;
+    let kidVideoPlaying = false;
+    let kidAnimFrame = null;
+    let kidSceneStart = 0;
+    const SCENE_DURATION_MS = 6500;
+
+    function drawKidsVideoFrame(ts) {
+      const canvas = document.getElementById('kids-video-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!kidSceneStart) kidSceneStart = ts;
+      const elapsed = ts - kidSceneStart;
+      const t = ts * 0.004;
+
+      const bg = ctx.createLinearGradient(0, 0, 0, h);
+      bg.addColorStop(0, '#064e3b');
+      bg.addColorStop(0.65, '#047857');
+      bg.addColorStop(1, '#022c22');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+      ctx.beginPath();
+      ctx.arc(w / 2, 165, 95, Math.PI, 0);
+      ctx.fill();
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(415, 48, 16, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#064e3b';
+      ctx.beginPath();
+      ctx.arc(422, 44, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(0, 215, w, 55);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(90, 218, 300, 45);
+
+      const step = kidsContent[currentKidsMode][currentKidIdx];
+      const bob = Math.sin(t) * 3.5;
+
+      ctx.save();
+      ctx.translate(w / 2, 145 + bob);
+
+      if (step.scene === 'ruku') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-45, 10, 24, 65);
+        ctx.fillRect(-45, 5, 75, 26);
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(42, 18, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(42, 12, 18, Math.PI * 1.3, Math.PI * 0.3);
+        ctx.fill();
+      } else if (step.scene === 'sujood') {
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.ellipse(-10, 55, 48, 24, 0, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(44, 58, 15, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(-26, -15);
+        ctx.lineTo(26, -15);
+        ctx.lineTo(34, 72);
+        ctx.lineTo(-34, 72);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(0, -42, 24, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(0, -50, 23, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-8, -42, 2.8, 0, Math.PI * 2);
+        ctx.arc(8, -42, 2.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -34, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+
+        const wave = Math.sin(t * 2) * 8;
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        if (step.scene === 'takbir') {
+          ctx.beginPath();
+          ctx.moveTo(-24, -8);
+          ctx.lineTo(-44, -35 + wave * 0.4);
+          ctx.moveTo(24, -8);
+          ctx.lineTo(44, -35 + wave * 0.4);
+          ctx.stroke();
+        } else if (step.scene === 'qiyam') {
+          ctx.beginPath();
+          ctx.moveTo(-24, -8);
+          ctx.lineTo(6, 12);
+          ctx.moveTo(24, -8);
+          ctx.lineTo(-6, 12);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-24, -8);
+          ctx.lineTo(-14 + wave, 16);
+          ctx.moveTo(24, -8);
+          ctx.lineTo(14 - wave, 16);
+          ctx.stroke();
+        }
+
+        if (currentKidsMode === 'wudu') {
+          ctx.fillStyle = '#38bdf8';
+          for (let i = 0; i < 5; i++) {
+            const dy = ((ts * 0.09 + i * 28) % 65);
+            ctx.beginPath();
+            ctx.arc(-28 + i * 14, -15 + dy, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
+      ctx.fillRect(0, 0, w, 36);
+      ctx.fillStyle = '#fbbf24';
+      ctx.font = 'bold 16px Tajawal';
+      ctx.textAlign = 'center';
+      ctx.fillText(step.title, w / 2, 24);
+
+      if (kidVideoPlaying) {
+        const pct = Math.min(100, (elapsed / SCENE_DURATION_MS) * 100);
+        document.getElementById('kid-video-progress').style.width = pct + '%';
+        if (elapsed >= SCENE_DURATION_MS) {
+          kidSceneStart = ts;
+          if (currentKidIdx < kidsContent[currentKidsMode].length - 1) {
+            currentKidIdx++;
+            renderKidStep(true);
+          } else {
+            kidVideoPlaying = false;
+            document.getElementById('kid-play-btn').innerText = '▶️ إعادة الدرس';
+          }
+        }
+        kidAnimFrame = requestAnimationFrame(drawKidsVideoFrame);
+      }
+    }
+
+    function toggleKidsVideoPlay() {
+      kidVideoPlaying = !kidVideoPlaying;
+      document.getElementById('kid-play-btn').innerText = kidVideoPlaying ? '⏸️ إيقاف مؤقت' : '▶️ تشغيل الدرس';
+      if (kidVideoPlaying) {
+        kidSceneStart = performance.now();
+        speakKidStep();
+        kidAnimFrame = requestAnimationFrame(drawKidsVideoFrame);
+      } else {
+        cancelAnimationFrame(kidAnimFrame);
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function seekKidsVideo(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (rect.right - e.clientX) / rect.width));
+      const len = kidsContent[currentKidsMode].length;
+      currentKidIdx = Math.min(len - 1, Math.floor(ratio * len));
+      renderKidStep(kidVideoPlaying);
+    }
+
     function setKidsMode(mode) {
-      currentKidsMode = mode; currentKidIdx = 0;
+      currentKidsMode = mode;
+      currentKidIdx = 0;
       document.getElementById('btn-mode-wudu').className = mode === 'wudu' ? 'btn btn-pray' : 'btn btn-outline';
       document.getElementById('btn-mode-salah').className = mode === 'salah' ? 'btn btn-pray' : 'btn btn-outline';
-      renderKidStep();
+      renderKidStep(kidVideoPlaying);
     }
-    function renderKidStep() {
-      const step = kidsContent[currentKidsMode][currentKidIdx];
-      document.getElementById('kids-step-num').innerText = `الخطوة ${currentKidIdx + 1} من ${kidsContent[currentKidsMode].length}`;
-      document.getElementById('kids-illustration').innerHTML = buildKidSvg(step.scene);
+
+    function renderKidStep(autoSpeak = false) {
+      const list = kidsContent[currentKidsMode];
+      const step = list[currentKidIdx];
+      document.getElementById('kids-step-num').innerText = `المشهد ${currentKidIdx + 1} من ${list.length}`;
+      document.getElementById('kid-video-timer').innerText = `${currentKidIdx + 1}/${list.length}`;
+      document.getElementById('kid-video-progress').style.width = `${((currentKidIdx + 1) / list.length) * 100}%`;
       document.getElementById('kids-title').innerText = step.title;
       document.getElementById('kids-desc').innerText = step.desc;
+      kidSceneStart = performance.now();
+      drawKidsVideoFrame(kidSceneStart);
+      if (autoSpeak) speakKidStep();
     }
-    function nextKidStep() { if (currentKidIdx < kidsContent[currentKidsMode].length - 1) { currentKidIdx++; renderKidStep(); } }
-    function prevKidStep() { if (currentKidIdx > 0) { currentKidIdx--; renderKidStep(); } }
-    function speakKidStep() { const s = kidsContent[currentKidsMode][currentKidIdx]; speakArabicText(s.title + '. ' + s.desc, 0.92, false); }
+
+    function nextKidStep() {
+      if (currentKidIdx < kidsContent[currentKidsMode].length - 1) {
+        currentKidIdx++;
+        renderKidStep(kidVideoPlaying);
+      }
+    }
+
+    function prevKidStep() {
+      if (currentKidIdx > 0) {
+        currentKidIdx--;
+        renderKidStep(kidVideoPlaying);
+      }
+    }
+
+    function speakKidStep() {
+      const s = kidsContent[currentKidsMode][currentKidIdx];
+      speakArabicText(s.title + '. ' + s.desc, 0.92, false);
+    }
 
     // ================= 11. التثبيت والتشغيل =================
     const manifestObj = {
-      name: "رفيق الصلاة", short_name: "رفيق الصلاة", start_url: window.location.href,
-      display: "standalone", background_color: "#081611", theme_color: "#0f3d2e",
-      icons: [{ src: "https://cdn-icons-png.flaticon.com/512/2319/2319870.png", sizes: "512x512", type: "image/png" }]
+      name: 'رفيق الصلاة',
+      short_name: 'رفيق الصلاة',
+      start_url: window.location.href,
+      display: 'standalone',
+      background_color: '#081611',
+      theme_color: '#0f3d2e',
+      icons: [{ src: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png', sizes: '512x512', type: 'image/png' }]
     };
     document.getElementById('dynamic-manifest').href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/json' }));
 
     let deferredPrompt;
     const installBar = document.getElementById('install-bar');
     const cardInstallBtn = document.getElementById('card-install-btn');
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-    if (isStandalone) cardInstallBtn.style.display = 'none';
-
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) cardInstallBtn.style.display = 'none';
     window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault(); deferredPrompt = e; installBar.style.display = 'block';
+      e.preventDefault();
+      deferredPrompt = e;
+      installBar.style.display = 'block';
     });
 
     async function triggerInstallApp() {
       if (deferredPrompt) {
-        installBar.style.display = 'none'; deferredPrompt.prompt();
+        installBar.style.display = 'none';
+        deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === 'accepted') cardInstallBtn.style.display = 'none';
         deferredPrompt = null;
@@ -1627,22 +2472,19 @@
       registerAppServiceWorker();
       startBackgroundTimerWorker();
       checkInviteLink();
-
       document.getElementById('username-input').value = localStorage.getItem('user_name') || '';
       renderRoomsSelect();
       updateSalawatToggleUI();
 
-      document.getElementById('city-select').value = selectedCityKey;
+      document.getElementById('jordan-loc-select').value = selectedJordanMode;
+      changeJordanLocation();
+
       document.getElementById('muezzin-select').value = selectedMuezzinKey;
-      document.getElementById('header-city-name').innerText = `توقيت ${CITIES_CONFIG[selectedCityKey].name}`;
       document.getElementById('adhan-audio').src = MUEZZINS[selectedMuezzinKey].url;
 
       if (isTodayFriday()) document.getElementById('live-zekr').innerText = fridayAdhkar[0];
       updateLockScreenZekr(document.getElementById('live-zekr').innerText);
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        document.getElementById('notif-btn').innerText = '✅ الإشعارات والأذان مفعّلة';
-      }
+      if ('Notification' in window && Notification.permission === 'granted') document.getElementById('notif-btn').innerText = '✅ الإشعارات والأذان مفعّلة';
 
       updateQiblaDisplay();
       initQuran();
@@ -1651,7 +2493,10 @@
       setKidsMode('wudu');
       setInterval(updatePrayerSystem, 1000);
       updatePrayerSystem();
-      setupRealtimeSync();
+
+      fetchFriendsLogs();
+      sb.channel('public:prayer_logs').on('postgres_changes', { event: '*', schema: 'public', table: 'prayer_logs' }, () => fetchFriendsLogs()).subscribe();
+      initChatForRoom();
     });
   </script>
 </body>
