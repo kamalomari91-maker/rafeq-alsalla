@@ -263,17 +263,10 @@
     .compass-north {
       position: absolute;
       top: 8px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       color: #f87171;
-    }
-    .qibla-arrow {
-      font-size: 3.6rem;
-      transition: transform 0.1s linear;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      will-change: transform;
+      z-index: 1;
     }
 
     /* ركن الأطفال */
@@ -357,7 +350,7 @@
           <button class="btn btn-prayed" id="card-install-btn" onclick="triggerInstallApp()">📲 تثبيت التطبيق</button>
         </div>
         <div id="audio-status-note" style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
-          يتم نطق الأذكار صوتياً كل 10 دقائق في الخلفية بدون نغمات.
+          يتم نطق الأذكار صوتياً كل 10 دقائق ويظهر نص الذكر على شاشة الهاتف.
         </div>
       </div>
 
@@ -425,13 +418,15 @@
     <div id="tab-qibla" class="tab-content">
       <div class="card" style="text-align:center;">
         <h3 style="color:var(--gold); margin-bottom:6px;">🧭 بوصلة اتجاه القبلة</h3>
-        <p style="font-size:0.85rem; color:var(--text-muted);">ضع الهاتف بشكل أفقي وأدره حتى تشير الكعبة للأعلى</p>
+        <p style="font-size:0.85rem; color:var(--text-muted);">ضع الهاتف بشكل أفقي وأدره حتى يصبح المثلث الأحمر في الأعلى</p>
 
         <div class="compass-circle" id="compass-circle">
           <span class="compass-north">الشمال N</span>
-          <div class="qibla-arrow" id="qibla-arrow">
-            <span>⬆️</span>
-            <span>🕋</span>
+          <!-- الكعبة ثابتة في المركز لا تنقلب أبداً -->
+          <div style="font-size: 3.2rem; z-index: 2;">🕋</div>
+          <!-- المثلث الأحمر يدور حول الدائرة مشيراً لاتجاه القبلة -->
+          <div id="qibla-arrow" style="position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding-top: 6px; transition: transform 0.1s linear; will-change: transform;">
+            <span style="font-size: 2.1rem; filter: drop-shadow(0 0 6px #10b981);">🔺</span>
           </div>
         </div>
 
@@ -500,7 +495,7 @@
     const SUPABASE_KEY = 'sb_publishable_j7wlcG_zi4bUSLDH2olFfA_sAGbJ5du';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ================= 2. النطق الصوتي للأذكار و "صلي على محمد" =================
+    // ================= 2. النطق الصوتي للأذكار و "صلي على محمد" وتحديث إشعار الشاشة =================
     let audioNotificationsEnabled = localStorage.getItem('audio_enabled') === 'true';
     let wakeLock = null;
     let backgroundKeepAliveStarted = false;
@@ -519,8 +514,24 @@
       } catch (e) {}
     }
 
-    // إبقاء جلسة الصوت نشطة في الخلفية ليتمكن المتصفح من قراءة الأذكار والأذان في الخلفية
-    function startBackgroundAudioKeepAlive() {
+    // تحديث عنوان الإشعار النظامي على شاشة القفل وشريط الإشعارات بنص الذكر نفسه
+    function updateMediaSessionZekr(zekrText) {
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: zekrText,
+            artist: '🌿 رفيق الصلاة - ذكر',
+            album: 'الأذكار اليومية',
+            artwork: [
+              { src: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png', sizes: '512x512', type: 'image/png' }
+            ]
+          });
+        } catch (e) {}
+      }
+    }
+
+    function startBackgroundAudioKeepAlive(initialZekr) {
+      if (initialZekr) updateMediaSessionZekr(initialZekr);
       if (backgroundKeepAliveStarted) return;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -530,7 +541,7 @@
 
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        gain.gain.value = 0.0001; // تردد صامت غير مسموع يبقي المتصفح نشطاً في الخلفية
+        gain.gain.value = 0.0001;
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
@@ -540,7 +551,8 @@
 
     // صوت "صلي على محمد" مع كل نقرة على أزرار البرنامج
     document.addEventListener('click', (event) => {
-      startBackgroundAudioKeepAlive();
+      const currentZekr = document.getElementById('live-zekr').innerText;
+      startBackgroundAudioKeepAlive(currentZekr);
       const btn = event.target.closest('button');
       if (!btn) return;
       if (btn.disabled || btn.dataset.noSalawat === 'true') return;
@@ -582,7 +594,6 @@
 
     let zekrIdx = parseInt(localStorage.getItem('last_zekr_idx') || '0', 10);
 
-    // قراءة الأذكار صوتياً بدون نغمة + إرسال إشعار على شاشة الهاتف
     function triggerZekrAlert() {
       const activeList = isTodayFriday() ? fridayAdhkar : regularAdhkar;
       zekrIdx = (zekrIdx + 1) % activeList.length;
@@ -592,9 +603,12 @@
       const currentText = activeList[zekrIdx];
       document.getElementById('live-zekr').innerText = currentText;
 
+      // تحديث عنوان الإشعار النظامي بنص الذكر
+      updateMediaSessionZekr(currentText);
       // قراءة الذكر بالصوت العربي مباشرة بدون أي نغمة
       speakArabicText(currentText, 0.92);
-      sendBrowserNotification("🌿 رفيق الصلاة - ذكر", currentText, false);
+      // إرسال إشعار منبثق يحمل نص الذكر
+      sendBrowserNotification(currentText, "🌿 رفيق الصلاة - ذكر كل 10 دقائق", false);
     }
 
     function testZekrNotification() {
@@ -608,7 +622,9 @@
     setInterval(() => {
       const activeList = isTodayFriday() ? fridayAdhkar : regularAdhkar;
       const tickerIdx = Math.floor(Date.now() / 12000) % activeList.length;
-      document.getElementById('live-zekr').innerText = activeList[tickerIdx];
+      const text = activeList[tickerIdx];
+      document.getElementById('live-zekr').innerText = text;
+      updateMediaSessionZekr(text);
     }, 12000);
 
     function checkTenMinuteZekrTimer() {
@@ -878,7 +894,7 @@
       audioNotificationsEnabled = true;
       localStorage.setItem('audio_enabled', 'true');
       localStorage.setItem('last_zekr_time', String(Date.now()));
-      startBackgroundAudioKeepAlive();
+      startBackgroundAudioKeepAlive(document.getElementById('live-zekr').innerText);
 
       if ('Notification' in window) {
         await Notification.requestPermission();
@@ -925,7 +941,8 @@
         badge: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
         tag: 'rafeeq-zekr-' + Date.now(),
         renotify: true,
-        silent: !withSound
+        silent: !withSound,
+        requireInteraction: false
       };
 
       if (navigator.serviceWorker && navigator.serviceWorker.controller) {
@@ -1030,7 +1047,7 @@
       resetTasbeeh();
     }
 
-    // ================= 8. بوصلة القبلة الدقيقة 100% =================
+    // ================= 8. بوصلة القبلة الدقيقة (الكعبة ثابتة والسهم يدور) =================
     let targetQiblaAngle = 160.8;
     let compassActive = false;
 
@@ -1121,16 +1138,12 @@
     function handleCompassEvent(event) {
       let heading = null;
 
-      // 1. أجهزة آيفون iOS
       if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
         heading = event.webkitCompassHeading;
-      }
-      // 2. أجهزة أندرويد Chrome (مع تصحيح زاوية الشاشة)
-      else if (typeof event.alpha === 'number' && !isNaN(event.alpha)) {
-        const screenAngle = (screen.orientation && typeof screen.orientation.angle === 'number')
-          ? screen.orientation.angle
-          : (typeof window.orientation === 'number' ? window.orientation : 0);
-        heading = (360 - event.alpha + screenAngle) % 360;
+      } else if (event.absolute === true && typeof event.alpha === 'number' && !isNaN(event.alpha)) {
+        heading = (360 - event.alpha) % 360;
+      } else if (typeof event.alpha === 'number' && !isNaN(event.alpha)) {
+        heading = (360 - event.alpha) % 360;
       }
 
       if (heading === null || isNaN(heading)) return;
@@ -1150,7 +1163,7 @@
       } else {
         circle.style.borderColor = '#fbbf24';
         circle.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.25)';
-        statusEl.innerText = `✅ البوصلة تعمل: أدر الهاتف حتى يصبح السهم للأعلى (${Math.round(diff)}° متبقية).`;
+        statusEl.innerText = `✅ أدر الهاتف حتى يصبح المثلث الأحمر في الأعلى (${Math.round(diff)}° متبقية).`;
       }
     }
 
@@ -1286,6 +1299,8 @@
       if (isTodayFriday()) {
         document.getElementById('live-zekr').innerText = fridayAdhkar[0];
       }
+
+      updateMediaSessionZekr(document.getElementById('live-zekr').innerText);
 
       if (Notification.permission === 'granted') {
         document.getElementById('notif-btn').innerText = '✅ قراءة الأذكار والأذان مفعّلة';
