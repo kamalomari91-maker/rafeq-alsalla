@@ -25,7 +25,7 @@
       --primary: #10b981;
       --primary-dark: #065f46;
       --gold: #fbbf24;
-      --bg-overlay: rgba(8, 22, 17, 0.85);
+      --bg-overlay: rgba(8, 22, 17, 0.86);
       --card-bg: rgba(255, 255, 255, 0.08);
       --card-border: rgba(255, 255, 255, 0.15);
       --text-main: #f8fafc;
@@ -44,18 +44,32 @@
     }
 
     /* شريط الأذكار العلوي الدائم */
-    .zekr-ticker {
-      background: linear-gradient(90deg, #064e3b, #047857);
-      padding: 10px 14px;
-      text-align: center;
-      font-size: 0.92rem;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
+    .top-header-sticky {
       position: sticky;
       top: 0;
       z-index: 100;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .zekr-ticker {
+      background: linear-gradient(90deg, #064e3b, #047857);
+      padding: 9px 14px;
+      text-align: center;
+      font-size: 0.92rem;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.35);
     }
     .zekr-ticker .label { color: var(--gold); font-weight: 800; }
+
+    /* شريط الدعاء أسفل الذكر */
+    .dua-banner {
+      background: rgba(5, 25, 19, 0.96);
+      color: var(--gold);
+      text-align: center;
+      padding: 6px 12px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      letter-spacing: 0.3px;
+    }
 
     /* شريط التثبيت */
     .install-bar {
@@ -67,7 +81,6 @@
       font-weight: 800;
       font-size: 0.9rem;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
     }
 
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
@@ -139,7 +152,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
     .btn:active { transform: scale(0.97); }
     .btn-pray { background: var(--primary); color: #fff; }
@@ -158,16 +171,31 @@
     }
 
     /* الأصدقاء */
-    .friends-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .prayer-log-group {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 8px;
+    }
+    .prayer-log-title {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .friends-grid { display: flex; flex-wrap: wrap; gap: 6px; }
     .friend-badge {
       background: rgba(16, 185, 129, 0.22);
       border: 1px solid var(--primary);
-      padding: 6px 12px;
+      padding: 5px 10px;
       border-radius: 20px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     /* التبويبات السفلية */
@@ -219,8 +247,8 @@
 
     /* البوصلة */
     .compass-circle {
-      width: 220px;
-      height: 220px;
+      width: 230px;
+      height: 230px;
       border-radius: 50%;
       border: 4px solid var(--gold);
       margin: 18px auto;
@@ -231,9 +259,19 @@
       background: radial-gradient(circle, rgba(16,185,129,0.22), rgba(0,0,0,0.65));
       box-shadow: 0 0 25px rgba(251, 191, 36, 0.2);
     }
+    .compass-north {
+      position: absolute;
+      top: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #f87171;
+    }
     .qibla-arrow {
       font-size: 3.6rem;
-      transition: transform 0.15s ease-out;
+      transition: transform 0.12s ease-out;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     /* ركن الأطفال */
@@ -249,7 +287,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.9);
+      background: rgba(0,0,0,0.92);
       z-index: 999;
       align-items: center;
       justify-content: center;
@@ -260,15 +298,24 @@
 </head>
 <body>
 
-  <!-- شريط الأذكار الدائم في أعلى الشاشة -->
-  <div class="zekr-ticker">
-    <span class="label">🌿 ذكر: </span><span id="live-zekr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</span>
+  <!-- الشريط العلوي الثابت: الأذكار + الدعاء -->
+  <div class="top-header-sticky">
+    <div class="zekr-ticker">
+      <span class="label">🌿 ذكر: </span><span id="live-zekr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</span>
+    </div>
+    <div class="dua-banner">🤲 ادعولي و لوالدي بالرحمه 🤲</div>
   </div>
 
   <!-- شريط تثبيت التطبيق -->
   <div class="install-bar" id="install-bar" onclick="triggerInstallApp()">📲 اضغط هنا لتثبيت التطبيق على هاتفك</div>
 
   <div class="container">
+
+    <!-- تنبيه خاص بيوم الجمعة وسورة الكهف -->
+    <div class="card" id="friday-banner" style="display:none; background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(6, 78, 59, 0.8)); border: 1px solid var(--gold); text-align:center;">
+      <div style="font-weight:800; color:var(--gold); font-size:1.05rem; margin-bottom:6px;">🕌 جمعة مباركة! لا تنسَ قراءة سورة الكهف والإكثار من الصلاة على النبي ﷺ</div>
+      <button class="btn btn-prayed" onclick="playSurahKahfNow()">▶️ تشغيل سورة الكهف الآن</button>
+    </div>
 
     <!-- ==================== 1. التبويب الرئيسي: الصلاة والأصدقاء ==================== -->
     <div id="tab-home" class="tab-content active">
@@ -288,7 +335,7 @@
       <!-- الساعة والتاريخ الميلادي والهجري -->
       <div class="card header-box">
         <div>
-          <div style="font-size:0.82rem; color:var(--primary); font-weight:700;">📍 توقيت الأردن (الأوقاف)</div>
+          <div style="font-size:0.82rem; color:var(--primary); font-weight:700;">📍 <span id="header-city-name">توقيت الأردن (الأوقاف)</span></div>
           <div class="live-clock" id="clock">00:00:00</div>
         </div>
         <div class="dates-box">
@@ -302,9 +349,12 @@
         <div style="font-size:0.92rem; color:var(--text-muted);">الصلاة القادمة: <strong id="next-prayer-name" style="color:var(--gold); font-size:1.05rem;">--</strong></div>
         <div class="countdown-timer" id="countdown">00:00:00</div>
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
-          <button class="btn btn-outline" id="notif-btn" onclick="enableNotificationsAndAudio()">🔔 تفعيل صوت الأذان والإشعارات</button>
+          <button class="btn btn-outline" id="notif-btn" onclick="enableNotificationsAndAudio()">🔔 تفعيل صوت الأذان والأذكار</button>
           <button class="btn btn-outline" onclick="testAdhanSound()">🔊 تجربة الأذان</button>
           <button class="btn btn-prayed" id="card-install-btn" onclick="triggerInstallApp()">📲 تثبيت التطبيق</button>
+        </div>
+        <div id="audio-status-note" style="font-size:0.76rem; color:var(--text-muted); margin-top:8px;">
+          اضغط على زر التفعيل مرة واحدة ليصلك تنبيه صوتي للأذكار والأذان تلقائياً.
         </div>
       </div>
 
@@ -314,14 +364,14 @@
         <div id="prayers-list"></div>
       </div>
 
-      <!-- لوحة متابعة الأصدقاء اللحظية -->
+      <!-- لوحة متابعة الأصدقاء اللحظية لكل صلاة -->
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <h3 style="font-size:0.98rem; color:var(--primary);">🤝 أصدقاء صلّوا (<span id="current-prayer-label">--</span>)</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <h3 style="font-size:1rem; color:var(--primary);">🤝 سجل صلوات الأصدقاء اليوم</h3>
           <button class="btn btn-pray" style="padding:6px 12px; font-size:0.82rem;" onclick="shareApp()">دعوة صديق 🔗</button>
         </div>
-        <div class="friends-grid" id="friends-sync-list">
-          <span style="font-size:0.85rem; color:var(--text-muted);">في انتظار تسجيل أول صلاة...</span>
+        <div id="friends-all-prayers-list">
+          <span style="font-size:0.85rem; color:var(--text-muted);">جاري تحميل سجل الصلوات...</span>
         </div>
       </div>
     </div>
@@ -333,10 +383,10 @@
         <div style="display:flex; gap:8px; margin-bottom:8px;">
           <select id="surah-select" onchange="loadSurah()"></select>
           <select id="reciter-select" onchange="updateAudioSource()">
-            <option value="ar.alafasy">مشاري العفاسي</option>
-            <option value="ar.minshawi">محمد صديق المنشاوي</option>
-            <option value="ar.husary">محمود خليل الحصري</option>
-            <option value="ar.abdurrahmaansudais">عبدالرحمن السديس</option>
+            <option value="alafasy">مشاري العفاسي</option>
+            <option value="minshawi">محمد صديق المنشاوي</option>
+            <option value="husary">محمود خليل الحصري</option>
+            <option value="sudais">عبدالرحمن السديس</option>
           </select>
         </div>
 
@@ -372,17 +422,23 @@
     <div id="tab-qibla" class="tab-content">
       <div class="card" style="text-align:center;">
         <h3 style="color:var(--gold); margin-bottom:6px;">🧭 بوصلة اتجاه القبلة</h3>
-        <p style="font-size:0.85rem; color:var(--text-muted);">ضع الهاتف بشكل أفقي وقم بتدويره حتى تستقر الكعبة أمامك</p>
+        <p style="font-size:0.85rem; color:var(--text-muted);">ضع الهاتف بشكل أفقي وقم بتدويره حتى تشير الكعبة للأعلى</p>
 
         <div class="compass-circle" id="compass-circle">
-          <div class="qibla-arrow" id="qibla-arrow">🕋</div>
+          <span class="compass-north">الشمال N</span>
+          <div class="qibla-arrow" id="qibla-arrow">
+            <span>⬆️</span>
+            <span>🕋</span>
+          </div>
         </div>
 
-        <div style="font-size:0.95rem; line-height:1.9; background:rgba(0,0,0,0.25); padding:12px; border-radius:12px;">
-          <div>زاوية القبلة من الشمال: <strong id="qibla-deg" style="color:var(--gold);">160.8°</strong></div>
-          <div>الإحداثيات: <strong id="coords-text" dir="ltr">31.9539° N, 35.9106° E</strong></div>
+        <div style="font-size:0.95rem; line-height:1.9; background:rgba(0,0,0,0.28); padding:12px; border-radius:12px; text-align:right;">
+          <div>📍 موقعك الحالي: <strong id="location-name-text" style="color:var(--primary);">عمّان، الأردن (اضغط لتحديث موقعك)</strong></div>
+          <div>🧭 زاوية القبلة من الشمال: <strong id="qibla-deg" style="color:var(--gold);">160.8°</strong></div>
+          <div>🌐 الإحداثيات: <strong id="coords-text" dir="ltr">31.9539° N, 35.9106° E</strong></div>
+          <div id="compass-status" style="font-size:0.82rem; color:var(--gold); margin-top:4px;"></div>
         </div>
-        <button class="btn btn-pray" style="margin-top:14px; width:100%;" onclick="initQiblaCompass()">📍 تفعيل البوصلة والموقع الدقيق GPS</button>
+        <button class="btn btn-pray" style="margin-top:14px; width:100%;" onclick="initQiblaCompass()">📍 تحديد موقعي واسم المنطقة وتشغيل البوصلة</button>
       </div>
     </div>
 
@@ -416,7 +472,7 @@
   <div class="adhan-modal" id="adhan-modal">
     <div class="card" style="max-width:360px; width:100%; border:2px solid var(--gold); background:#07241b;">
       <div style="font-size:3.2rem;">🕌</div>
-      <h2 style="color:var(--gold); margin:10px 0;">حان الآن موعد صلاة <span id="modal-prayer-name"></span></h2>
+      <h2 style="color:var(--gold); margin:10px 0;">حان الآن موعد <span id="modal-prayer-name"></span></h2>
       <p style="margin-bottom:20px; color:var(--text-muted);">حيّ على الصلاة .. حيّ على الفلاح</p>
       <button class="btn btn-pray" style="width:100%; padding:14px; font-size:1.1rem;" onclick="stopAdhan()">إيقاف صوت الأذان 🔇</button>
     </div>
@@ -438,18 +494,20 @@
     // ================= 1. إعداد Supabase =================
     const SUPABASE_URL = 'https://ccyxjutlvukrjmclnekl.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_j7wlcG_zi4bUSLDH2olFfA_sAGbJ5du';
-
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ================= 2. التنقل والأذكار المستمرة =================
+    // ================= 2. التنقل والأذكار الصوتية والمرئية =================
+    let audioNotificationsEnabled = false;
+    let wakeLock = null;
+
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
     }
 
-    const adhkarList = [
+    const regularAdhkar = [
       "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
       "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ",
       "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
@@ -457,25 +515,82 @@
       "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
       "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ"
     ];
-    let zekrIdx = 0;
-    setInterval(() => {
-      zekrIdx = (zekrIdx + 1) % adhkarList.length;
-      document.getElementById('live-zekr').innerText = adhkarList[zekrIdx];
-    }, 7000);
 
-    // ================= 3. مواقيت الصلاة (توقيت الأردن - الأوقاف) =================
-    const coords = new adhan.Coordinates(31.9539, 35.9106); // الأردن
+    const fridayAdhkar = [
+      "🕌 يوم الجمعة: لا تنسوا قراءة سورة الكهف، فهي نور ما بين الجمعتين",
+      "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ فِي الْأَوَّلِينَ وَالْآخِرِينَ",
+      "📖 قراءة سورة الكهف يوم الجمعة تضيء لك ما بين الجمعتين",
+      "🤲 في يوم الجمعة ساعة إجابة، فأكثروا من الدعاء والاستغفار",
+      "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ"
+    ];
+
+    function isTodayFriday() {
+      return new Date().getDay() === 5;
+    }
+
+    function playZekrChime() {
+      if (!audioNotificationsEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25); // A5
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.6);
+      } catch (e) {}
+    }
+
+    let zekrIdx = 0;
+    let zekrTickCounter = 0;
+    setInterval(() => {
+      const activeList = isTodayFriday() ? fridayAdhkar : regularAdhkar;
+      zekrIdx = (zekrIdx + 1) % activeList.length;
+      const currentText = activeList[zekrIdx];
+      document.getElementById('live-zekr').innerText = currentText;
+
+      // إرسال إشعار ذكر على شاشة الهاتف مع صوت كل 15 دقيقة (90 دورة * 10 ثوانٍ)
+      zekrTickCounter++;
+      if (zekrTickCounter >= 90) {
+        zekrTickCounter = 0;
+        playZekrChime();
+        sendBrowserNotification("🌿 تذكير بذكر الله", currentText);
+      }
+    }, 10000);
+
+    // ================= 3. مواقيت الصلاة (مع دعم صلاة الجمعة) =================
+    let userLat = 31.9539;
+    let userLon = 35.9106;
+    let coords = new adhan.Coordinates(userLat, userLon);
     const params = adhan.CalculationMethod.MuslimWorldLeague();
     params.fajrAngle = 18;
     params.ishaAngle = 18;
 
+    function getPrayerNameAr(key) {
+      if (key === 'dhuhr' && isTodayFriday()) return 'صلاة الجمعة';
+      const names = {
+        fajr: 'الفجر',
+        sunrise: 'الشروق',
+        dhuhr: 'الظهر',
+        asr: 'العصر',
+        maghrib: 'المغرب',
+        isha: 'العشاء'
+      };
+      return names[key] || key;
+    }
+
     const prayerMeta = {
-      fajr:    { ar: 'الفجر',   icon: '🌅', isFard: true },
-      sunrise: { ar: 'الشروق',  icon: '☀️', isFard: false },
-      dhuhr:   { ar: 'الظهر',   icon: '🌞', isFard: true },
-      asr:     { ar: 'العصر',   icon: '🌤️', isFard: true },
-      maghrib: { ar: 'المغرب',  icon: '🌇', isFard: true },
-      isha:    { ar: 'العشاء',  icon: '🌙', isFard: true }
+      fajr:    { icon: '🌅', isFard: true },
+      sunrise: { icon: '☀️', isFard: false },
+      dhuhr:   { icon: '🕌', isFard: true },
+      asr:     { icon: '🌤️', isFard: true },
+      maghrib: { icon: '🌇', isFard: true },
+      isha:    { icon: '🌙', isFard: true }
     };
 
     let currentActivePrayer = 'fajr';
@@ -490,7 +605,9 @@
 
     function updatePrayerSystem() {
       const now = new Date();
+      const friday = isTodayFriday();
 
+      document.getElementById('friday-banner').style.display = friday ? 'block' : 'none';
       document.getElementById('clock').innerText = now.toLocaleTimeString('ar-JO', { hour12: true });
       document.getElementById('gregorian-date').innerText = now.toLocaleDateString('ar-JO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
       document.getElementById('hijri-date').innerText = new Intl.DateTimeFormat('ar-SA-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(now);
@@ -499,21 +616,17 @@
       const current = prayerTimes.currentPrayer();
       const next = prayerTimes.nextPrayer();
 
-      const prevActive = currentActivePrayer;
       if (current !== adhan.Prayer.None && current !== adhan.Prayer.Sunrise) {
         currentActivePrayer = current;
       }
-      if (prevActive !== currentActivePrayer) {
-        fetchFriendsLogs();
-      }
-      document.getElementById('current-prayer-label').innerText = prayerMeta[currentActivePrayer]?.ar || 'الفجر';
 
       let nextPrayerKey = next !== adhan.Prayer.None ? next : 'fajr';
       let nextPrayerTime = next !== adhan.Prayer.None
         ? prayerTimes.timeForPrayer(next)
         : new adhan.PrayerTimes(coords, new Date(now.getTime() + 86400000), params).fajr;
 
-      document.getElementById('next-prayer-name').innerText = prayerMeta[nextPrayerKey].ar;
+      const nextNameAr = getPrayerNameAr(nextPrayerKey);
+      document.getElementById('next-prayer-name').innerText = nextNameAr;
 
       const diffMs = nextPrayerTime - now;
       const hrs = Math.floor(diffMs / 3600000);
@@ -525,13 +638,14 @@
       // تنبيه قبل الصلاة بساعة
       if (hrs === 1 && mins === 0 && secs === 0 && lastNotifiedKey !== `pre_${nextPrayerKey}`) {
         lastNotifiedKey = `pre_${nextPrayerKey}`;
-        sendBrowserNotification(`اقترب موعد صلاة ${prayerMeta[nextPrayerKey].ar}`, "بقي ساعة واحدة على دخول وقت الصلاة.");
+        playZekrChime();
+        sendBrowserNotification(`اقترب موعد ${nextNameAr}`, "بقي ساعة واحدة على دخول وقت الصلاة.");
       }
 
-      // الأذان عند دخول وقت الصلاة
-      if (hrs === 0 && mins === 0 && secs === 0 && prayerMeta[nextPrayerKey].isFard && lastNotifiedKey !== `adhan_${nextPrayerKey}`) {
+      // الأذان التلقائي عند دخول وقت الصلاة
+      if (hrs === 0 && mins === 0 && secs <= 1 && prayerMeta[nextPrayerKey].isFard && lastNotifiedKey !== `adhan_${nextPrayerKey}`) {
         lastNotifiedKey = `adhan_${nextPrayerKey}`;
-        triggerAdhan(prayerMeta[nextPrayerKey].ar);
+        triggerAdhan(nextNameAr);
       }
 
       renderPrayersList(prayerTimes, now);
@@ -549,13 +663,14 @@
         const hasEntered = now >= pTime;
         const isCurrent = (key === currentActivePrayer);
         const isDone = myPrayed[key];
+        const labelAr = getPrayerNameAr(key);
 
         html += `
           <div class="prayer-row ${isCurrent ? 'active-prayer' : ''}">
             <div class="prayer-info">
               <div class="prayer-icon">${meta.icon}</div>
               <div>
-                <div class="prayer-name">${meta.ar}</div>
+                <div class="prayer-name">${labelAr}</div>
                 <div class="prayer-time">${timeStr}</div>
               </div>
             </div>
@@ -574,7 +689,7 @@
       listEl.innerHTML = html;
     }
 
-    // ================= 4. المزامنة اللحظية ورابط الدعوة التلقائي =================
+    // ================= 4. المزامنة اللحظية وسجل جميع الصلوات =================
     function checkInviteLink() {
       const urlParams = new URLSearchParams(window.location.search);
       const invitedRoom = urlParams.get('room');
@@ -609,7 +724,7 @@
       localStorage.setItem('prayed_' + todayKey, JSON.stringify(myPrayed));
       updatePrayerSystem();
 
-      const { error } = await supabaseClient.from('prayer_logs').upsert({
+      await supabaseClient.from('prayer_logs').upsert({
         room_code: roomCode,
         user_name: userName,
         prayer_name: prayerKey,
@@ -617,14 +732,11 @@
         completed_at: new Date().toISOString()
       });
 
-      if (error) {
-        console.error('Supabase insert error:', error.message);
-      }
       fetchFriendsLogs();
     }
 
     async function fetchFriendsLogs() {
-      const container = document.getElementById('friends-sync-list');
+      const container = document.getElementById('friends-all-prayers-list');
       const roomCode = localStorage.getItem('room_code') || 'jordan1';
       const todayKey = getLocalDateKey();
 
@@ -633,7 +745,6 @@
         .select('*')
         .eq('room_code', roomCode)
         .eq('prayer_date', todayKey)
-        .eq('prayer_name', currentActivePrayer)
         .order('completed_at', { ascending: true });
 
       if (error) {
@@ -641,17 +752,34 @@
         return;
       }
 
-      if (!data || data.length === 0) {
-        container.innerHTML = `<span style="font-size:0.85rem; color:var(--text-muted);">كن أول من يصلي ${prayerMeta[currentActivePrayer].ar} في مجموعتك (${roomCode})!</span>`;
-        return;
+      const fardKeys = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+      let html = '';
+
+      for (const pKey of fardKeys) {
+        const pLogs = (data || []).filter(row => row.prayer_name === pKey);
+        const pTitle = getPrayerNameAr(pKey);
+        html += `
+          <div class="prayer-log-group">
+            <div class="prayer-log-title">
+              <span>${prayerMeta[pKey].icon} ${pTitle}</span>
+              <span style="font-size:0.78rem; color:var(--text-muted);">${pLogs.length} مصلّين</span>
+            </div>
+            <div class="friends-grid">
+              ${pLogs.length > 0
+                ? pLogs.map(row => {
+                    const time = row.completed_at
+                      ? new Date(row.completed_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })
+                      : '';
+                    return `<div class="friend-badge">✅ <strong>${row.user_name}</strong> <span style="font-size:0.72rem; opacity:0.85;">(${time})</span></div>`;
+                  }).join('')
+                : `<span style="font-size:0.78rem; color:var(--text-muted);">لم يسجل أحد صلاة ${pTitle} بعد</span>`
+              }
+            </div>
+          </div>
+        `;
       }
 
-      container.innerHTML = data.map(row => {
-        const time = row.completed_at
-          ? new Date(row.completed_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' })
-          : '';
-        return `<div class="friend-badge">✅ <strong>${row.user_name}</strong> <span style="font-size:0.75rem; opacity:0.85;">(${time})</span></div>`;
-      }).join('');
+      container.innerHTML = html;
     }
 
     function setupRealtimeSync() {
@@ -680,22 +808,35 @@
     }
 
     // ================= 5. صوت الأذان والإشعارات =================
-    function enableNotificationsAndAudio() {
-      if ('Notification' in window) Notification.requestPermission();
+    async function enableNotificationsAndAudio() {
+      audioNotificationsEnabled = true;
+      if ('Notification' in window) {
+        await Notification.requestPermission();
+      }
       const audio = document.getElementById('adhan-audio');
       audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
-      document.getElementById('notif-btn').innerText = '✅ الصوت والإشعارات مفعّلة';
+      playZekrChime();
+
+      if ('wakeLock' in navigator) {
+        try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+      }
+
+      document.getElementById('notif-btn').innerText = '✅ الأذان والأذكار الصوتية مفعّلة';
+      document.getElementById('audio-status-note').innerText = 'تم تفعيل الصوت والإشعارات! سيؤذن التطبيق تلقائياً عند كل صلاة ويذكّرك بالأذكار.';
+      sendBrowserNotification("رفيق الصلاة", "تم تفعيل إشعارات الأذان والأذكار بنجاح.");
     }
 
     function testAdhanSound() {
-      triggerAdhan(prayerMeta[currentActivePrayer]?.ar || 'الظهر');
+      triggerAdhan(getPrayerNameAr(currentActivePrayer));
     }
 
     function triggerAdhan(prayerNameAr) {
       document.getElementById('modal-prayer-name').innerText = prayerNameAr;
       document.getElementById('adhan-modal').style.display = 'flex';
-      document.getElementById('adhan-audio').play().catch(() => {});
-      sendBrowserNotification(`حان الآن موعد صلاة ${prayerNameAr}`, "اضغط لإيقاف الأذان أو تسجيل صلاتك.");
+      const adhanEl = document.getElementById('adhan-audio');
+      adhanEl.currentTime = 0;
+      adhanEl.play().catch(() => {});
+      sendBrowserNotification(`🕌 حان الآن موعد ${prayerNameAr}`, "حيّ على الصلاة .. حيّ على الفلاح");
     }
 
     function stopAdhan() {
@@ -707,31 +848,50 @@
 
     function sendBrowserNotification(title, body) {
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification(title, { body: body, icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png' });
+        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then(reg => {
+            reg.showNotification(title, {
+              body: body,
+              icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
+              vibrate: [200, 100, 200]
+            });
+          });
+        } else {
+          new Notification(title, { body: body, icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png' });
+        }
       }
     }
 
-    // ================= 6. القرآن الكريم =================
+    // ================= 6. القرآن الكريم (إصلاح جميع القراء + سورة الكهف يوم الجمعة) =================
+    const reciterServers = {
+      alafasy:  'https://server8.mp3quran.net/afs/',
+      minshawi: 'https://server10.mp3quran.net/minsh/',
+      husary:   'https://server13.mp3quran.net/husr/',
+      sudais:   'https://server11.mp3quran.net/sds/'
+    };
+
     async function initQuran() {
       const select = document.getElementById('surah-select');
       try {
         const res = await fetch('https://api.alquran.cloud/v1/surah');
         const json = await res.json();
         select.innerHTML = json.data.map(s => `<option value="${s.number}">${s.number}. ${s.name} (${s.numberOfAyahs} آية)</option>`).join('');
-        const savedSurah = localStorage.getItem('last_surah') || '1';
-        select.value = savedSurah;
-        loadSurah();
+
+        // يوم الجمعة يفتح سورة الكهف (رقم 18) تلقائياً
+        const defaultSurah = isTodayFriday() ? '18' : (localStorage.getItem('last_surah') || '1');
+        select.value = defaultSurah;
+        await loadSurah(isTodayFriday());
       } catch (e) {
         document.getElementById('quran-display').innerText = 'يرجى التأكد من الاتصال بالإنترنت لتحميل السور.';
       }
     }
 
-    async function loadSurah() {
+    async function loadSurah(autoPlay = false) {
       const surahNum = document.getElementById('surah-select').value || '1';
       localStorage.setItem('last_surah', surahNum);
       const display = document.getElementById('quran-display');
       display.innerText = 'جاري تحميل الآيات...';
-      updateAudioSource();
+      updateAudioSource(autoPlay);
 
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}`);
@@ -742,10 +902,22 @@
       }
     }
 
-    function updateAudioSource() {
-      const surahNum = document.getElementById('surah-select').value || '1';
+    function updateAudioSource(autoPlay = false) {
+      const surahNum = String(document.getElementById('surah-select').value || '1').padStart(3, '0');
       const reciter = document.getElementById('reciter-select').value;
-      document.getElementById('quran-audio').src = `https://cdn.islamic.network/quran/audio-surah/128/${reciter}/${surahNum}.mp3`;
+      const baseServer = reciterServers[reciter] || reciterServers.alafasy;
+      const audioPlayer = document.getElementById('quran-audio');
+      audioPlayer.src = `${baseServer}${surahNum}.mp3`;
+      if (autoPlay) {
+        audioPlayer.play().catch(() => {});
+      }
+    }
+
+    function playSurahKahfNow() {
+      const quranNavBtn = document.querySelectorAll('.nav-item')[1];
+      switchTab('quran', quranNavBtn);
+      document.getElementById('surah-select').value = '18';
+      loadSurah(true);
     }
 
     // ================= 7. المناسبات الإسلامية والمسبحة =================
@@ -782,37 +954,84 @@
       resetTasbeeh();
     }
 
-    // ================= 8. بوصلة القبلة =================
+    // ================= 8. بوصلة القبلة واسم الموقع الجغرافي =================
     let targetQiblaAngle = 160.8;
 
+    async function fetchLocationName(lat, lon) {
+      const locEl = document.getElementById('location-name-text');
+      const headerLocEl = document.getElementById('header-city-name');
+      locEl.innerText = 'جاري تحديد اسم المنطقة...';
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`);
+        const data = await res.json();
+        const addr = data.address || {};
+        const city = addr.city || addr.town || addr.village || addr.state || 'الأردن';
+        const area = addr.suburb || addr.neighbourhood || addr.county || '';
+        const fullName = area ? `${area}، ${city}` : city;
+        locEl.innerText = fullName;
+        headerLocEl.innerText = `توقيت ${fullName}`;
+      } catch (e) {
+        locEl.innerText = 'تم تحديد الإحداثيات بنجاح';
+      }
+    }
+
     function initQiblaCompass() {
+      const statusEl = document.getElementById('compass-status');
+      statusEl.innerText = 'جاري طلب الموقع الجغرافي وحساس البوصلة...';
+
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
-          const lat = pos.coords.latitude;
-          const lon = pos.coords.longitude;
-          document.getElementById('coords-text').innerText = `${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
-          targetQiblaAngle = adhan.Qibla(new adhan.Coordinates(lat, lon));
+          userLat = pos.coords.latitude;
+          userLon = pos.coords.longitude;
+          coords = new adhan.Coordinates(userLat, userLon);
+          document.getElementById('coords-text').innerText = `${userLat.toFixed(4)}° N, ${userLon.toFixed(4)}° E`;
+          targetQiblaAngle = adhan.Qibla(coords);
           document.getElementById('qibla-deg').innerText = targetQiblaAngle.toFixed(1) + '°';
-        });
+          fetchLocationName(userLat, userLon);
+          updatePrayerSystem();
+        }, () => {
+          statusEl.innerText = '⚠️ يرجى السماح بالوصول للموقع (GPS) من إعدادات المتصفح.';
+        }, { enableHighAccuracy: true });
       }
 
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(state => {
-          if (state === 'granted') window.addEventListener('deviceorientation', handleOrientation);
+          if (state === 'granted') {
+            window.addEventListener('deviceorientation', handleOrientation, true);
+            statusEl.innerText = '✅ البوصلة نشطة: حرك الهاتف بشكل رقم 8 لمعايرتها.';
+          }
+        }).catch(() => {
+          statusEl.innerText = '⚠️ تعذر تفعيل حساس البوصلة على هذا الجهاز.';
         });
       } else {
-        window.addEventListener('deviceorientationabsolute', handleOrientation);
-        window.addEventListener('deviceorientation', handleOrientation);
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        statusEl.innerText = '✅ البوصلة نشطة: حرّك الهاتف بشكل أفقي لمعرفة الاتجاه.';
       }
     }
 
     function handleOrientation(event) {
-      let heading = event.webkitCompassHeading || (event.alpha != null ? (360 - event.alpha) : null);
-      if (heading != null) {
-        const rotation = targetQiblaAngle - heading;
+      let heading = null;
+      if (typeof event.webkitCompassHeading === 'number') {
+        heading = event.webkitCompassHeading;
+      } else if (event.absolute === true && typeof event.alpha === 'number') {
+        heading = (360 - event.alpha) % 360;
+      } else if (typeof event.alpha === 'number') {
+        heading = (360 - event.alpha) % 360;
+      }
+
+      if (heading !== null && !isNaN(heading)) {
+        const rotation = (targetQiblaAngle - heading + 360) % 360;
         document.getElementById('qibla-arrow').style.transform = `rotate(${rotation}deg)`;
-        const diff = Math.abs(((rotation + 180) % 360) - 180);
-        document.getElementById('compass-circle').style.borderColor = diff < 8 ? '#10b981' : '#fbbf24';
+        const diff = Math.min(rotation, 360 - rotation);
+        const circle = document.getElementById('compass-circle');
+        if (diff < 8) {
+          circle.style.borderColor = '#10b981';
+          circle.style.boxShadow = '0 0 30px rgba(16, 185, 129, 0.7)';
+        } else {
+          circle.style.borderColor = '#fbbf24';
+          circle.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.2)';
+        }
       }
     }
 
@@ -877,7 +1096,7 @@
       speechSynthesis.speak(utterance);
     }
 
-    // ================= 10. تفعيل التثبيت كـ تطبيق (أندرويد + آيفون) =================
+    // ================= 10. تفعيل التثبيت كـ تطبيق =================
     const manifestObj = {
       name: "رفيق الصلاة - الأردن",
       short_name: "رفيق الصلاة",
@@ -891,7 +1110,13 @@
     document.getElementById('dynamic-manifest').href = URL.createObjectURL(manifestBlob);
 
     if ('serviceWorker' in navigator) {
-      const swCode = `self.addEventListener('fetch', function(event) {});`;
+      const swCode = `
+        self.addEventListener('fetch', function(event) {});
+        self.addEventListener('notificationclick', function(event) {
+          event.notification.close();
+          event.waitUntil(clients.openWindow('/'));
+        });
+      `;
       const swBlob = new Blob([swCode], { type: 'application/javascript' });
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
     }
@@ -941,6 +1166,11 @@
       checkInviteLink();
       document.getElementById('username-input').value = localStorage.getItem('user_name') || '';
       document.getElementById('room-input').value = localStorage.getItem('room_code') || 'jordan1';
+
+      if (isTodayFriday()) {
+        document.getElementById('live-zekr').innerText = fridayAdhkar[0];
+      }
+
       initQuran();
       renderEvents();
       setKidsMode('wudu');
