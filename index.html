@@ -435,7 +435,7 @@
 
         <div style="font-size:0.95rem; line-height:1.9; background:rgba(0,0,0,0.28); padding:12px; border-radius:12px; text-align:right;">
           <div>📍 موقعك الحالي: <strong id="location-name-text" style="color:var(--primary);">عمّان، الأردن (اضغط لتحديث موقعك)</strong></div>
-          <div>🧭 زاوية القبلة من الشمال: <strong id="qibla-deg" style="color:var(--gold);">160.8°</strong></div>
+          <div>🧭 زاوية القبلة من الشمال: <strong id="qibla-deg" style="color:var(--gold);">160.8° (الجنوب الشرقي)</strong></div>
           <div>🌐 الإحداثيات: <strong id="coords-text" dir="ltr">31.9539° N, 35.9106° E</strong></div>
           <div id="compass-status" style="font-size:0.82rem; color:var(--gold); margin-top:4px;"></div>
         </div>
@@ -500,7 +500,7 @@
     // ================= 2. التنقل والأذكار كل 10 دقائق بالضبط =================
     let audioNotificationsEnabled = localStorage.getItem('audio_enabled') === 'true';
     let wakeLock = null;
-    const TEN_MINUTES_MS = 10 * 60 * 1000; // 10 دقائق بالملي ثانية
+    const TEN_MINUTES_MS = 10 * 60 * 1000;
 
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -545,9 +545,9 @@
         osc1.type = 'sine';
         osc2.type = 'triangle';
 
-        osc1.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
-        osc1.frequency.setValueAtTime(659.25, ctx.currentTime + 0.18); // E5
-        osc1.frequency.setValueAtTime(783.99, ctx.currentTime + 0.36); // G5
+        osc1.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc1.frequency.setValueAtTime(659.25, ctx.currentTime + 0.18);
+        osc1.frequency.setValueAtTime(783.99, ctx.currentTime + 0.36);
 
         osc2.frequency.setValueAtTime(523.25, ctx.currentTime);
         osc2.frequency.setValueAtTime(659.25, ctx.currentTime + 0.18);
@@ -592,7 +592,6 @@
       }
     }
 
-    // تحديث الشريط العلوي كل 12 ثانية + فحص مرور 10 دقائق بالوقت الفعلي
     setInterval(() => {
       const activeList = isTodayFriday() ? fridayAdhkar : regularAdhkar;
       const tickerIdx = Math.floor(Date.now() / 12000) % activeList.length;
@@ -611,7 +610,6 @@
       }
     }
 
-    // فحص مرور الـ 10 دقائق كل 5 ثوانٍ وعند عودة فتح شاشة الهاتف
     setInterval(checkTenMinuteZekrTimer, 5000);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -692,14 +690,12 @@
       document.getElementById('countdown').innerText =
         `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
 
-      // تنبيه قبل الصلاة بساعة
       if (hrs === 1 && mins === 0 && secs <= 2 && lastNotifiedKey !== `pre_${nextPrayerKey}`) {
         lastNotifiedKey = `pre_${nextPrayerKey}`;
         playZekrChime();
         sendBrowserNotification(`اقترب موعد ${nextNameAr}`, "بقي ساعة واحدة على دخول وقت الصلاة.", true);
       }
 
-      // الأذان التلقائي عند دخول وقت الصلاة
       if (hrs === 0 && mins === 0 && secs <= 2 && prayerMeta[nextPrayerKey].isFard && lastNotifiedKey !== `adhan_${nextPrayerKey}`) {
         lastNotifiedKey = `adhan_${nextPrayerKey}`;
         triggerAdhan(nextNameAr);
@@ -1020,8 +1016,15 @@
       resetTasbeeh();
     }
 
-    // ================= 8. بوصلة القبلة واسم الموقع الجغرافي =================
+    // ================= 8. بوصلة القبلة واسم الموقع الجغرافي (نسخة محسّنة) =================
     let targetQiblaAngle = 160.8;
+    let compassActive = false;
+    let hasAbsoluteSensor = false;
+
+    function getDirectionNameAr(deg) {
+      const dirs = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
+      return dirs[Math.round(deg / 45) % 8];
+    }
 
     async function fetchLocationName(lat, lon) {
       const locEl = document.getElementById('location-name-text');
@@ -1041,9 +1044,17 @@
       }
     }
 
+    function updateQiblaDisplay() {
+      const dirName = getDirectionNameAr(targetQiblaAngle);
+      document.getElementById('qibla-deg').innerText = `${targetQiblaAngle.toFixed(1)}° (${dirName})`;
+      if (!compassActive) {
+        document.getElementById('qibla-arrow').style.transform = `rotate(${targetQiblaAngle}deg)`;
+      }
+    }
+
     function initQiblaCompass() {
       const statusEl = document.getElementById('compass-status');
-      statusEl.innerText = 'جاري طلب الموقع الجغرافي وحساس البوصلة...';
+      statusEl.innerText = 'جاري تحديد الموقع وحساس البوصلة...';
 
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
@@ -1052,52 +1063,75 @@
           coords = new adhan.Coordinates(userLat, userLon);
           document.getElementById('coords-text').innerText = `${userLat.toFixed(4)}° N, ${userLon.toFixed(4)}° E`;
           targetQiblaAngle = adhan.Qibla(coords);
-          document.getElementById('qibla-deg').innerText = targetQiblaAngle.toFixed(1) + '°';
+          updateQiblaDisplay();
           fetchLocationName(userLat, userLon);
           updatePrayerSystem();
         }, () => {
-          statusEl.innerText = '⚠️ يرجى السماح بالوصول للموقع (GPS) من إعدادات المتصفح.';
-        }, { enableHighAccuracy: true });
+          statusEl.innerText = '⚠️ يرجى تفعيل الموقع (GPS) في الهاتف أو السماح للمتصفح بالوصول للموقع.';
+        }, { enableHighAccuracy: true, timeout: 10000 });
       }
 
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(state => {
           if (state === 'granted') {
-            window.addEventListener('deviceorientation', handleOrientation, true);
-            statusEl.innerText = '✅ البوصلة نشطة: حرك الهاتف بشكل رقم 8 لمعايرتها.';
+            window.addEventListener('deviceorientation', handleIosOrientation, true);
+            statusEl.innerText = '✅ البوصلة تعمل: ضع الهاتف بشكل أفقي وقم بتدويره.';
+          } else {
+            statusEl.innerText = '⚠️ تم رفض إذن البوصلة.';
           }
         }).catch(() => {
-          statusEl.innerText = '⚠️ تعذر تفعيل حساس البوصلة على هذا الجهاز.';
+          statusEl.innerText = '⚠️ تعذر تشغيل حساس البوصلة.';
         });
       } else {
-        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-        window.addEventListener('deviceorientation', handleOrientation, true);
-        statusEl.innerText = '✅ البوصلة نشطة: حرّك الهاتف بشكل أفقي لمعرفة الاتجاه.';
+        window.addEventListener('deviceorientationabsolute', handleAndroidAbsolute, true);
+        window.addEventListener('deviceorientation', handleAndroidFallback, true);
+
+        setTimeout(() => {
+          if (!compassActive) {
+            statusEl.innerHTML = `⚠️ حساس البوصلة غير مستجيب في هذا المتصفح. اتجاه القبلة من الشمال هو: <strong>${targetQiblaAngle.toFixed(1)}° (${getDirectionNameAr(targetQiblaAngle)})</strong>`;
+          }
+        }, 2500);
       }
     }
 
-    function handleOrientation(event) {
-      let heading = null;
-      if (typeof event.webkitCompassHeading === 'number') {
-        heading = event.webkitCompassHeading;
-      } else if (event.absolute === true && typeof event.alpha === 'number') {
-        heading = (360 - event.alpha) % 360;
-      } else if (typeof event.alpha === 'number') {
-        heading = (360 - event.alpha) % 360;
+    function handleIosOrientation(event) {
+      if (typeof event.webkitCompassHeading === 'number' && !isNaN(event.webkitCompassHeading)) {
+        compassActive = true;
+        applyCompassRotation(event.webkitCompassHeading);
       }
+    }
 
-      if (heading !== null && !isNaN(heading)) {
-        const rotation = (targetQiblaAngle - heading + 360) % 360;
-        document.getElementById('qibla-arrow').style.transform = `rotate(${rotation}deg)`;
-        const diff = Math.min(rotation, 360 - rotation);
-        const circle = document.getElementById('compass-circle');
-        if (diff < 8) {
-          circle.style.borderColor = '#10b981';
-          circle.style.boxShadow = '0 0 30px rgba(16, 185, 129, 0.7)';
-        } else {
-          circle.style.borderColor = '#fbbf24';
-          circle.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.2)';
-        }
+    function handleAndroidAbsolute(event) {
+      if (typeof event.alpha === 'number' && !isNaN(event.alpha)) {
+        hasAbsoluteSensor = true;
+        compassActive = true;
+        const heading = (360 - event.alpha) % 360;
+        applyCompassRotation(heading);
+      }
+    }
+
+    function handleAndroidFallback(event) {
+      if (hasAbsoluteSensor) return;
+      if (typeof event.alpha === 'number' && !isNaN(event.alpha)) {
+        compassActive = true;
+        const heading = (360 - event.alpha) % 360;
+        applyCompassRotation(heading);
+      }
+    }
+
+    function applyCompassRotation(heading) {
+      document.getElementById('compass-status').innerText = '✅ البوصلة نشطة: أدر الهاتف حتى يصبح السهم للأعلى (اللون الأخضر).';
+      const rotation = (targetQiblaAngle - heading + 360) % 360;
+      document.getElementById('qibla-arrow').style.transform = `rotate(${rotation}deg)`;
+
+      const diff = Math.min(rotation, 360 - rotation);
+      const circle = document.getElementById('compass-circle');
+      if (diff <= 10) {
+        circle.style.borderColor = '#10b981';
+        circle.style.boxShadow = '0 0 35px rgba(16, 185, 129, 0.85)';
+      } else {
+        circle.style.borderColor = '#fbbf24';
+        circle.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.2)';
       }
     }
 
@@ -1241,6 +1275,7 @@
         document.getElementById('notif-btn').innerText = '✅ الأذان والأذكار (كل 10 دقائق) مفعّلة';
       }
 
+      updateQiblaDisplay();
       initQuran();
       renderEvents();
       setKidsMode('wudu');
