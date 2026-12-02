@@ -6,8 +6,8 @@
   <title>رفيق الصلاة - الأردن</title>
   <meta name="theme-color" content="#0f3d2e" />
 
-  <!-- إعدادات PWA مدمجة لتعمل مباشرة على GitHub Pages بدون ملفات إضافية -->
-  <link rel="manifest" href='data:application/manifest+json,{"name":"رفيق الصلاة - الأردن","short_name":"رفيق الصلاة","start_url":".","display":"standalone","background_color":"#081611","theme_color":"#0f3d2e","icons":[{"src":"https://cdn-icons-png.flaticon.com/512/2319/2319870.png","sizes":"512x512","type":"image/png"}]}' />
+  <!-- إعدادات PWA والتثبيت على أندرويد وآيفون -->
+  <link id="dynamic-manifest" rel="manifest" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="رفيق الصلاة" />
@@ -62,11 +62,12 @@
       display: none;
       background: var(--gold);
       color: #064e3b;
-      padding: 9px 14px;
+      padding: 10px 14px;
       text-align: center;
       font-weight: 800;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
     }
 
     .container { max-width: 600px; margin: 0 auto; padding: 14px; }
@@ -265,7 +266,7 @@
   </div>
 
   <!-- شريط تثبيت التطبيق -->
-  <div class="install-bar" id="install-bar">📲 اضغط هنا لتثبيت التطبيق على هاتفك</div>
+  <div class="install-bar" id="install-bar" onclick="triggerInstallApp()">📲 اضغط هنا لتثبيت التطبيق على هاتفك</div>
 
   <div class="container">
 
@@ -303,6 +304,7 @@
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
           <button class="btn btn-outline" id="notif-btn" onclick="enableNotificationsAndAudio()">🔔 تفعيل صوت الأذان والإشعارات</button>
           <button class="btn btn-outline" onclick="testAdhanSound()">🔊 تجربة الأذان</button>
+          <button class="btn btn-prayed" id="card-install-btn" onclick="triggerInstallApp()">📲 تثبيت التطبيق</button>
         </div>
       </div>
 
@@ -875,11 +877,61 @@
       speechSynthesis.speak(utterance);
     }
 
-    // ================= 10. شريط التثبيت للآيفون =================
+    // ================= 10. تفعيل التثبيت كـ تطبيق (أندرويد + آيفون) =================
+    const manifestObj = {
+      name: "رفيق الصلاة - الأردن",
+      short_name: "رفيق الصلاة",
+      start_url: window.location.href,
+      display: "standalone",
+      background_color: "#081611",
+      theme_color: "#0f3d2e",
+      icons: [{ src: "https://cdn-icons-png.flaticon.com/512/2319/2319870.png", sizes: "512x512", type: "image/png" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+    document.getElementById('dynamic-manifest').href = URL.createObjectURL(manifestBlob);
+
+    if ('serviceWorker' in navigator) {
+      const swCode = `self.addEventListener('fetch', function(event) {});`;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    let deferredPrompt;
     const installBar = document.getElementById('install-bar');
+    const cardInstallBtn = document.getElementById('card-install-btn');
+
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    if (isStandalone) {
+      cardInstallBtn.style.display = 'none';
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBar.style.display = 'block';
+    });
+
+    async function triggerInstallApp() {
+      if (deferredPrompt) {
+        installBar.style.display = 'none';
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          cardInstallBtn.style.display = 'none';
+        }
+        deferredPrompt = null;
+      } else {
+        const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
+        if (isIos) {
+          alert('لتثبيت التطبيق على الآيفون:\n1. اضغط على زر المشاركة (⬆️) في أسفل متصفح Safari.\n2. اختر "إضافة إلى الصفحة الرئيسية" (Add to Home Screen).');
+        } else {
+          alert('لتثبيت التطبيق على الأندرويد:\n1. اضغط على النقاط الثلاث (⋮) في أعلى متصفح Chrome.\n2. اختر "تثبيت التطبيق" أو "الإضافة إلى الشاشة الرئيسية".');
+        }
+      }
+    }
+
     const isIos = /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase());
-    const isInStandaloneMode = ('standalone' in window.navigator) && window.navigator.standalone;
-    if (isIos && !isInStandaloneMode) {
+    if (isIos && !isStandalone) {
       installBar.style.display = 'block';
       installBar.innerText = '📲 لتثبيت التطبيق على الآيفون: اضغط زر المشاركة (⬆️) ثم "إضافة إلى الصفحة الرئيسية"';
     }
