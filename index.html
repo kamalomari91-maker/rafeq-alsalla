@@ -152,7 +152,7 @@
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
     .btn:active { transform: scale(0.97); }
     .btn-pray { background: var(--primary); color: #fff; }
@@ -351,10 +351,11 @@
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
           <button class="btn btn-outline" id="notif-btn" onclick="enableNotificationsAndAudio()">🔔 تفعيل صوت الأذان والأذكار</button>
           <button class="btn btn-outline" onclick="testAdhanSound()">🔊 تجربة الأذان</button>
+          <button class="btn btn-outline" onclick="testZekrNotification()">🌿 تجربة إشعار ذكر</button>
           <button class="btn btn-prayed" id="card-install-btn" onclick="triggerInstallApp()">📲 تثبيت التطبيق</button>
         </div>
-        <div id="audio-status-note" style="font-size:0.76rem; color:var(--text-muted); margin-top:8px;">
-          اضغط على زر التفعيل مرة واحدة ليصلك تنبيه صوتي للأذكار والأذان تلقائياً.
+        <div id="audio-status-note" style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+          يصل إشعار ذكر تلقائياً على شاشة الهاتف مع صوت كل 10 دقائق.
         </div>
       </div>
 
@@ -496,9 +497,10 @@
     const SUPABASE_KEY = 'sb_publishable_j7wlcG_zi4bUSLDH2olFfA_sAGbJ5du';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ================= 2. التنقل والأذكار الصوتية والمرئية =================
-    let audioNotificationsEnabled = false;
+    // ================= 2. التنقل والأذكار كل 10 دقائق بالضبط =================
+    let audioNotificationsEnabled = localStorage.getItem('audio_enabled') === 'true';
     let wakeLock = null;
+    const TEN_MINUTES_MS = 10 * 60 * 1000; // 10 دقائق بالملي ثانية
 
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -513,7 +515,8 @@
       "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ",
       "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
       "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ",
-      "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ"
+      "حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ",
+      "رَبِّ اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ"
     ];
 
     const fridayAdhkar = [
@@ -529,39 +532,93 @@
     }
 
     function playZekrChime() {
-      if (!audioNotificationsEnabled) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume();
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
-        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.25); // A5
-        gain.gain.setValueAtTime(0.15, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
-        osc.connect(gain);
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+
+        osc1.frequency.setValueAtTime(523.25, ctx.currentTime); // C5
+        osc1.frequency.setValueAtTime(659.25, ctx.currentTime + 0.18); // E5
+        osc1.frequency.setValueAtTime(783.99, ctx.currentTime + 0.36); // G5
+
+        osc2.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc2.frequency.setValueAtTime(659.25, ctx.currentTime + 0.18);
+        osc2.frequency.setValueAtTime(783.99, ctx.currentTime + 0.36);
+
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.9);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
         gain.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.6);
+
+        osc1.start();
+        osc2.start();
+        osc1.stop(ctx.currentTime + 0.9);
+        osc2.stop(ctx.currentTime + 0.9);
       } catch (e) {}
     }
 
-    let zekrIdx = 0;
-    let zekrTickCounter = 0;
-    setInterval(() => {
+    let zekrIdx = parseInt(localStorage.getItem('last_zekr_idx') || '0', 10);
+
+    function triggerZekrAlert() {
       const activeList = isTodayFriday() ? fridayAdhkar : regularAdhkar;
       zekrIdx = (zekrIdx + 1) % activeList.length;
+      localStorage.setItem('last_zekr_idx', String(zekrIdx));
+      localStorage.setItem('last_zekr_time', String(Date.now()));
+
       const currentText = activeList[zekrIdx];
       document.getElementById('live-zekr').innerText = currentText;
 
-      // إرسال إشعار ذكر على شاشة الهاتف مع صوت كل 15 دقيقة (90 دورة * 10 ثوانٍ)
-      zekrTickCounter++;
-      if (zekrTickCounter >= 90) {
-        zekrTickCounter = 0;
-        playZekrChime();
-        sendBrowserNotification("🌿 تذكير بذكر الله", currentText);
+      playZekrChime();
+      sendBrowserNotification("🌿 رفيق الصلاة - ذكر", currentText, true);
+    }
+
+    function testZekrNotification() {
+      if ('Notification' in window && Notification.permission !== 'granted') {
+        Notification.requestPermission().then(perm => {
+          if (perm === 'granted') triggerZekrAlert();
+        });
+      } else {
+        triggerZekrAlert();
       }
-    }, 10000);
+    }
+
+    // تحديث الشريط العلوي كل 12 ثانية + فحص مرور 10 دقائق بالوقت الفعلي
+    setInterval(() => {
+      const activeList = isTodayFriday() ? fridayAdhkar : regularAdhkar;
+      const tickerIdx = Math.floor(Date.now() / 12000) % activeList.length;
+      document.getElementById('live-zekr').innerText = activeList[tickerIdx];
+    }, 12000);
+
+    function checkTenMinuteZekrTimer() {
+      const lastTime = parseInt(localStorage.getItem('last_zekr_time') || '0', 10);
+      const now = Date.now();
+      if (!lastTime) {
+        localStorage.setItem('last_zekr_time', String(now));
+        return;
+      }
+      if (now - lastTime >= TEN_MINUTES_MS) {
+        triggerZekrAlert();
+      }
+    }
+
+    // فحص مرور الـ 10 دقائق كل 5 ثوانٍ وعند عودة فتح شاشة الهاتف
+    setInterval(checkTenMinuteZekrTimer, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkTenMinuteZekrTimer();
+        updatePrayerSystem();
+      }
+    });
 
     // ================= 3. مواقيت الصلاة (مع دعم صلاة الجمعة) =================
     let userLat = 31.9539;
@@ -636,14 +693,14 @@
         `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
 
       // تنبيه قبل الصلاة بساعة
-      if (hrs === 1 && mins === 0 && secs === 0 && lastNotifiedKey !== `pre_${nextPrayerKey}`) {
+      if (hrs === 1 && mins === 0 && secs <= 2 && lastNotifiedKey !== `pre_${nextPrayerKey}`) {
         lastNotifiedKey = `pre_${nextPrayerKey}`;
         playZekrChime();
-        sendBrowserNotification(`اقترب موعد ${nextNameAr}`, "بقي ساعة واحدة على دخول وقت الصلاة.");
+        sendBrowserNotification(`اقترب موعد ${nextNameAr}`, "بقي ساعة واحدة على دخول وقت الصلاة.", true);
       }
 
       // الأذان التلقائي عند دخول وقت الصلاة
-      if (hrs === 0 && mins === 0 && secs <= 1 && prayerMeta[nextPrayerKey].isFard && lastNotifiedKey !== `adhan_${nextPrayerKey}`) {
+      if (hrs === 0 && mins === 0 && secs <= 2 && prayerMeta[nextPrayerKey].isFard && lastNotifiedKey !== `adhan_${nextPrayerKey}`) {
         lastNotifiedKey = `adhan_${nextPrayerKey}`;
         triggerAdhan(nextNameAr);
       }
@@ -807,23 +864,24 @@
       }
     }
 
-    // ================= 5. صوت الأذان والإشعارات =================
+    // ================= 5. صوت الأذان والإشعارات على شاشة الهاتف =================
     async function enableNotificationsAndAudio() {
       audioNotificationsEnabled = true;
+      localStorage.setItem('audio_enabled', 'true');
+      localStorage.setItem('last_zekr_time', String(Date.now()));
+
       if ('Notification' in window) {
         await Notification.requestPermission();
       }
       const audio = document.getElementById('adhan-audio');
       audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
-      playZekrChime();
 
       if ('wakeLock' in navigator) {
         try { wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
       }
 
-      document.getElementById('notif-btn').innerText = '✅ الأذان والأذكار الصوتية مفعّلة';
-      document.getElementById('audio-status-note').innerText = 'تم تفعيل الصوت والإشعارات! سيؤذن التطبيق تلقائياً عند كل صلاة ويذكّرك بالأذكار.';
-      sendBrowserNotification("رفيق الصلاة", "تم تفعيل إشعارات الأذان والأذكار بنجاح.");
+      document.getElementById('notif-btn').innerText = '✅ الأذان والأذكار (كل 10 دقائق) مفعّلة';
+      triggerZekrAlert();
     }
 
     function testAdhanSound() {
@@ -836,7 +894,7 @@
       const adhanEl = document.getElementById('adhan-audio');
       adhanEl.currentTime = 0;
       adhanEl.play().catch(() => {});
-      sendBrowserNotification(`🕌 حان الآن موعد ${prayerNameAr}`, "حيّ على الصلاة .. حيّ على الفلاح");
+      sendBrowserNotification(`🕌 حان الآن موعد ${prayerNameAr}`, "حيّ على الصلاة .. حيّ على الفلاح", true);
     }
 
     function stopAdhan() {
@@ -846,23 +904,32 @@
       document.getElementById('adhan-modal').style.display = 'none';
     }
 
-    function sendBrowserNotification(title, body) {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-          navigator.serviceWorker.ready.then(reg => {
-            reg.showNotification(title, {
-              body: body,
-              icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
-              vibrate: [200, 100, 200]
-            });
-          });
-        } else {
-          new Notification(title, { body: body, icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png' });
-        }
+    function sendBrowserNotification(title, body, withSound = true) {
+      if (!('Notification' in window)) return;
+      if (Notification.permission !== 'granted') return;
+
+      const options = {
+        body: body,
+        icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
+        badge: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
+        tag: 'rafeeq-zekr-' + Date.now(),
+        renotify: true,
+        silent: !withSound,
+        vibrate: [250, 100, 250]
+      };
+
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(reg => {
+          reg.showNotification(title, options);
+        }).catch(() => {
+          new Notification(title, options);
+        });
+      } else {
+        new Notification(title, options);
       }
     }
 
-    // ================= 6. القرآن الكريم (إصلاح جميع القراء + سورة الكهف يوم الجمعة) =================
+    // ================= 6. القرآن الكريم =================
     const reciterServers = {
       alafasy:  'https://server8.mp3quran.net/afs/',
       minshawi: 'https://server10.mp3quran.net/minsh/',
@@ -877,7 +944,6 @@
         const json = await res.json();
         select.innerHTML = json.data.map(s => `<option value="${s.number}">${s.number}. ${s.name} (${s.numberOfAyahs} آية)</option>`).join('');
 
-        // يوم الجمعة يفتح سورة الكهف (رقم 18) تلقائياً
         const defaultSurah = isTodayFriday() ? '18' : (localStorage.getItem('last_surah') || '1');
         select.value = defaultSurah;
         await loadSurah(isTodayFriday());
@@ -1171,12 +1237,17 @@
         document.getElementById('live-zekr').innerText = fridayAdhkar[0];
       }
 
+      if (Notification.permission === 'granted') {
+        document.getElementById('notif-btn').innerText = '✅ الأذان والأذكار (كل 10 دقائق) مفعّلة';
+      }
+
       initQuran();
       renderEvents();
       setKidsMode('wudu');
       setInterval(updatePrayerSystem, 1000);
       updatePrayerSystem();
       setupRealtimeSync();
+      checkTenMinuteZekrTimer();
     });
   </script>
 </body>
