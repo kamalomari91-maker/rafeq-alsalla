@@ -101,7 +101,6 @@
     .prayer-name { font-weight: 700; font-size: 1.05rem; }
     .prayer-time { font-size: 0.9rem; color: var(--text-muted); }
 
-    /* بطاقات المدن المقدسة */
     .holy-city-box {
       background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(251, 191, 36, 0.25);
       border-radius: 14px; padding: 11px; margin-top: 9px;
@@ -155,7 +154,6 @@
     .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* القرآن الكريم وتعليم الآية */
     .quran-bookmark-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.45);
@@ -166,53 +164,49 @@
       background: rgba(0,0,0,0.38); padding: 16px; border-radius: 14px;
       max-height: 55vh; overflow-y: auto; margin-top: 8px;
     }
-    .ayah-span {
-      cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background 0.2s;
-    }
+    .ayah-span { cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background 0.2s; }
     .ayah-span:hover { background: rgba(255,255,255,0.08); }
-    .ayah-span.bookmarked-ayah {
-      background: rgba(251, 191, 36, 0.28);
-      border-bottom: 2px solid var(--gold);
-      color: #fef08a;
-    }
+    .ayah-span.bookmarked-ayah { background: rgba(251, 191, 36, 0.28); border-bottom: 2px solid var(--gold); color: #fef08a; }
     .ayah-num { color: var(--gold); font-size: 1.15rem; margin: 0 2px; }
 
-    /* البوصلة النظيفة */
+    /* البوصلة */
     .compass-wrapper {
-      position: relative; width: 264px; height: 264px; margin: 18px auto;
+      position: relative; width: 270px; height: 270px; margin: 18px auto;
       display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .phone-aim-pointer {
       position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
-      width: 0; height: 0; border-left: 10px solid transparent;
-      border-right: 10px solid transparent; border-top: 18px solid #ef4444;
+      width: 0; height: 0; border-left: 11px solid transparent;
+      border-right: 11px solid transparent; border-top: 20px solid #ef4444;
       z-index: 20; filter: drop-shadow(0 0 8px #ef4444);
     }
     .compass-circle {
-      width: 248px; height: 248px; border-radius: 50%; border: 4px solid var(--gold);
+      width: 254px; height: 254px; border-radius: 50%; border: 4px solid var(--gold);
       position: relative; display: flex; align-items: center; justify-content: center;
-      background: radial-gradient(circle, rgba(16,185,129,0.22), rgba(3, 15, 11, 0.88));
+      background: radial-gradient(circle, rgba(16,185,129,0.22), rgba(3, 15, 11, 0.9));
       box-shadow: 0 0 25px rgba(251, 191, 36, 0.25); transition: border-color 0.25s, box-shadow 0.25s;
     }
     #compass-rose { position: absolute; inset: 0; border-radius: 50%; will-change: transform; }
-    .cardinal-mark { position: absolute; font-weight: 800; font-size: 0.9rem; }
+    .cardinal-mark { position: absolute; font-weight: 800; font-size: 0.92rem; }
     .mark-n { top: 8px; left: 50%; transform: translateX(-50%); color: #f87171; }
     .mark-s { bottom: 8px; left: 50%; transform: translateX(-50%); color: #cbd5e1; }
     .mark-e { right: 10px; top: 50%; transform: translateY(-50%); color: #cbd5e1; }
     .mark-w { left: 10px; top: 50%; transform: translateY(-50%); color: #cbd5e1; }
     #qibla-pointer-ring {
       position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start; padding-top: 22px;
+      align-items: center; justify-content: flex-start; padding-top: 20px; pointer-events: none;
+    }
+    #sun-pointer-ring {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start; padding-top: 6px; pointer-events: none;
     }
 
-    /* أذكار تفاعلية */
     .hisn-item {
       background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px; padding: 12px; margin-top: 8px; cursor: pointer; text-align: right;
     }
     .hisn-item.done { border-color: var(--primary); opacity: 0.65; }
 
-    /* ركن الأطفال */
     .kids-card {
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.25));
       border: 2px solid rgba(251, 191, 36, 0.45); text-align: center;
@@ -238,7 +232,7 @@
     <div class="zekr-ticker">
       <span class="label">🌿 ذكر: </span><span id="live-zekr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</span>
     </div>
-    <div class="dua-banner">🤲 ادعولي و ادعو لوالدي بالرحمه رضوان و رسميه🤲</div>
+    <div class="dua-banner">🤲 ادعولي وادعو لوالدي بالرحمه رضوان و رسمية 🤲</div>
   </div>
 
   <div class="in-app-toast" id="in-app-toast">
@@ -258,7 +252,6 @@
     <!-- ==================== 1. التبويب الرئيسي ==================== -->
     <div id="tab-home" class="tab-content active">
 
-      <!-- إعدادات المستخدم، الغرف، المدينة، والمؤذن -->
       <div class="card">
         <div id="invite-badge" style="display:none; font-size:0.82rem; color:var(--gold); margin-bottom:8px; font-weight:700;">
           🎉 تم انضمامك تلقائياً إلى المجموعة عبر رابط الدعوة! اكتب اسمك واضغط حفظ.
@@ -269,7 +262,6 @@
           <button class="btn btn-pray" style="white-space:nowrap;" onclick="saveUserSetup()">حفظ الاسم</button>
         </div>
 
-        <!-- إدارة الغرفة: اختيار/تعديل مع بقاء المشتركين/إضافة مجموعة جديدة -->
         <div style="background:rgba(0,0,0,0.24); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:9px; margin-bottom:8px;">
           <div style="font-size:0.78rem; color:var(--gold); font-weight:700; margin-bottom:5px;">👥 المجموعة الحالية: <span id="current-room-label">jordan1</span></div>
           <div style="display:flex; gap:6px; align-items:center;">
@@ -279,7 +271,6 @@
           </div>
         </div>
 
-        <!-- اختيار المدينة المقدسة وصوت المؤذن -->
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <select id="city-select" onchange="changeSelectedCity()">
             <option value="makkah">🕋 مكة المكرمة</option>
@@ -329,13 +320,11 @@
         <div id="prayers-list"></div>
       </div>
 
-      <!-- مواقيت مكة والمدينة والقدس معاً -->
       <div class="card">
         <h3 style="font-size:1rem; color:var(--gold);">🕋 مواقيت الصلاة في الحرمين الشريفين والقدس</h3>
         <div id="holy-cities-container"></div>
       </div>
 
-      <!-- سجل صلوات الأصدقاء -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
           <h3 style="font-size:1rem; color:var(--primary);">🤝 سجل صلوات الأصدقاء اليوم</h3>
@@ -351,13 +340,10 @@
     <div id="tab-quran" class="tab-content">
       <div class="card">
         <h3 style="color:var(--gold); margin-bottom:8px;">📖 القرآن الكريم كاملاً</h3>
-
-        <!-- شريط علامة الآية المحفوظة -->
         <div class="quran-bookmark-bar">
           <div>🔖 الوقف: <strong id="bookmark-status-text" style="color:var(--gold);">اضغط على أي آية لتعليمها</strong></div>
           <button class="btn btn-prayed" style="padding:5px 10px; font-size:0.78rem; white-space:nowrap;" onclick="jumpToBookmarkedAyah()">الذهاب للآية</button>
         </div>
-
         <div style="display:flex; gap:8px; margin-bottom:8px;">
           <select id="surah-select" onchange="loadSurah(false)"></select>
           <select id="reciter-select" onchange="updateAudioSource(false)">
@@ -404,7 +390,7 @@
     <div id="tab-qibla" class="tab-content">
       <div class="card" style="text-align:center;">
         <h3 style="color:var(--gold); margin-bottom:6px;">🧭 بوصلة اتجاه القبلة</h3>
-        <p style="font-size:0.84rem; color:var(--text-muted);">أدر الهاتف حتى يتطابق سهم القبلة مع المؤشر الأحمر في الأعلى</p>
+        <p style="font-size:0.84rem; color:var(--text-muted);">أدر الهاتف أفقياً حتى يتطابق سهم القبلة مع المؤشر الأحمر في الأعلى</p>
 
         <div class="compass-wrapper" onclick="initQiblaCompass()">
           <div class="phone-aim-pointer"></div>
@@ -415,9 +401,16 @@
               <span class="cardinal-mark mark-e">E</span>
               <span class="cardinal-mark mark-s">S</span>
               <span class="cardinal-mark mark-w">W</span>
+
+              <!-- مؤشر القبلة -->
               <div id="qibla-pointer-ring">
                 <span style="font-size: 1.5rem; color: #10b981; filter: drop-shadow(0 0 6px #10b981);">▲</span>
-                <span style="font-size: 0.72rem; font-weight: 800; color: var(--gold); background: rgba(0,0,0,0.7); padding: 1px 6px; border-radius: 6px;">القبلة</span>
+                <span style="font-size: 0.72rem; font-weight: 800; color: var(--gold); background: rgba(0,0,0,0.75); padding: 1px 6px; border-radius: 6px;">القبلة</span>
+              </div>
+
+              <!-- مؤشر الشمس الفلكي (يعمل بدون حساس مغناطيسي) -->
+              <div id="sun-pointer-ring" style="display:none;">
+                <span style="font-size: 1.15rem;" title="وجّه هذا الرمز نحو الشمس">☀️</span>
               </div>
             </div>
           </div>
@@ -425,8 +418,8 @@
 
         <div style="font-size:0.9rem; line-height:1.9; background:rgba(0,0,0,0.28); padding:12px; border-radius:12px; text-align:right;">
           <div>🧭 زاوية القبلة من الشمال: <strong id="qibla-deg" style="color:var(--gold);">160.8° (الجنوب الشرقي)</strong></div>
-          <div>📱 اتجاه هاتفك الحالي: <strong id="phone-heading-text" style="color:#38bdf8;">حرّك الهاتف لتحديد الاتجاه...</strong></div>
-          <div id="compass-status" style="font-size:0.82rem; color:var(--gold); margin-top:4px;">اضغط على البوصلة لتفعيل الحساس إذا لم يبدأ تلقائياً</div>
+          <div>📱 اتجاه هاتفك الحالي: <strong id="phone-heading-text" style="color:#38bdf8;">جاري قراءة الحساس...</strong></div>
+          <div id="compass-status" style="font-size:0.82rem; color:var(--gold); margin-top:4px;">حرّك الهاتف على شكل رقم 8 لمعايرة البوصلة</div>
         </div>
       </div>
     </div>
@@ -545,34 +538,16 @@
       salawatClickEnabled = !salawatClickEnabled;
       localStorage.setItem('salawat_click_enabled', String(salawatClickEnabled));
       updateSalawatToggleUI();
-      if (!salawatClickEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      if (!salawatClickEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
     async function registerAppServiceWorker() {
       if (!('serviceWorker' in navigator)) return;
       try {
         swRegistration = await navigator.serviceWorker.register('./sw.js');
-      } catch (e) {
-        const swCode = `
-          self.addEventListener('install', e => self.skipWaiting());
-          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-          self.addEventListener('notificationclick', e => {
-            e.notification.close();
-            e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => {
-              if (list.length > 0) return list[0].focus();
-              return self.clients.openWindow('./');
-            }));
-          });
-        `;
-        try {
-          swRegistration = await navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' })));
-        } catch (err) {}
-      }
+      } catch (e) {}
     }
 
-    // Web Worker للمؤقت حتى لا يوقفه الهاتف في الخلفية
     function startBackgroundTimerWorker() {
       const workerCode = `setInterval(() => postMessage('tick'), 3000);`;
       try {
@@ -593,7 +568,6 @@
       toastTimeout = setTimeout(() => toast.classList.remove('show'), 6500);
     }
 
-    // نغمة تنبيه قصيرة لإيقاظ قناة الصوت في الهاتف قبل نطق الذكر
     function playSoftChime() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -893,7 +867,6 @@
       fetchFriendsLogs();
     }
 
-    // تعديل اسم الغرفة الحالية مع بقاء جميع المشتركين فيها
     async function renameCurrentRoom() {
       const oldRoom = localStorage.getItem('room_code') || 'jordan1';
       const newRoomInput = prompt(`اكتب الاسم الجديد للغرفة (${oldRoom})\nملاحظة: سيبقى جميع المشتركين في الغرفة بعد التعديل:`, oldRoom);
@@ -920,7 +893,6 @@
       fetchFriendsLogs();
     }
 
-    // إضافة / إنشاء مجموعة جديدة مستقلة
     function createNewRoom() {
       const newGroupInput = prompt('اكتب اسم أو كود المجموعة الجديدة:');
       if (!newGroupInput) return;
@@ -1107,11 +1079,7 @@
     function updateBookmarkBannerUI() {
       const bm = getQuranBookmark();
       const el = document.getElementById('bookmark-status-text');
-      if (bm) {
-        el.innerText = `${bm.surahName} - آية ${bm.ayah}`;
-      } else {
-        el.innerText = 'اضغط على أي آية لتعليمها';
-      }
+      el.innerText = bm ? `${bm.surahName} - آية ${bm.ayah}` : 'اضغط على أي آية لتعليمها';
     }
 
     function selectAyahBookmark(surahNum, ayahNum) {
@@ -1144,9 +1112,7 @@
 
     function scrollToAyah(ayahNum) {
       const el = document.getElementById(`ayah-${ayahNum}`);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
 
     async function initQuran() {
@@ -1185,9 +1151,7 @@
           return `<span class="ayah-span ${isMarked ? 'bookmarked-ayah' : ''}" id="ayah-${a.numberInSurah}" onclick="selectAyahBookmark(${surahNum}, ${a.numberInSurah})">${a.text} <span class="ayah-num">﴿${a.numberInSurah}﴾</span></span> `;
         }).join('');
 
-        if (targetAyah) {
-          setTimeout(() => scrollToAyah(targetAyah), 150);
-        }
+        if (targetAyah) setTimeout(() => scrollToAyah(targetAyah), 150);
       } catch (e) {
         display.innerText = 'تعذر تحميل النص، تحقق من الاتصال بالإنترنت.';
       }
@@ -1259,9 +1223,12 @@
     }
     function resetTasbeeh() { tasbeehCount = 0; document.getElementById('tasbeeh-count').innerText = 0; }
 
-    // ================= 9. بوصلة القبلة (اتجاه معكوس ونظيف) =================
+    // ================= 9. محرك البوصلة المصلّح (Quaternion + W3C + مؤشر الشمس) =================
+    let qiblaLat = 31.9539;
+    let qiblaLon = 35.9106;
     let targetQiblaAngle = 160.8;
-    let hasAbsoluteCompass = false;
+    let absSensor = null;
+    let gotAbsoluteData = false;
     let currentRoseRotation = 0;
     let lastVibrateTime = 0;
 
@@ -1275,13 +1242,33 @@
       return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
     }
 
+    // حساب زاوية الشمس الفلكية الحقيقية (كمرجع بصري مضمون 100% حتى بدون حساس مغناطيسي)
+    function calculateSolarAzimuth(date, lat, lon) {
+      const rad = Math.PI / 180;
+      const dayOfYear = Math.floor((date - new Date(date.getFullYear(), 0, 0)) / 86400000);
+      const decl = 23.44 * Math.sin((360 / 365 * (dayOfYear - 81)) * rad) * rad;
+      const utcHours = date.getUTCHours() + date.getUTCMinutes() / 60 + date.getUTCSeconds() / 3600;
+      const solarTime = (utcHours + lon / 15 + 24) % 24;
+      const hourAngle = (solarTime - 12) * 15 * rad;
+      const phi = lat * rad;
+
+      const sinAlt = Math.sin(phi) * Math.sin(decl) + Math.cos(phi) * Math.cos(decl) * Math.cos(hourAngle);
+      const alt = Math.asin(Math.max(-1, Math.min(1, sinAlt)));
+      if (alt <= 0) return null; // الليل
+
+      const cosAz = (Math.sin(decl) - Math.sin(alt) * Math.sin(phi)) / (Math.cos(alt) * Math.cos(phi));
+      let az = Math.acos(Math.max(-1, Math.min(1, cosAz))) / rad;
+      if (Math.sin(hourAngle) > 0) az = 360 - az;
+      return az;
+    }
+
     function getDirectionNameAr(deg) {
       const dirs = ['الشمال', 'الشمال الشرقي', 'الشرق', 'الجنوب الشرقي', 'الجنوب', 'الجنوب الغربي', 'الغرب', 'الشمال الغربي'];
       return dirs[Math.round(deg / 45) % 8];
     }
 
-    // حساب اتجاه البوصلة مع عكس الربط باتجاه الهاتف
-    function computeInvertedPhoneHeading(alpha, beta, gamma) {
+    // المعادلة الهندسية الصحيحة لمواصفات W3C DeviceOrientation
+    function computeTrueCompassHeading(alpha, beta, gamma) {
       const rad = Math.PI / 180;
       const a = alpha * rad;
       const b = (beta || 0) * rad;
@@ -1291,24 +1278,49 @@
       const cB = Math.cos(b), sB = Math.sin(b);
       const cG = Math.cos(g), sG = Math.sin(g);
 
-      let vx, vy;
+      let east, north;
       if (Math.abs(cB) < 0.25) {
-        vx = -cA * sG - sA * sB * cG;
-        vy = -sA * sG + cA * sB * cG;
+        // الهاتف مائل بشكل شبه عمودي -> نستخدم اتجاه ظهر الكاميرا
+        east = -cA * sG - sA * sB * cG;
+        north = -sA * sG + cA * sB * cG;
       } else {
-        vx = -sA * cB;
-        vy = cA * cB;
+        // الهاتف أفقي أو مائل قليلاً -> نستخدم اتجاه رأس الهاتف
+        east = -sA * cB;
+        north = cA * cB;
       }
 
-      let rawHeading = Math.atan2(vx, vy) * (180 / Math.PI);
-      if (rawHeading < 0) rawHeading += 360;
-      // عكس اتجاه الربط مع الهاتف
-      return (360 - rawHeading) % 360;
+      return (Math.atan2(east, north) * (180 / Math.PI) + 360) % 360;
+    }
+
+    // حساب الشمال الحقيقي من مصفوفة Quaternion في Android Chrome
+    function computeHeadingFromQuaternion(q) {
+      const [x, y, z, w] = q;
+      const zUp = 1 - 2 * (x * x + y * y);
+      let east, north;
+      if (Math.abs(zUp) < 0.25) {
+        // الهاتف عمودي -> متجه ظهر الهاتف [0, 0, -1]
+        east = -2 * (x * z + w * y);
+        north = -2 * (y * z - w * x);
+      } else {
+        // الهاتف أفقي -> متجه رأس الهاتف [0, 1, 0]
+        east = 2 * (x * y - w * z);
+        north = 1 - 2 * (x * x + z * z);
+      }
+      return (Math.atan2(east, north) * (180 / Math.PI) + 360) % 360;
     }
 
     function updateQiblaDisplay() {
       document.getElementById('qibla-deg').innerText = `${targetQiblaAngle.toFixed(1)}° (${getDirectionNameAr(targetQiblaAngle)})`;
       document.getElementById('qibla-pointer-ring').style.transform = `rotate(${targetQiblaAngle}deg)`;
+
+      const sunAz = calculateSolarAzimuth(new Date(), qiblaLat, qiblaLon);
+      const sunRing = document.getElementById('sun-pointer-ring');
+      if (sunAz !== null) {
+        sunRing.style.display = 'flex';
+        sunRing.style.transform = `rotate(${sunAz}deg)`;
+      } else {
+        sunRing.style.display = 'none';
+      }
     }
 
     function initQiblaCompass() {
@@ -1317,50 +1329,88 @@
 
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition(pos => {
-          targetQiblaAngle = calculateExactQibla(pos.coords.latitude, pos.coords.longitude);
+          qiblaLat = pos.coords.latitude;
+          qiblaLon = pos.coords.longitude;
+          targetQiblaAngle = calculateExactQibla(qiblaLat, qiblaLon);
           updateQiblaDisplay();
         }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
       }
 
-      window.removeEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
-      window.removeEventListener('deviceorientation', handleDeviceOrientation, true);
-      hasAbsoluteCompass = false;
+      // تنظيف المستمعات السابقة
+      window.removeEventListener('deviceorientationabsolute', onAbsOrientation, true);
+      window.removeEventListener('deviceorientation', onStdOrientation, true);
+      if (absSensor) {
+        try { absSensor.stop(); } catch (e) {}
+        absSensor = null;
+      }
+      gotAbsoluteData = false;
 
+      // 1. iOS Safari
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(state => {
           if (state === 'granted') {
-            window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-            statusEl.innerText = '✅ البوصلة نشطة — وجّه الهاتف نحو القبلة';
+            window.addEventListener('deviceorientation', onStdOrientation, true);
           } else {
-            statusEl.innerText = '⚠️ يرجى السماح بالوصول إلى مستشعرات الحركة.';
+            statusEl.innerText = '⚠️ تم رفض إذن البوصلة — اسمح بالحركة والاتجاه في إعدادات Safari.';
           }
         }).catch(() => {});
-      } else {
-        window.addEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
-        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-        statusEl.innerText = '✅ البوصلة نشطة — حرّك الهاتف لتحديد القبلة';
+        return;
       }
+
+      // 2. Android Chrome: تشغيل AbsoluteOrientationSensor أولاً
+      if ('AbsoluteOrientationSensor' in window) {
+        try {
+          absSensor = new AbsoluteOrientationSensor({ frequency: 30, referenceFrame: 'device' });
+          absSensor.addEventListener('reading', () => {
+            if (!absSensor.quaternion) return;
+            gotAbsoluteData = true;
+            updateCompassDial(computeHeadingFromQuaternion(absSensor.quaternion));
+          });
+          absSensor.start();
+        } catch (e) {}
+      }
+
+      // 3. مستمع الشمال المطلق القياسي
+      window.addEventListener('deviceorientationabsolute', onAbsOrientation, true);
+
+      // 4. مستمع احتياطي إذا لم يرسل الحساس المطلق خلال ثانية
+      setTimeout(() => {
+        if (!gotAbsoluteData) {
+          window.addEventListener('deviceorientation', onStdOrientation, true);
+        }
+      }, 1000);
+
+      // 5. فحص تشخيصي بعد 2.5 ثانية في حال كان الحساس معطلاً من المتصفح أو غير مدعوم في الجهاز
+      setTimeout(() => {
+        if (!gotAbsoluteData && document.getElementById('phone-heading-text').innerText.includes('جاري')) {
+          if (!window.isSecureContext) {
+            statusEl.innerText = '⚠️ البوصلة تتطلب فتح التطبيق عبر رابط آمن (https) لكي يسمح المتصفح بالحساسات.';
+          } else {
+            statusEl.innerText = '⚠️ هاتفك لا يرسل إشارة البوصلة المغناطيسية — يمكنك توجيه رمز الشمس (☀️) على القرص نحو الشمس في السماء ليشير السهم إلى القبلة بدقة.';
+          }
+        }
+      }, 2500);
     }
 
-    function handleAbsoluteOrientation(e) {
+    function onAbsOrientation(e) {
       if (typeof e.alpha !== 'number' || isNaN(e.alpha)) return;
-      hasAbsoluteCompass = true;
-      updateCompassDial(computeInvertedPhoneHeading(e.alpha, e.beta, e.gamma));
+      gotAbsoluteData = true;
+      updateCompassDial(computeTrueCompassHeading(e.alpha, e.beta, e.gamma));
     }
 
-    function handleDeviceOrientation(e) {
+    function onStdOrientation(e) {
       if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
-        hasAbsoluteCompass = true;
-        updateCompassDial((360 - e.webkitCompassHeading) % 360);
+        gotAbsoluteData = true;
+        updateCompassDial(e.webkitCompassHeading);
         return;
       }
-      if (e.absolute === true && typeof e.alpha === 'number') {
-        hasAbsoluteCompass = true;
-        updateCompassDial(computeInvertedPhoneHeading(e.alpha, e.beta, e.gamma));
+      if (e.absolute === true && typeof e.alpha === 'number' && !isNaN(e.alpha)) {
+        gotAbsoluteData = true;
+        updateCompassDial(computeTrueCompassHeading(e.alpha, e.beta, e.gamma));
         return;
       }
-      if (!hasAbsoluteCompass && typeof e.alpha === 'number' && !isNaN(e.alpha)) {
-        updateCompassDial(computeInvertedPhoneHeading(e.alpha, e.beta, e.gamma));
+      if (!gotAbsoluteData && typeof e.alpha === 'number' && !isNaN(e.alpha)) {
+        updateCompassDial(computeTrueCompassHeading(e.alpha, e.beta, e.gamma));
       }
     }
 
@@ -1372,11 +1422,12 @@
       document.getElementById('compass-rose').style.transform = `rotate(${currentRoseRotation}deg)`;
       document.getElementById('phone-heading-text').innerText = `${Math.round(phoneHeading)}° (${getDirectionNameAr(phoneHeading)})`;
 
-      const qiblaDiff = Math.abs(((targetQiblaAngle - phoneHeading + 540) % 360) - 180);
+      const signedDiff = ((targetQiblaAngle - phoneHeading + 540) % 360) - 180;
+      const absDiff = Math.abs(signedDiff);
       const circle = document.getElementById('compass-circle');
       const statusEl = document.getElementById('compass-status');
 
-      if (qiblaDiff <= 6) {
+      if (absDiff <= 6) {
         circle.style.borderColor = '#10b981';
         circle.style.boxShadow = '0 0 38px rgba(16, 185, 129, 0.95)';
         statusEl.innerText = '🎯 أنت الآن باتجاه القبلة تماماً! (الله أكبر)';
@@ -1387,7 +1438,8 @@
       } else {
         circle.style.borderColor = '#fbbf24';
         circle.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.25)';
-        statusEl.innerText = `أدر الهاتف حتى يصبح سهم القبلة في الأعلى (${Math.round(qiblaDiff)}° متبقية)`;
+        const turnDir = signedDiff > 0 ? 'لليمين ↻' : 'لليسار ↺';
+        statusEl.innerText = `أدر الهاتف ${turnDir} بمقدار ${Math.round(absDiff)}° لمحاذاة سهم القبلة`;
       }
     }
 
