@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>رفيق الصلاة - الأردن والحرمين والقدس</title>
+  <title>رفيق الصلاة - الحرمين الشريفين والقدس</title>
   <meta name="theme-color" content="#0f3d2e" />
 
   <link id="dynamic-manifest" rel="manifest" />
@@ -115,16 +115,17 @@
     .holy-time-cell span { display: block; font-size: 0.72rem; color: var(--text-muted); }
     .holy-time-cell strong { display: block; font-size: 0.78rem; color: #fff; margin-top: 2px; }
 
-    .btn { border: none; border-radius: 10px; padding: 8px 13px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.84rem; }
+    .btn { border: none; border-radius: 10px; padding: 8px 12px; font-weight: 700; cursor: pointer; transition: 0.2s; font-size: 0.83rem; }
     .btn:active { transform: scale(0.97); }
     .btn-pray { background: var(--primary); color: #fff; }
     .btn-pray:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
     .btn-prayed { background: var(--gold); color: #064e3b; }
     .btn-outline { background: rgba(16, 185, 129, 0.12); border: 1px solid var(--primary); color: #a7f3d0; }
+    .btn-muted { background: rgba(239, 68, 68, 0.16); border: 1px solid #ef4444; color: #fca5a5; }
 
     select, input {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid var(--card-border); background: rgba(10, 28, 22, 0.94); color: #fff; font-size: 0.9rem;
+      width: 100%; padding: 9px 11px; border-radius: 10px;
+      border: 1px solid var(--card-border); background: rgba(10, 28, 22, 0.94); color: #fff; font-size: 0.88rem;
     }
 
     .prayer-log-group { background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; padding: 10px; margin-top: 8px; }
@@ -154,16 +155,32 @@
     .tab-content.active { display: block; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
+    /* القرآن الكريم وتعليم الآية */
+    .quran-bookmark-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.45);
+      border-radius: 11px; padding: 8px 12px; margin-bottom: 8px; font-size: 0.84rem;
+    }
     .quran-text {
-      font-family: 'Amiri', serif; font-size: 1.55rem; line-height: 2.3; text-align: justify;
-      background: rgba(0,0,0,0.35); padding: 16px; border-radius: 14px;
+      font-family: 'Amiri', serif; font-size: 1.55rem; line-height: 2.45; text-align: justify;
+      background: rgba(0,0,0,0.38); padding: 16px; border-radius: 14px;
       max-height: 55vh; overflow-y: auto; margin-top: 8px;
     }
+    .ayah-span {
+      cursor: pointer; border-radius: 8px; padding: 2px 4px; transition: background 0.2s;
+    }
+    .ayah-span:hover { background: rgba(255,255,255,0.08); }
+    .ayah-span.bookmarked-ayah {
+      background: rgba(251, 191, 36, 0.28);
+      border-bottom: 2px solid var(--gold);
+      color: #fef08a;
+    }
+    .ayah-num { color: var(--gold); font-size: 1.15rem; margin: 0 2px; }
 
-    /* البوصلة */
+    /* البوصلة النظيفة */
     .compass-wrapper {
       position: relative; width: 264px; height: 264px; margin: 18px auto;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .phone-aim-pointer {
       position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
@@ -195,11 +212,19 @@
     }
     .hisn-item.done { border-color: var(--primary); opacity: 0.65; }
 
+    /* ركن الأطفال */
     .kids-card {
       background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(16, 185, 129, 0.25));
       border: 2px solid rgba(251, 191, 36, 0.45); text-align: center;
     }
-    .step-emoji { font-size: 3.6rem; margin: 10px 0; }
+    .kids-illustration-box {
+      width: 220px; height: 170px; margin: 10px auto;
+      border-radius: 16px; overflow: hidden;
+      border: 2px solid rgba(251, 191, 36, 0.5);
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 65%, #86efac 100%);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+      display: flex; align-items: center; justify-content: center;
+    }
 
     .adhan-modal {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92);
@@ -213,10 +238,9 @@
     <div class="zekr-ticker">
       <span class="label">🌿 ذكر: </span><span id="live-zekr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</span>
     </div>
-    <div class="dua-banner">🤲 ادعولي وادعو لوالدي بالرحمه رضوان و رسميه 🤲</div>
+    <div class="dua-banner">🤲 ادعولي و لوالدي بالرحمه 🤲</div>
   </div>
 
-  <!-- إشعار منبثق داخل التطبيق -->
   <div class="in-app-toast" id="in-app-toast">
     <div id="toast-title" style="font-weight:800; color:var(--gold); font-size:0.95rem;"></div>
     <div id="toast-body" style="font-size:0.9rem; margin-top:3px;"></div>
@@ -234,19 +258,30 @@
     <!-- ==================== 1. التبويب الرئيسي ==================== -->
     <div id="tab-home" class="tab-content active">
 
+      <!-- إعدادات المستخدم، الغرف، المدينة، والمؤذن -->
       <div class="card">
         <div id="invite-badge" style="display:none; font-size:0.82rem; color:var(--gold); margin-bottom:8px; font-weight:700;">
           🎉 تم انضمامك تلقائياً إلى المجموعة عبر رابط الدعوة! اكتب اسمك واضغط حفظ.
         </div>
+
         <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
           <input type="text" id="username-input" placeholder="اكتب اسمك (ليظهر لأصدقائك)">
-          <input type="text" id="room-input" placeholder="كود المجموعة" value="jordan1" style="width:42%;">
-          <button class="btn btn-pray" onclick="saveUserSetup()">حفظ</button>
+          <button class="btn btn-pray" style="white-space:nowrap;" onclick="saveUserSetup()">حفظ الاسم</button>
         </div>
-        <!-- اختيار المدينة وصوت المؤذن -->
+
+        <!-- إدارة الغرفة: اختيار/تعديل مع بقاء المشتركين/إضافة مجموعة جديدة -->
+        <div style="background:rgba(0,0,0,0.24); border:1px solid rgba(255,255,255,0.1); border-radius:12px; padding:9px; margin-bottom:8px;">
+          <div style="font-size:0.78rem; color:var(--gold); font-weight:700; margin-bottom:5px;">👥 المجموعة الحالية: <span id="current-room-label">jordan1</span></div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <select id="rooms-select" onchange="switchSelectedRoom()" style="flex:1;"></select>
+            <button class="btn btn-outline" style="padding:7px 9px; font-size:0.78rem; white-space:nowrap;" onclick="renameCurrentRoom()">✏️ تعديل الاسم</button>
+            <button class="btn btn-prayed" style="padding:7px 9px; font-size:0.78rem; white-space:nowrap;" onclick="createNewRoom()">➕ جديدة</button>
+          </div>
+        </div>
+
+        <!-- اختيار المدينة المقدسة وصوت المؤذن -->
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <select id="city-select" onchange="changeSelectedCity()">
-            <option value="auto">📍 موقعي الحالي (الأردن / GPS)</option>
             <option value="makkah">🕋 مكة المكرمة</option>
             <option value="madinah">🕌 المدينة المنورة</option>
             <option value="jerusalem">🇵🇸 القدس الشريف</option>
@@ -264,7 +299,7 @@
 
       <div class="card header-box">
         <div>
-          <div style="font-size:0.82rem; color:var(--primary); font-weight:700;">📍 <span id="header-city-name">توقيت الأردن (الأوقاف)</span></div>
+          <div style="font-size:0.82rem; color:var(--primary); font-weight:700;">📍 <span id="header-city-name">توقيت مكة المكرمة</span></div>
           <div class="live-clock" id="clock">00:00:00</div>
         </div>
         <div class="dates-box">
@@ -276,10 +311,11 @@
       <div class="card next-prayer-card">
         <div style="font-size:0.92rem; color:var(--text-muted);">الصلاة القادمة: <strong id="next-prayer-name" style="color:var(--gold); font-size:1.05rem;">--</strong></div>
         <div class="countdown-timer" id="countdown">00:00:00</div>
-        <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <div style="display:flex; justify-content:center; gap:7px; flex-wrap:wrap; margin-top:8px;">
           <button class="btn btn-outline" id="notif-btn" data-no-salawat="true" onclick="enableNotificationsAndAudio()">🔔 تفعيل الإشعارات والأذان</button>
           <button class="btn btn-outline" data-no-salawat="true" onclick="testAdhanSound()">🔊 تجربة المؤذن</button>
           <button class="btn btn-outline" data-no-salawat="true" onclick="testZekrNotification()">🗣️ قراءة ذكر الآن</button>
+          <button class="btn btn-outline" id="salawat-toggle-btn" data-no-salawat="true" onclick="toggleSalawatClickSound()">🔊 صوت "صلي على محمد": مفعّل</button>
           <button class="btn btn-prayed" id="card-install-btn" onclick="triggerInstallApp()">📲 تثبيت التطبيق</button>
         </div>
         <div style="margin-top:10px; font-size:0.82rem; color:var(--text-muted);">
@@ -314,13 +350,17 @@
     <!-- ==================== 2. تبويب القرآن الكريم ==================== -->
     <div id="tab-quran" class="tab-content">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 style="color:var(--gold);">📖 القرآن الكريم كاملاً</h3>
-          <button class="btn btn-outline" style="padding:5px 10px; font-size:0.78rem;" onclick="jumpToLastSurah()">🔖 آخر سورة</button>
+        <h3 style="color:var(--gold); margin-bottom:8px;">📖 القرآن الكريم كاملاً</h3>
+
+        <!-- شريط علامة الآية المحفوظة -->
+        <div class="quran-bookmark-bar">
+          <div>🔖 الوقف: <strong id="bookmark-status-text" style="color:var(--gold);">اضغط على أي آية لتعليمها</strong></div>
+          <button class="btn btn-prayed" style="padding:5px 10px; font-size:0.78rem; white-space:nowrap;" onclick="jumpToBookmarkedAyah()">الذهاب للآية</button>
         </div>
+
         <div style="display:flex; gap:8px; margin-bottom:8px;">
-          <select id="surah-select" onchange="loadSurah()"></select>
-          <select id="reciter-select" onchange="updateAudioSource()">
+          <select id="surah-select" onchange="loadSurah(false)"></select>
+          <select id="reciter-select" onchange="updateAudioSource(false)">
             <option value="alafasy">مشاري العفاسي</option>
             <option value="minshawi">محمد صديق المنشاوي</option>
             <option value="husary">محمود خليل الحصري</option>
@@ -344,12 +384,11 @@
         </select>
         <div style="font-size:2.8rem; font-weight:800; color:var(--gold); margin:10px 0;" id="tasbeeh-count">0</div>
         <div style="display:flex; gap:10px; justify-content:center;">
-          <button class="btn btn-pray" style="padding:12px 34px; font-size:1.1rem;" onclick="incrementTasbeeh()">سبّح</button>
-          <button class="btn btn-outline" onclick="resetTasbeeh()">تصفير</button>
+          <button class="btn btn-pray" data-no-salawat="true" style="padding:12px 34px; font-size:1.1rem;" onclick="incrementTasbeeh()">سبّح</button>
+          <button class="btn btn-outline" data-no-salawat="true" onclick="resetTasbeeh()">تصفير</button>
         </div>
       </div>
 
-      <!-- أذكار مختارة بعدّاد لمس -->
       <div class="card">
         <h3 style="color:var(--gold); margin-bottom:6px;">🤲 أذكار المسلم اليومية (اضغط للعدّ)</h3>
         <div id="hisn-list"></div>
@@ -365,9 +404,9 @@
     <div id="tab-qibla" class="tab-content">
       <div class="card" style="text-align:center;">
         <h3 style="color:var(--gold); margin-bottom:6px;">🧭 بوصلة اتجاه القبلة</h3>
-        <p style="font-size:0.84rem; color:var(--text-muted);">أدر الهاتف حتى يتطابق سهم القبلة الذهبي مع المؤشر الأحمر في الأعلى</p>
+        <p style="font-size:0.84rem; color:var(--text-muted);">أدر الهاتف حتى يتطابق سهم القبلة مع المؤشر الأحمر في الأعلى</p>
 
-        <div class="compass-wrapper">
+        <div class="compass-wrapper" onclick="initQiblaCompass()">
           <div class="phone-aim-pointer"></div>
           <div class="compass-circle" id="compass-circle">
             <div style="font-size: 3rem; z-index: 5;">🕋</div>
@@ -385,20 +424,9 @@
         </div>
 
         <div style="font-size:0.9rem; line-height:1.9; background:rgba(0,0,0,0.28); padding:12px; border-radius:12px; text-align:right;">
-          <div>📍 موقعك الحالي: <strong id="location-name-text" style="color:var(--primary);">عمّان، الأردن</strong></div>
           <div>🧭 زاوية القبلة من الشمال: <strong id="qibla-deg" style="color:var(--gold);">160.8° (الجنوب الشرقي)</strong></div>
-          <div>📱 اتجاه هاتفك الحالي: <strong id="phone-heading-text" style="color:#38bdf8;">في انتظار حركة الهاتف...</strong></div>
-          <div>🌐 الإحداثيات: <strong id="coords-text" dir="ltr">31.9539° N, 35.9106° E</strong></div>
-          <div id="compass-status" style="font-size:0.82rem; color:var(--gold); margin-top:4px;">جاري تشغيل البوصلة وتحديد الموقع...</div>
-        </div>
-
-        <button class="btn btn-pray" style="margin-top:12px; width:100%;" onclick="initQiblaCompass()">📍 إعادة معايرة البوصلة وتحديد موقعي</button>
-
-        <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.1);">
-          <label for="manual-heading" style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:4px;">
-            معايرة يدوية للقرص: <strong id="manual-deg-val" style="color:var(--gold);">0°</strong>
-          </label>
-          <input type="range" id="manual-heading" min="0" max="360" value="0" oninput="manualCompassRotate(this.value)" style="padding:0; accent-color:var(--gold);" />
+          <div>📱 اتجاه هاتفك الحالي: <strong id="phone-heading-text" style="color:#38bdf8;">حرّك الهاتف لتحديد الاتجاه...</strong></div>
+          <div id="compass-status" style="font-size:0.82rem; color:var(--gold); margin-top:4px;">اضغط على البوصلة لتفعيل الحساس إذا لم يبدأ تلقائياً</div>
         </div>
       </div>
     </div>
@@ -411,12 +439,12 @@
           <button class="btn btn-pray" id="btn-mode-wudu" onclick="setKidsMode('wudu')">💧 خطوات الوضوء</button>
           <button class="btn btn-outline" id="btn-mode-salah" onclick="setKidsMode('salah')">🕌 خطوات الصلاة</button>
         </div>
-        <div style="background:rgba(0,0,0,0.32); padding:20px; border-radius:16px;">
+        <div style="background:rgba(0,0,0,0.32); padding:18px; border-radius:16px;">
           <div style="font-size:0.9rem; color:var(--gold); font-weight:700;" id="kids-step-num">الخطوة 1</div>
-          <div class="step-emoji" id="kids-emoji">🤲</div>
-          <h2 id="kids-title" style="margin-bottom:8px; font-size:1.3rem;">النية وغسل الكفين</h2>
-          <p id="kids-desc" style="font-size:1.05rem; line-height:1.7; color:#f1f5f9;">أنوي الوضوء بقلبي، وأقول (بسم الله)، ثم أغسل كفيّ ثلاث مرات.</p>
-          <div style="display:flex; justify-content:space-between; gap:8px; margin-top:20px;">
+          <div class="kids-illustration-box" id="kids-illustration"></div>
+          <h2 id="kids-title" style="margin-bottom:8px; font-size:1.25rem;">النية وغسل الكفين</h2>
+          <p id="kids-desc" style="font-size:1.02rem; line-height:1.7; color:#f1f5f9;">أنوي الوضوء بقلبي، وأقول (بسم الله)، ثم أغسل كفيّ ثلاث مرات.</p>
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-top:18px;">
             <button class="btn btn-outline" onclick="prevKidStep()">⬅️ السابق</button>
             <button class="btn btn-prayed" data-no-salawat="true" onclick="speakKidStep()">🔊 اسمع الشرح</button>
             <button class="btn btn-pray" onclick="nextKidStep()">التالي ➡️</button>
@@ -455,32 +483,28 @@
     const SUPABASE_KEY = 'sb_publishable_j7wlcG_zi4bUSLDH2olFfA_sAGbJ5du';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // ================= 2. إعداد المدن المقدسة والمؤذنين =================
+    // ================= 2. إعداد الحرمين الشريفين والقدس والمؤذنين =================
     const CITIES_CONFIG = {
-      auto: { name: 'الأردن (موقعي الحالي)', lat: 31.9539, lon: 35.9106, tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Amman', method: 'jordan' },
-      makkah: { name: 'مكة المكرمة', lat: 21.4225, lon: 39.8262, tz: 'Asia/Riyadh', method: 'ummAlQura' },
-      madinah: { name: 'المدينة المنورة', lat: 24.4672, lon: 39.6112, tz: 'Asia/Riyadh', method: 'ummAlQura' },
+      makkah:    { name: 'مكة المكرمة', lat: 21.4225, lon: 39.8262, tz: 'Asia/Riyadh', method: 'ummAlQura' },
+      madinah:   { name: 'المدينة المنورة', lat: 24.4672, lon: 39.6112, tz: 'Asia/Riyadh', method: 'ummAlQura' },
       jerusalem: { name: 'القدس الشريف', lat: 31.7767, lon: 35.2345, tz: 'Asia/Jerusalem', method: 'jordan' }
     };
 
     const MUEZZINS = {
-      makkah: { name: 'أذان الحرم المكي', url: 'https://www.islamcan.com/audio/adhan/azan1.mp3' },
-      madinah: { name: 'أذان الحرم النبوي', url: 'https://www.islamcan.com/audio/adhan/azan2.mp3' },
-      alaqsa: { name: 'أذان المسجد الأقصى', url: 'https://www.islamcan.com/audio/adhan/azan15.mp3' },
-      afasy: { name: 'مشاري العفاسي', url: 'https://www.islamcan.com/audio/adhan/azan3.mp3' },
+      makkah:     { name: 'أذان الحرم المكي', url: 'https://www.islamcan.com/audio/adhan/azan1.mp3' },
+      madinah:    { name: 'أذان الحرم النبوي', url: 'https://www.islamcan.com/audio/adhan/azan2.mp3' },
+      alaqsa:     { name: 'أذان المسجد الأقصى', url: 'https://www.islamcan.com/audio/adhan/azan15.mp3' },
+      afasy:      { name: 'مشاري العفاسي', url: 'https://www.islamcan.com/audio/adhan/azan3.mp3' },
       abdulbasit: { name: 'عبدالباسط عبدالصمد', url: 'https://www.islamcan.com/audio/adhan/azan6.mp3' },
-      qatami: { name: 'ناصر القطامي', url: 'https://www.islamcan.com/audio/adhan/azan12.mp3' }
+      qatami:     { name: 'ناصر القطامي', url: 'https://www.islamcan.com/audio/adhan/azan12.mp3' }
     };
 
-    let selectedCityKey = localStorage.getItem('selected_city') || 'auto';
+    let selectedCityKey = localStorage.getItem('selected_city') || 'makkah';
+    if (!CITIES_CONFIG[selectedCityKey]) selectedCityKey = 'makkah';
     let selectedMuezzinKey = localStorage.getItem('selected_muezzin') || 'makkah';
-    let gpsLat = 31.9539;
-    let gpsLon = 35.9106;
 
     function getAdhanParams(methodType) {
-      if (methodType === 'ummAlQura') {
-        return adhan.CalculationMethod.UmmAlQura();
-      }
+      if (methodType === 'ummAlQura') return adhan.CalculationMethod.UmmAlQura();
       const p = adhan.CalculationMethod.MuslimWorldLeague();
       p.fajrAngle = 18;
       p.ishaAngle = 18;
@@ -490,41 +514,73 @@
     function changeSelectedCity() {
       selectedCityKey = document.getElementById('city-select').value;
       localStorage.setItem('selected_city', selectedCityKey);
-      const city = CITIES_CONFIG[selectedCityKey];
-      document.getElementById('header-city-name').innerText = `توقيت ${city.name}`;
+      document.getElementById('header-city-name').innerText = `توقيت ${CITIES_CONFIG[selectedCityKey].name}`;
       updatePrayerSystem();
     }
 
     function changeMuezzin() {
       selectedMuezzinKey = document.getElementById('muezzin-select').value;
       localStorage.setItem('selected_muezzin', selectedMuezzinKey);
-      const adhanEl = document.getElementById('adhan-audio');
-      adhanEl.src = MUEZZINS[selectedMuezzinKey].url;
+      document.getElementById('adhan-audio').src = MUEZZINS[selectedMuezzinKey].url;
       showToast('🎙️ تم تغيير صوت المؤذن', MUEZZINS[selectedMuezzinKey].name);
     }
 
-    // ================= 3. الصوت والإشعارات المضمونة =================
+    // ================= 3. الصوت والإشعارات في الخلفية =================
     const TEN_MINUTES_MS = 10 * 60 * 1000;
     let swRegistration = null;
+    let salawatClickEnabled = localStorage.getItem('salawat_click_enabled') !== 'false';
 
-    // إنشاء Service Worker مدمج تلقائياً لدعم الإشعارات على الموبايل
-    async function registerInlineServiceWorker() {
+    function updateSalawatToggleUI() {
+      const btn = document.getElementById('salawat-toggle-btn');
+      if (salawatClickEnabled) {
+        btn.className = 'btn btn-outline';
+        btn.innerText = '🔊 صوت "صلي على محمد": مفعّل';
+      } else {
+        btn.className = 'btn btn-muted';
+        btn.innerText = '🔇 صوت "صلي على محمد": مغلق';
+      }
+    }
+
+    function toggleSalawatClickSound() {
+      salawatClickEnabled = !salawatClickEnabled;
+      localStorage.setItem('salawat_click_enabled', String(salawatClickEnabled));
+      updateSalawatToggleUI();
+      if (!salawatClickEnabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    async function registerAppServiceWorker() {
       if (!('serviceWorker' in navigator)) return;
-      const swCode = `
-        self.addEventListener('install', e => self.skipWaiting());
-        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-        self.addEventListener('notificationclick', e => {
-          e.notification.close();
-          e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => {
-            if (list.length > 0) return list[0].focus();
-            return self.clients.openWindow('./');
-          }));
-        });
-      `;
       try {
-        const blob = new Blob([swCode], { type: 'application/javascript' });
-        swRegistration = await navigator.serviceWorker.register(URL.createObjectURL(blob));
-      } catch (e) {}
+        swRegistration = await navigator.serviceWorker.register('./sw.js');
+      } catch (e) {
+        const swCode = `
+          self.addEventListener('install', e => self.skipWaiting());
+          self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+          self.addEventListener('notificationclick', e => {
+            e.notification.close();
+            e.waitUntil(self.clients.matchAll({ type: 'window' }).then(list => {
+              if (list.length > 0) return list[0].focus();
+              return self.clients.openWindow('./');
+            }));
+          });
+        `;
+        try {
+          swRegistration = await navigator.serviceWorker.register(URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' })));
+        } catch (err) {}
+      }
+    }
+
+    // Web Worker للمؤقت حتى لا يوقفه الهاتف في الخلفية
+    function startBackgroundTimerWorker() {
+      const workerCode = `setInterval(() => postMessage('tick'), 3000);`;
+      try {
+        const worker = new Worker(URL.createObjectURL(new Blob([workerCode], { type: 'application/javascript' })));
+        worker.onmessage = () => checkTenMinuteZekrTimer();
+      } catch (e) {
+        setInterval(checkTenMinuteZekrTimer, 4000);
+      }
     }
 
     let toastTimeout = null;
@@ -534,20 +590,41 @@
       document.getElementById('toast-body').innerText = body;
       toast.classList.add('show');
       clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => toast.classList.remove('show'), 6000);
+      toastTimeout = setTimeout(() => toast.classList.remove('show'), 6500);
     }
 
-    function speakArabicText(text, rate = 0.95) {
+    // نغمة تنبيه قصيرة لإيقاظ قناة الصوت في الهاتف قبل نطق الذكر
+    function playSoftChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(528, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    function speakArabicText(text, rate = 0.94, withChime = false) {
       if (!('speechSynthesis' in window)) return;
       try {
+        if (withChime) playSoftChime();
         window.speechSynthesis.cancel();
+        window.speechSynthesis.resume();
         setTimeout(() => {
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = 'ar-SA';
           utterance.rate = rate;
           utterance.volume = 1.0;
           window.speechSynthesis.speak(utterance);
-        }, 60);
+        }, withChime ? 250 : 60);
       } catch (e) {}
     }
 
@@ -583,15 +660,16 @@
     function startBackgroundKeepAlive(initialZekr) {
       const bgAudio = document.getElementById('bg-keepalive-audio');
       if (!bgAudio.src) bgAudio.src = createSilentWavBlobUrl();
-      bgAudio.volume = 0.01;
+      bgAudio.volume = 0.25;
       bgAudio.play().then(() => { if (initialZekr) updateLockScreenZekr(initialZekr); }).catch(() => {});
     }
 
     document.addEventListener('click', (event) => {
       startBackgroundKeepAlive(document.getElementById('live-zekr').innerText);
+      if (!salawatClickEnabled) return;
       const btn = event.target.closest('button');
       if (!btn || btn.disabled || btn.dataset.noSalawat === 'true') return;
-      speakArabicText('صَلِّ عَلَى مُحَمَّدٍ', 1.05);
+      speakArabicText('صَلِّ عَلَى مُحَمَّدٍ', 1.05, false);
     });
 
     function switchTab(tabId, btn) {
@@ -628,7 +706,7 @@
       const currentText = activeList[zekrIdx];
       document.getElementById('live-zekr').innerText = currentText;
       updateLockScreenZekr(currentText);
-      speakArabicText(currentText, 0.92);
+      speakArabicText(currentText, 0.92, true);
       showToast('🌿 ذكر المسلم', currentText);
       sendSystemNotification('🌿 رفيق الصلاة - ذكر', currentText);
     }
@@ -640,13 +718,13 @@
       triggerZekrAlert();
     }
 
-    setInterval(() => {
+    function checkTenMinuteZekrTimer() {
       const lastTime = parseInt(localStorage.getItem('last_zekr_time') || '0', 10);
       if (!lastTime) { localStorage.setItem('last_zekr_time', String(Date.now())); return; }
       if (Date.now() - lastTime >= TEN_MINUTES_MS) triggerZekrAlert();
-    }, 4000);
+    }
 
-    // ================= 4. نظام مواقيت الصلاة (المحلي + الحرمين + القدس) =================
+    // ================= 4. نظام مواقيت الصلاة (مكة، المدينة، القدس) =================
     const prayerMeta = {
       fajr:    { icon: '🌅', isFard: true },
       sunrise: { icon: '☀️', isFard: false },
@@ -672,10 +750,8 @@
       const now = new Date();
       document.getElementById('friday-banner').style.display = isTodayFriday() ? 'block' : 'none';
 
-      const cityCfg = CITIES_CONFIG[selectedCityKey] || CITIES_CONFIG.auto;
-      const activeLat = selectedCityKey === 'auto' ? gpsLat : cityCfg.lat;
-      const activeLon = selectedCityKey === 'auto' ? gpsLon : cityCfg.lon;
-      const activeCoords = new adhan.Coordinates(activeLat, activeLon);
+      const cityCfg = CITIES_CONFIG[selectedCityKey] || CITIES_CONFIG.makkah;
+      const activeCoords = new adhan.Coordinates(cityCfg.lat, cityCfg.lon);
       const activeParams = getAdhanParams(cityCfg.method);
 
       document.getElementById('clock').innerText = now.toLocaleTimeString('ar-JO', { hour12: true, timeZone: cityCfg.tz });
@@ -706,7 +782,7 @@
       if (hrs === 1 && mins === 0 && secs <= 2 && lastNotifiedKey !== `pre_${nextPrayerKey}`) {
         lastNotifiedKey = `pre_${nextPrayerKey}`;
         const msg = `اقترب موعد ${nextNameAr}، بقي ساعة واحدة`;
-        speakArabicText(msg);
+        speakArabicText(msg, 0.94, true);
         showToast(`⏰ اقترب موعد ${nextNameAr}`, msg);
         sendSystemNotification(`اقترب موعد ${nextNameAr}`, msg);
       }
@@ -793,12 +869,81 @@
       }).join('');
     }
 
-    // ================= 5. المزامنة مع الأصدقاء =================
+    // ================= 5. إدارة الغرف والمشتركين =================
+    function getSavedRooms() {
+      let rooms = JSON.parse(localStorage.getItem('saved_rooms_list') || '[]');
+      const current = localStorage.getItem('room_code') || 'jordan1';
+      if (!rooms.includes(current)) rooms.unshift(current);
+      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
+      return rooms;
+    }
+
+    function renderRoomsSelect() {
+      const rooms = getSavedRooms();
+      const current = localStorage.getItem('room_code') || 'jordan1';
+      document.getElementById('current-room-label').innerText = current;
+      const sel = document.getElementById('rooms-select');
+      sel.innerHTML = rooms.map(r => `<option value="${r}" ${r === current ? 'selected' : ''}>${r}</option>`).join('');
+    }
+
+    function switchSelectedRoom() {
+      const selected = document.getElementById('rooms-select').value;
+      localStorage.setItem('room_code', selected);
+      document.getElementById('current-room-label').innerText = selected;
+      fetchFriendsLogs();
+    }
+
+    // تعديل اسم الغرفة الحالية مع بقاء جميع المشتركين فيها
+    async function renameCurrentRoom() {
+      const oldRoom = localStorage.getItem('room_code') || 'jordan1';
+      const newRoomInput = prompt(`اكتب الاسم الجديد للغرفة (${oldRoom})\nملاحظة: سيبقى جميع المشتركين في الغرفة بعد التعديل:`, oldRoom);
+      if (!newRoomInput) return;
+      const newRoom = newRoomInput.trim();
+      if (!newRoom || newRoom === oldRoom) return;
+
+      const { error } = await supabaseClient
+        .from('prayer_logs')
+        .update({ room_code: newRoom })
+        .eq('room_code', oldRoom);
+
+      if (error) {
+        alert('تعذر تعديل اسم الغرفة: ' + error.message);
+        return;
+      }
+
+      let rooms = getSavedRooms().map(r => (r === oldRoom ? newRoom : r));
+      rooms = [...new Set(rooms)];
+      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
+      localStorage.setItem('room_code', newRoom);
+      renderRoomsSelect();
+      showToast('✅ تم تعديل اسم الغرفة', `أصبح اسم الغرفة "${newRoom}" مع بقاء جميع المشتركين.`);
+      fetchFriendsLogs();
+    }
+
+    // إضافة / إنشاء مجموعة جديدة مستقلة
+    function createNewRoom() {
+      const newGroupInput = prompt('اكتب اسم أو كود المجموعة الجديدة:');
+      if (!newGroupInput) return;
+      const newGroup = newGroupInput.trim();
+      if (!newGroup) return;
+
+      let rooms = getSavedRooms();
+      if (!rooms.includes(newGroup)) rooms.unshift(newGroup);
+      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
+      localStorage.setItem('room_code', newGroup);
+      renderRoomsSelect();
+      showToast('➕ مجموعة جديدة', `تم إنشاء والانتقال إلى مجموعة "${newGroup}"`);
+      fetchFriendsLogs();
+    }
+
     function checkInviteLink() {
       const invitedRoom = new URLSearchParams(window.location.search).get('room');
       if (invitedRoom) {
-        localStorage.setItem('room_code', invitedRoom.trim());
-        document.getElementById('room-input').value = invitedRoom.trim();
+        const clean = invitedRoom.trim();
+        let rooms = getSavedRooms();
+        if (!rooms.includes(clean)) rooms.unshift(clean);
+        localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
+        localStorage.setItem('room_code', clean);
         document.getElementById('invite-badge').style.display = 'block';
         window.history.replaceState({}, document.title, window.location.pathname);
       }
@@ -806,12 +951,11 @@
 
     function saveUserSetup() {
       const name = document.getElementById('username-input').value.trim();
-      const room = document.getElementById('room-input').value.trim() || 'jordan1';
       if (!name) return alert('يرجى كتابة اسمك أولاً ليظهر لأصدقائك');
       localStorage.setItem('user_name', name);
-      localStorage.setItem('room_code', room);
       document.getElementById('invite-badge').style.display = 'none';
-      showToast('✅ تم الحفظ', `أهلاً بك يا ${name} في مجموعة (${room})`);
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      showToast('✅ تم حفظ الاسم', `أهلاً بك يا ${name} في مجموعة (${room})`);
       fetchFriendsLogs();
     }
 
@@ -879,10 +1023,9 @@
     }
 
     function shareApp() {
-      const room = document.getElementById('room-input').value.trim() || localStorage.getItem('room_code') || 'jordan1';
-      localStorage.setItem('room_code', room);
+      const room = localStorage.getItem('room_code') || 'jordan1';
       const inviteUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room)}`;
-      const text = `انضم معي في تطبيق رفيق الصلاة لنتابع صلواتنا سوياً:\n${inviteUrl}`;
+      const text = `انضم معي في تطبيق رفيق الصلاة (مجموعة: ${room}) لنتابع صلواتنا سوياً:\n${inviteUrl}`;
       if (navigator.share) navigator.share({ title: 'رفيق الصلاة', text, url: inviteUrl });
       else { navigator.clipboard.writeText(text); showToast('🔗 تم نسخ الرابط', 'أرسله لأصدقائك للانضمام المباشر'); }
     }
@@ -893,9 +1036,8 @@
       startBackgroundKeepAlive(document.getElementById('live-zekr').innerText);
 
       let perm = 'default';
-      if ('Notification' in window) {
-        perm = await Notification.requestPermission();
-      }
+      if ('Notification' in window) perm = await Notification.requestPermission();
+
       const audio = document.getElementById('adhan-audio');
       audio.src = MUEZZINS[selectedMuezzinKey].url;
       audio.play().then(() => { audio.pause(); audio.currentTime = 0; }).catch(() => {});
@@ -904,7 +1046,7 @@
         try { await navigator.wakeLock.request('screen'); } catch (e) {}
       }
 
-      document.getElementById('notif-btn').innerText = perm === 'granted' ? '✅ الإشعارات والأذان مفعّلة' : '✅ الصوت والإشعارات الداخلية مفعّلة';
+      document.getElementById('notif-btn').innerText = perm === 'granted' ? '✅ الإشعارات والأذان مفعّلة' : '✅ الصوت والإشعارات مفعّلة';
       triggerZekrAlert();
     }
 
@@ -913,7 +1055,7 @@
     }
 
     function triggerAdhan(prayerNameAr) {
-      window.speechSynthesis.cancel();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       const muezzin = MUEZZINS[selectedMuezzinKey] || MUEZZINS.makkah;
       document.getElementById('modal-prayer-name').innerText = prayerNameAr;
       document.getElementById('modal-muezzin-name').innerText = `بصوت: ${muezzin.name}`;
@@ -940,7 +1082,7 @@
       const options = {
         body, icon: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
         badge: 'https://cdn-icons-png.flaticon.com/512/2319/2319870.png',
-        tag: 'rafeeq-salat', renotify: true
+        tag: 'rafeeq-salat', renotify: true, vibrate: [200, 100, 200]
       };
       try {
         const reg = swRegistration || await navigator.serviceWorker.getRegistration();
@@ -949,47 +1091,106 @@
       } catch (e) {}
     }
 
-    // ================= 7. القرآن الكريم =================
+    // ================= 7. القرآن الكريم وتعليم الآية =================
     const reciterServers = {
       alafasy:  'https://server8.mp3quran.net/afs/',
       minshawi: 'https://server10.mp3quran.net/minsh/',
       husary:   'https://server13.mp3quran.net/husr/',
       sudais:   'https://server11.mp3quran.net/sds/'
     };
+    let surahsListCache = [];
+
+    function getQuranBookmark() {
+      return JSON.parse(localStorage.getItem('quran_ayah_bookmark') || 'null');
+    }
+
+    function updateBookmarkBannerUI() {
+      const bm = getQuranBookmark();
+      const el = document.getElementById('bookmark-status-text');
+      if (bm) {
+        el.innerText = `${bm.surahName} - آية ${bm.ayah}`;
+      } else {
+        el.innerText = 'اضغط على أي آية لتعليمها';
+      }
+    }
+
+    function selectAyahBookmark(surahNum, ayahNum) {
+      const surahObj = surahsListCache.find(s => String(s.number) === String(surahNum));
+      const surahName = surahObj ? surahObj.name : `سورة ${surahNum}`;
+      localStorage.setItem('quran_ayah_bookmark', JSON.stringify({ surah: String(surahNum), surahName, ayah: ayahNum }));
+
+      document.querySelectorAll('.ayah-span').forEach(sp => sp.classList.remove('bookmarked-ayah'));
+      const targetEl = document.getElementById(`ayah-${ayahNum}`);
+      if (targetEl) targetEl.classList.add('bookmarked-ayah');
+
+      updateBookmarkBannerUI();
+      showToast('🔖 تم حفظ موضع القراءة', `${surahName} - آية رقم ${ayahNum}`);
+    }
+
+    async function jumpToBookmarkedAyah() {
+      const bm = getQuranBookmark();
+      if (!bm) {
+        showToast('ℹ️ تنبيه', 'اضغط على أي آية داخل النص القرآني لتعليمها أولاً.');
+        return;
+      }
+      const select = document.getElementById('surah-select');
+      if (select.value !== bm.surah) {
+        select.value = bm.surah;
+        await loadSurah(false, bm.ayah);
+      } else {
+        scrollToAyah(bm.ayah);
+      }
+    }
+
+    function scrollToAyah(ayahNum) {
+      const el = document.getElementById(`ayah-${ayahNum}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
 
     async function initQuran() {
       const select = document.getElementById('surah-select');
+      updateBookmarkBannerUI();
       try {
         const res = await fetch('https://api.alquran.cloud/v1/surah');
         const json = await res.json();
+        surahsListCache = json.data;
         select.innerHTML = json.data.map(s => `<option value="${s.number}">${s.number}. ${s.name} (${s.numberOfAyahs} آية)</option>`).join('');
-        select.value = isTodayFriday() ? '18' : (localStorage.getItem('last_surah') || '1');
-        await loadSurah(false);
+
+        const bm = getQuranBookmark();
+        const initialSurah = isTodayFriday() ? '18' : (bm ? bm.surah : (localStorage.getItem('last_surah') || '1'));
+        select.value = initialSurah;
+        await loadSurah(false, bm && bm.surah === initialSurah ? bm.ayah : null);
       } catch (e) {
         document.getElementById('quran-display').innerText = 'يرجى التأكد من الاتصال بالإنترنت لتحميل السور.';
       }
     }
 
-    async function loadSurah(autoPlay = false) {
+    async function loadSurah(autoPlay = false, highlightAyahNum = null) {
       const surahNum = document.getElementById('surah-select').value || '1';
       localStorage.setItem('last_surah', surahNum);
       const display = document.getElementById('quran-display');
       display.innerText = 'جاري تحميل الآيات...';
       updateAudioSource(autoPlay);
+
+      const bm = getQuranBookmark();
+      const targetAyah = highlightAyahNum || (bm && bm.surah === String(surahNum) ? bm.ayah : null);
+
       try {
         const res = await fetch(`https://api.alquran.cloud/v1/surah/${surahNum}`);
         const json = await res.json();
-        display.innerText = json.data.ayahs.map(a => `${a.text} ﴿${a.numberInSurah}﴾`).join(' ');
+        display.innerHTML = json.data.ayahs.map(a => {
+          const isMarked = targetAyah && Number(targetAyah) === a.numberInSurah;
+          return `<span class="ayah-span ${isMarked ? 'bookmarked-ayah' : ''}" id="ayah-${a.numberInSurah}" onclick="selectAyahBookmark(${surahNum}, ${a.numberInSurah})">${a.text} <span class="ayah-num">﴿${a.numberInSurah}﴾</span></span> `;
+        }).join('');
+
+        if (targetAyah) {
+          setTimeout(() => scrollToAyah(targetAyah), 150);
+        }
       } catch (e) {
         display.innerText = 'تعذر تحميل النص، تحقق من الاتصال بالإنترنت.';
       }
-    }
-
-    function jumpToLastSurah() {
-      const saved = localStorage.getItem('last_surah') || '1';
-      document.getElementById('surah-select').value = saved;
-      loadSurah(false);
-      showToast('🔖 علامة الختمة', 'تم الانتقال إلى آخر سورة قرأتها');
     }
 
     function updateAudioSource(autoPlay = false) {
@@ -1016,8 +1217,7 @@
     ];
 
     function renderHisnList() {
-      const container = document.getElementById('hisn-list');
-      container.innerHTML = dailyHisnItems.map((item, idx) => `
+      document.getElementById('hisn-list').innerHTML = dailyHisnItems.map((item, idx) => `
         <div class="hisn-item" id="hisn-card-${idx}" onclick="tapHisnItem(${idx})">
           <div style="font-size:0.92rem; line-height:1.65;">${item.text}</div>
           <div style="margin-top:6px; font-size:0.8rem; color:var(--gold); font-weight:800;">
@@ -1059,7 +1259,7 @@
     }
     function resetTasbeeh() { tasbeehCount = 0; document.getElementById('tasbeeh-count').innerText = 0; }
 
-    // ================= 9. بوصلة القبلة الدقيقة بتعويض الميلان 3D =================
+    // ================= 9. بوصلة القبلة (اتجاه معكوس ونظيف) =================
     let targetQiblaAngle = 160.8;
     let hasAbsoluteCompass = false;
     let currentRoseRotation = 0;
@@ -1080,8 +1280,8 @@
       return dirs[Math.round(deg / 45) % 8];
     }
 
-    // حساب اتجاه البوصلة مع تعويض ميلان الهاتف (سواء كان الهاتف أفقياً أو مائلاً)
-    function computeTiltCompensatedHeading(alpha, beta, gamma) {
+    // حساب اتجاه البوصلة مع عكس الربط باتجاه الهاتف
+    function computeInvertedPhoneHeading(alpha, beta, gamma) {
       const rad = Math.PI / 180;
       const a = alpha * rad;
       const b = (beta || 0) * rad;
@@ -1092,7 +1292,6 @@
       const cG = Math.cos(g), sG = Math.sin(g);
 
       let vx, vy;
-      // إذا كان الهاتف مائلاً بشدة (وضع عمودي تقريباً) نستخدم متجه ظهر الهاتف، وإلا متجه أعلى الهاتف
       if (Math.abs(cB) < 0.25) {
         vx = -cA * sG - sA * sB * cG;
         vy = -sA * sG + cA * sB * cG;
@@ -1101,26 +1300,10 @@
         vy = cA * cB;
       }
 
-      let heading = Math.atan2(vx, vy) * (180 / Math.PI);
-      if (heading < 0) heading += 360;
-      return heading;
-    }
-
-    async function fetchLocationName(lat, lon) {
-      const locEl = document.getElementById('location-name-text');
-      const headerLocEl = document.getElementById('header-city-name');
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ar`);
-        const data = await res.json();
-        const addr = data.address || {};
-        const city = addr.city || addr.town || addr.village || addr.state || 'الأردن';
-        const area = addr.suburb || addr.neighbourhood || addr.county || '';
-        const fullName = area ? `${area}، ${city}` : city;
-        locEl.innerText = fullName;
-        if (selectedCityKey === 'auto') headerLocEl.innerText = `توقيت ${fullName}`;
-      } catch (e) {
-        locEl.innerText = 'تم تحديد الإحداثيات بنجاح';
-      }
+      let rawHeading = Math.atan2(vx, vy) * (180 / Math.PI);
+      if (rawHeading < 0) rawHeading += 360;
+      // عكس اتجاه الربط مع الهاتف
+      return (360 - rawHeading) % 360;
     }
 
     function updateQiblaDisplay() {
@@ -1130,21 +1313,13 @@
 
     function initQiblaCompass() {
       const statusEl = document.getElementById('compass-status');
-      statusEl.innerText = 'جاري تحديد موقعك وتشغيل حساس البوصلة...';
       updateQiblaDisplay();
 
       if ('geolocation' in navigator) {
         navigator.geolocation.getCurrentPosition(pos => {
-          gpsLat = pos.coords.latitude;
-          gpsLon = pos.coords.longitude;
-          document.getElementById('coords-text').innerText = `${gpsLat.toFixed(4)}° N, ${gpsLon.toFixed(4)}° E`;
-          targetQiblaAngle = calculateExactQibla(gpsLat, gpsLon);
+          targetQiblaAngle = calculateExactQibla(pos.coords.latitude, pos.coords.longitude);
           updateQiblaDisplay();
-          fetchLocationName(gpsLat, gpsLon);
-          updatePrayerSystem();
-        }, () => {
-          statusEl.innerText = '⚠️ فعّل GPS في الهاتف لتحديد موقعك بدقة (تُستخدم إحداثيات عمّان حالياً).';
-        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+        }, () => {}, { enableHighAccuracy: true, timeout: 8000 });
       }
 
       window.removeEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
@@ -1153,47 +1328,40 @@
 
       if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
         DeviceOrientationEvent.requestPermission().then(state => {
-          if (state === 'granted') window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-          else statusEl.innerText = '⚠️ تم رفض إذن البوصلة من المتصفح.';
-        }).catch(() => { statusEl.innerText = '⚠️ استخدم شريط المعايرة اليدوي بالأسفل.'; });
+          if (state === 'granted') {
+            window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+            statusEl.innerText = '✅ البوصلة نشطة — وجّه الهاتف نحو القبلة';
+          } else {
+            statusEl.innerText = '⚠️ يرجى السماح بالوصول إلى مستشعرات الحركة.';
+          }
+        }).catch(() => {});
       } else {
         window.addEventListener('deviceorientationabsolute', handleAbsoluteOrientation, true);
         window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-        setTimeout(() => {
-          if (!hasAbsoluteCompass && document.getElementById('phone-heading-text').innerText.includes('في انتظار')) {
-            statusEl.innerText = '⚠️ تأكد من السماح بـ "مستشعرات الحركة" في إعدادات المتصفح أو استخدم التدوير اليدوي.';
-          }
-        }, 3000);
+        statusEl.innerText = '✅ البوصلة نشطة — حرّك الهاتف لتحديد القبلة';
       }
     }
 
     function handleAbsoluteOrientation(e) {
       if (typeof e.alpha !== 'number' || isNaN(e.alpha)) return;
       hasAbsoluteCompass = true;
-      const heading = computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma);
-      updateCompassDial(heading);
+      updateCompassDial(computeInvertedPhoneHeading(e.alpha, e.beta, e.gamma));
     }
 
     function handleDeviceOrientation(e) {
       if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
         hasAbsoluteCompass = true;
-        updateCompassDial(e.webkitCompassHeading);
+        updateCompassDial((360 - e.webkitCompassHeading) % 360);
         return;
       }
       if (e.absolute === true && typeof e.alpha === 'number') {
         hasAbsoluteCompass = true;
-        updateCompassDial(computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma));
+        updateCompassDial(computeInvertedPhoneHeading(e.alpha, e.beta, e.gamma));
         return;
       }
       if (!hasAbsoluteCompass && typeof e.alpha === 'number' && !isNaN(e.alpha)) {
-        updateCompassDial(computeTiltCompensatedHeading(e.alpha, e.beta, e.gamma));
+        updateCompassDial(computeInvertedPhoneHeading(e.alpha, e.beta, e.gamma));
       }
-    }
-
-    function manualCompassRotate(val) {
-      const deg = Number(val);
-      document.getElementById('manual-deg-val').innerText = deg + '°';
-      updateCompassDial(deg);
     }
 
     function updateCompassDial(phoneHeading) {
@@ -1219,27 +1387,140 @@
       } else {
         circle.style.borderColor = '#fbbf24';
         circle.style.boxShadow = '0 0 20px rgba(251, 191, 36, 0.25)';
-        statusEl.innerText = `✅ أدر الهاتف حتى يصبح السهم الأخضر في الأعلى (${Math.round(qiblaDiff)}° متبقية).`;
+        statusEl.innerText = `أدر الهاتف حتى يصبح سهم القبلة في الأعلى (${Math.round(qiblaDiff)}° متبقية)`;
       }
     }
 
-    // ================= 10. ركن الأطفال =================
+    // ================= 10. ركن الأطفال برسوم توضيحية شبه حقيقية =================
+    function buildKidSvg(sceneType) {
+      const commonDefs = `
+        <defs>
+          <radialGradient id="skin" cx="45%" cy="40%" r="60%">
+            <stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#eab308"/>
+          </radialGradient>
+          <linearGradient id="thobe" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/>
+          </linearGradient>
+          <linearGradient id="rug" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#047857"/><stop offset="100%" stop-color="#064e3b"/>
+          </linearGradient>
+        </defs>
+      `;
+
+      const wuduScenes = {
+        hands: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <rect x="20" y="125" width="180" height="45" rx="8" fill="#94a3b8"/>
+          <path d="M170 25 H135 Q125 25 125 38 V52" fill="none" stroke="#475569" stroke-width="10" stroke-linecap="round"/>
+          <path d="M125 54 Q118 85 122 115 M125 54 Q132 85 128 115" stroke="#38bdf8" stroke-width="4" fill="none"/>
+          <ellipse cx="98" cy="105" rx="26" ry="12" transform="rotate(-15 98 105)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <ellipse cx="145" cy="105" rx="26" ry="12" transform="rotate(15 145 105)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <circle cx="115" cy="92" r="3" fill="#0ea5e9"/><circle cx="132" cy="88" r="3.5" fill="#0ea5e9"/>
+        </svg>`,
+        mouth: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <circle cx="110" cy="78" r="38" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M74 62 Q110 32 146 62 Z" fill="#ffffff" stroke="#cbd5e1"/>
+          <circle cx="96" cy="74" r="3.5" fill="#1e293b"/><circle cx="124" cy="74" r="3.5" fill="#1e293b"/>
+          <path d="M103 94 Q110 100 117 94" stroke="#991b1b" stroke-width="2.5" fill="none"/>
+          <ellipse cx="115" cy="116" rx="24" ry="12" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M102 112 Q115 104 128 112" fill="#38bdf8" opacity="0.85"/>
+        </svg>`,
+        face: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <circle cx="110" cy="76" r="40" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M72 58 Q110 28 148 58 Z" fill="#ffffff" stroke="#cbd5e1"/>
+          <path d="M90 72 Q96 68 102 72 M118 72 Q124 68 130 72" stroke="#1e293b" stroke-width="2.5" fill="none"/>
+          <ellipse cx="80" cy="92" rx="14" ry="22" transform="rotate(-15 80 92)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <ellipse cx="140" cy="92" rx="14" ry="22" transform="rotate(15 140 92)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <circle cx="92" cy="112" r="3.5" fill="#0ea5e9"/><circle cx="128" cy="115" r="3.5" fill="#0ea5e9"/>
+        </svg>`,
+        arms: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <path d="M45 105 L125 85 L165 92" stroke="url(#skin)" stroke-width="24" stroke-linecap="round" fill="none"/>
+          <path d="M45 105 L125 85 L165 92" stroke="#b45309" stroke-width="1.5" fill="none"/>
+          <ellipse cx="118" cy="78" rx="22" ry="11" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <circle cx="95" cy="98" r="4" fill="#38bdf8"/><circle cx="135" cy="92" r="4" fill="#38bdf8"/>
+        </svg>`,
+        head: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <circle cx="110" cy="88" r="38" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M74 78 Q110 42 146 78" fill="#1e293b"/>
+          <ellipse cx="92" cy="54" rx="18" ry="9" transform="rotate(-20 92 54)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <ellipse cx="128" cy="54" rx="18" ry="9" transform="rotate(20 128 54)" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <circle cx="96" cy="86" r="3" fill="#1e293b"/><circle cx="124" cy="86" r="3" fill="#1e293b"/>
+        </svg>`,
+        feet: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <path d="M95 35 V115 L145 125 Q155 128 152 136 H82 V35 Z" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <circle cx="112" cy="132" r="4" fill="#38bdf8"/><circle cx="132" cy="134" r="4" fill="#38bdf8"/>
+          <rect x="40" y="140" width="140" height="14" rx="6" fill="#0284c7" opacity="0.5"/>
+        </svg>`
+      };
+
+      const salahScenes = {
+        takbir: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <polygon points="55,165 165,165 150,125 70,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M88 68 L132 68 L138 142 L82 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="110" cy="46" r="18" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M93 38 Q110 22 127 38 Z" fill="#ffffff" stroke="#cbd5e1"/>
+          <path d="M88 74 L68 52" stroke="url(#thobe)" stroke-width="12" stroke-linecap="round"/>
+          <path d="M132 74 L152 52" stroke="url(#thobe)" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="66" cy="48" r="7" fill="url(#skin)"/><circle cx="154" cy="48" r="7" fill="url(#skin)"/>
+        </svg>`,
+        qiyam: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <polygon points="55,165 165,165 150,125 70,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M88 68 L132 68 L138 142 L82 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="110" cy="46" r="18" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M93 38 Q110 22 127 38 Z" fill="#ffffff" stroke="#cbd5e1"/>
+          <path d="M88 74 Q92 92 112 90 M132 74 Q128 92 108 90" stroke="#94a3b8" stroke-width="10" stroke-linecap="round" fill="none"/>
+          <ellipse cx="110" cy="90" rx="12" ry="6" fill="url(#skin)"/>
+        </svg>`,
+        ruku: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <polygon points="45,165 175,165 160,125 60,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M82 142 V84 H136" stroke="url(#thobe)" stroke-width="20" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+          <path d="M128 84 V116" stroke="url(#thobe)" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="128" cy="118" r="6" fill="url(#skin)"/>
+          <circle cx="152" cy="84" r="16" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M150 68 Q168 78 156 98 Z" fill="#ffffff" stroke="#cbd5e1"/>
+        </svg>`,
+        itidal: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <polygon points="55,165 165,165 150,125 70,125" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M88 68 L132 68 L138 142 L82 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="110" cy="46" r="18" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M93 38 Q110 22 127 38 Z" fill="#ffffff" stroke="#cbd5e1"/>
+          <path d="M86 72 L80 112 M134 72 L140 112" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round"/>
+        </svg>`,
+        sujood: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <polygon points="40,165 180,165 165,122 55,122" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M72 138 Q85 95 128 118 L145 138 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="152" cy="132" r="14" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M148 118 Q166 122 162 140 Z" fill="#ffffff"/>
+          <ellipse cx="136" cy="142" rx="10" ry="5" fill="url(#skin)"/>
+        </svg>`,
+        tashahhud: `<svg viewBox="0 0 220 170" width="100%" height="100%">${commonDefs}
+          <polygon points="50,165 170,165 155,122 65,122" fill="url(#rug)" stroke="#fbbf24" stroke-width="2"/>
+          <path d="M88 74 L132 74 L142 142 L78 142 Z" fill="url(#thobe)" stroke="#94a3b8" stroke-width="1.5"/>
+          <circle cx="110" cy="52" r="17" fill="url(#skin)" stroke="#b45309" stroke-width="1.5"/>
+          <path d="M94 44 Q110 28 126 44 Z" fill="#ffffff" stroke="#cbd5e1"/>
+          <ellipse cx="128" cy="116" rx="11" ry="6" fill="url(#skin)"/>
+          <line x1="134" y1="114" x2="146" y2="108" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+        </svg>`
+      };
+
+      return wuduScenes[sceneType] || salahScenes[sceneType] || salahScenes.qiyam;
+    }
+
     const kidsContent = {
       wudu: [
-        { emoji: '🤲', title: '1. النية وغسل الكفين', desc: 'أقول بسم الله، وأغسل يديّ إلى الرسغين ثلاث مرات.' },
-        { emoji: '💧', title: '2. المضمضة والاستنشاق', desc: 'أتمضمض بالماء 3 مرات، ثم أستنشق الماء بأنفي وأستنثر 3 مرات.' },
-        { emoji: '😊', title: '3. غسل الوجه', desc: 'أغسل وجهي كاملاً من منبت الشعر إلى الذقن ومن الأذن إلى الأذن 3 مرات.' },
-        { emoji: '💪', title: '4. غسل اليدين إلى المرفقين', desc: 'أغسل يدي اليمنى مع المرفق 3 مرات، ثم اليسرى مع المرفق 3 مرات.' },
-        { emoji: '👦', title: '5. مسح الرأس والأذنين', desc: 'أمسح رأسي بيدي المبللتين مرة واحدة من الأمام للخلف، ثم أمسح أذنيّ.' },
-        { emoji: '🦶', title: '6. غسل الرجلين', desc: 'أغسل رجلي اليمنى مع الكعبين 3 مرات، ثم اليسرى 3 مرات، وأقول الشهادتين.' }
+        { scene: 'hands', title: '1. النية وغسل الكفين', desc: 'أقول بسم الله، وأغسل يديّ إلى الرسغين ثلاث مرات.' },
+        { scene: 'mouth', title: '2. المضمضة والاستنشاق', desc: 'أتمضمض بالماء 3 مرات، ثم أستنشق الماء بأنفي وأستنثر 3 مرات.' },
+        { scene: 'face', title: '3. غسل الوجه', desc: 'أغسل وجهي كاملاً من منبت الشعر إلى الذقن ومن الأذن إلى الأذن 3 مرات.' },
+        { scene: 'arms', title: '4. غسل اليدين إلى المرفقين', desc: 'أغسل يدي اليمنى مع المرفق 3 مرات، ثم اليسرى مع المرفق 3 مرات.' },
+        { scene: 'head', title: '5. مسح الرأس والأذنين', desc: 'أمسح رأسي بيدي المبللتين مرة واحدة من الأمام للخلف، ثم أمسح أذنيّ.' },
+        { scene: 'feet', title: '6. غسل الرجلين', desc: 'أغسل رجلي اليمنى مع الكعبين 3 مرات، ثم اليسرى 3 مرات، وأقول الشهادتين.' }
       ],
       salah: [
-        { emoji: '🙌', title: '1. تكبيرة الإحرام', desc: 'أستقبل القبلة وأرفع يديّ حذو منكبيّ وأقول: الله أكبر.' },
-        { emoji: '📖', title: '2. قراءة الفاتحة', desc: 'أضع يدي اليمنى على اليسرى على صدري، وأقرأ سورة الفاتحة وسورة قصيرة.' },
-        { emoji: '🙇', title: '3. الركوع', desc: 'أقول الله أكبر وأنحني بظهري مستوياً وأقول: سبحان ربي العظيم (3 مرات).' },
-        { emoji: '🧍', title: '4. الرفع من الركوع', desc: 'أعتدل قائماً وأقول: سمع الله لمن حمده، ربنا ولك الحمد.' },
-        { emoji: '🧎', title: '5. السجود', desc: 'أسجد على جبهتي وأنفي ويديّ وركبتيّ وأقول: سبحان ربي الأعلى (3 مرات).' },
-        { emoji: '☝️', title: '6. التشهد والتسليم', desc: 'أقرأ التحيات والصلاة الإبراهيمية، ثم أسلّم يميناً ويساراً: السلام عليكم ورحمة الله.' }
+        { scene: 'takbir', title: '1. تكبيرة الإحرام', desc: 'أستقبل القبلة وأرفع يديّ حذو منكبيّ وأقول: الله أكبر.' },
+        { scene: 'qiyam', title: '2. قراءة الفاتحة', desc: 'أضع يدي اليمنى على اليسرى على صدري، وأقرأ سورة الفاتحة وسورة قصيرة.' },
+        { scene: 'ruku', title: '3. الركوع', desc: 'أقول الله أكبر وأنحني بظهري مستوياً وأقول: سبحان ربي العظيم (3 مرات).' },
+        { scene: 'itidal', title: '4. الرفع من الركوع', desc: 'أعتدل قائماً وأقول: سمع الله لمن حمده، ربنا ولك الحمد.' },
+        { scene: 'sujood', title: '5. السجود', desc: 'أسجد على جبهتي وأنفي ويديّ وركبتيّ وأقول: سبحان ربي الأعلى (3 مرات).' },
+        { scene: 'tashahhud', title: '6. التشهد والتسليم', desc: 'أقرأ التحيات والصلاة الإبراهيمية، ثم أسلّم يميناً ويساراً: السلام عليكم ورحمة الله.' }
       ]
     };
 
@@ -1253,13 +1534,13 @@
     function renderKidStep() {
       const step = kidsContent[currentKidsMode][currentKidIdx];
       document.getElementById('kids-step-num').innerText = `الخطوة ${currentKidIdx + 1} من ${kidsContent[currentKidsMode].length}`;
-      document.getElementById('kids-emoji').innerText = step.emoji;
+      document.getElementById('kids-illustration').innerHTML = buildKidSvg(step.scene);
       document.getElementById('kids-title').innerText = step.title;
       document.getElementById('kids-desc').innerText = step.desc;
     }
     function nextKidStep() { if (currentKidIdx < kidsContent[currentKidsMode].length - 1) { currentKidIdx++; renderKidStep(); } }
     function prevKidStep() { if (currentKidIdx > 0) { currentKidIdx--; renderKidStep(); } }
-    function speakKidStep() { const s = kidsContent[currentKidsMode][currentKidIdx]; speakArabicText(s.title + '. ' + s.desc, 0.92); }
+    function speakKidStep() { const s = kidsContent[currentKidsMode][currentKidIdx]; speakArabicText(s.title + '. ' + s.desc, 0.92, false); }
 
     // ================= 11. التثبيت والتشغيل =================
     const manifestObj = {
@@ -1291,11 +1572,14 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      registerInlineServiceWorker();
+      registerAppServiceWorker();
+      startBackgroundTimerWorker();
       checkInviteLink();
 
       document.getElementById('username-input').value = localStorage.getItem('user_name') || '';
-      document.getElementById('room-input').value = localStorage.getItem('room_code') || 'jordan1';
+      renderRoomsSelect();
+      updateSalawatToggleUI();
+
       document.getElementById('city-select').value = selectedCityKey;
       document.getElementById('muezzin-select').value = selectedMuezzinKey;
       document.getElementById('header-city-name').innerText = `توقيت ${CITIES_CONFIG[selectedCityKey].name}`;
