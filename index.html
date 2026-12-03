@@ -123,6 +123,7 @@
       cursor: pointer;
     }
 
+    /* نافذة الإعدادات */
     .settings-modal-backdrop {
       display: none;
       position: fixed;
@@ -476,59 +477,40 @@
 
     .nav-item span.icon {
       font-size: 1.28rem;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* علامة الرسائل غير المقروءة */
     .unread-badge {
       display: none;
       position: absolute;
-      top: -2px;
-      right: 2px;
+      top: -5px;
+      left: -10px;
       min-width: 17px;
       height: 17px;
       padding: 0 4px;
-      border-radius: 99px;
+      border-radius: 999px;
       background: #ef4444;
-      color: #fff;
+      color: #ffffff;
+      border: 1.5px solid #fef08a;
       font-size: 0.65rem;
       font-weight: 800;
-      line-height: 17px;
+      line-height: 14px;
       text-align: center;
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
-      border: 1px solid #fecaca;
+      box-shadow: 0 2px 8px rgba(239, 68, 68, 0.75);
+      animation: badgePulse 1.6s infinite;
     }
 
     .unread-badge.has-unread {
       display: inline-block;
-      animation: popCloud 0.25s ease;
     }
 
-    .chat-unread-pill {
-      display: none;
-      align-items: center;
-      gap: 5px;
-      background: rgba(239, 68, 68, 0.22);
-      border: 1px solid rgba(239, 68, 68, 0.65);
-      color: #fca5a5;
-      border-radius: 99px;
-      padding: 2px 9px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      margin-top: 3px;
-    }
-
-    .chat-unread-pill.has-unread {
-      display: inline-flex;
-    }
-
-    .msg-unread-tag {
-      background: rgba(239, 68, 68, 0.3);
-      border: 1px solid #f87171;
-      color: #fecaca;
-      border-radius: 6px;
-      padding: 1px 6px;
-      font-size: 0.65rem;
-      font-weight: 800;
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
     }
 
     .tab-content {
@@ -696,9 +678,9 @@
       border-bottom-left-radius: 4px;
     }
 
-    .msg-bubble.unread-highlight {
-      border-color: rgba(248, 113, 113, 0.85);
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.22);
+    .msg-bubble.unread-msg {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
     }
 
     .msg-bubble.selected-msg {
@@ -715,6 +697,15 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+    }
+
+    .unread-pill {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.64rem;
+      padding: 1px 6px;
+      border-radius: 99px;
+      font-weight: 800;
     }
 
     .msg-actions {
@@ -1040,7 +1031,7 @@
     </div>
   </div>
 
-  <!-- نافذة الإعدادات -->
+  <!-- نافذة الإعدادات المسموح بتعديلها -->
   <div class="settings-modal-backdrop" id="settings-modal-backdrop" onclick="if(event.target===this)closeSettingsModal()">
     <div class="settings-modal-card">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(251,191,36,0.3); padding-bottom: 8px;">
@@ -1176,7 +1167,6 @@
           <div>
             <h3 style="color: var(--gold); font-size: 1.05rem;">💬 محادثة مجموعة: <span id="chat-room-title">غير محدد</span></h3>
             <div style="font-size: 0.76rem; color: var(--text-muted);" id="chat-online-summary">جاري فحص المتصلين...</div>
-            <div class="chat-unread-pill" id="chat-header-unread-pill">🔴 <span id="chat-header-unread-text">0 رسائل لم تُقرأ</span></div>
           </div>
           <div style="display: flex; gap: 5px; flex-wrap: wrap;">
             <button class="btn btn-prayed" style="padding: 5px 9px; font-size: 0.75rem;" onclick="editMyNameModal()">✏️ اسمي</button>
@@ -1189,7 +1179,7 @@
 
         <div class="chat-members-bar" id="chat-members-list"></div>
 
-        <div class="chat-box" id="chat-messages-box" onscroll="handleChatScroll()">
+        <div class="chat-box" id="chat-messages-box">
           <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin: auto;">اشترك بمجموعة أو أنشئ مجموعة جديدة لبدء المحادثة.</div>
         </div>
 
@@ -1206,7 +1196,7 @@
         <div class="chat-input-row" id="chat-text-controls">
           <button class="btn btn-outline mic-btn" id="mic-record-btn" data-no-salawat="true" title="تسجيل رسالة صوتية" onclick="toggleVoiceRecording()">🎤</button>
           <input type="text" id="chat-input" dir="auto" placeholder="اكتب بالعربية أو English..." oninput="handleChatInput(this)" onkeydown="if(event.key==='Enter')sendChatMessage()">
-          <button class="btn btn-pray" id="send-chat-btn" data-no-salawat="true" onclick="sendChatMessage()">إرسال</button>
+          <button class="btn btn-pray" data-no-salawat="true" onclick="sendChatMessage()">إرسال</button>
         </div>
       </div>
     </div>
@@ -1353,9 +1343,9 @@
 
   <nav class="bottom-nav">
     <button class="nav-item active" data-tab="home" onclick="switchTab('home', this)"><span class="icon">🕌</span>الصلاة</button>
-    <button class="nav-item" id="nav-chat-btn" data-tab="chat" onclick="switchTab('chat', this)">
-      <span class="unread-badge" id="chat-unread-badge">0</span>
-      <span class="icon">💬</span>المحادثة
+    <button class="nav-item" data-tab="chat" onclick="switchTab('chat', this)">
+      <span class="icon">💬<span class="unread-badge" id="chat-unread-badge">0</span></span>
+      المحادثة
     </button>
     <button class="nav-item" data-tab="quran" onclick="switchTab('quran', this)"><span class="icon">📖</span>القرآن</button>
     <button class="nav-item" data-tab="adhkar" onclick="switchTab('adhkar', this)"><span class="icon">📿</span>الأذكار</button>
@@ -1725,18 +1715,11 @@
       }
       if (tabId === 'qibla') initQiblaCompass();
       if (tabId === 'chat') {
-        markChatAsRead();
+        markAllChatMessagesAsRead();
         scrollChatBottom();
         updatePresenceState(false);
       }
     }
-
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && activeTabId === 'chat') {
-        markChatAsRead();
-        loadChatMessages();
-      }
-    });
 
     const regularAdhkar = [
       'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ',
@@ -1946,11 +1929,6 @@
         localStorage.setItem(getLocalMessagesKey(newR), JSON.stringify(merged));
         localStorage.removeItem(getLocalMessagesKey(oldR));
       }
-      const oldReadTs = localStorage.getItem(getLastReadKey(oldR));
-      if (oldReadTs) {
-        localStorage.setItem(getLastReadKey(newR), oldReadTs);
-        localStorage.removeItem(getLastReadKey(oldR));
-      }
       let rooms = [...new Set(getSavedRooms().map((r) => (r === oldR ? newR : r)))];
       localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
       localStorage.setItem('room_code', newR);
@@ -2089,7 +2067,7 @@
       }
     }
 
-    // ================= المحادثة والمزامنة الدائمة وعلامة غير المقروء =================
+    // ================= المحادثة والمزامنة الفورية والرسائل غير المقروءة =================
     let chatChannel = null;
     let knownGroupMembers = new Set();
     let onlinePresenceMap = {};
@@ -2104,8 +2082,7 @@
     let currentMessagesCache = [];
     let selectionMode = false;
     let selectedMsgIds = new Set();
-    let unreadCount = 0;
-    let lastReadTimestamp = 0;
+    let unreadMsgIds = new Set();
 
     const getSnapCloudHtml = () => `<span class="snap-cloud" title="يكتب الآن..."><i></i><i></i><i></i></span>`;
     const detectTextDir = (txt) => (/[\u0600-\u06FF]/.test(txt || '') ? 'rtl' : 'ltr');
@@ -2122,124 +2099,63 @@
       return `local_group_msgs_${room}`;
     }
 
-    function getLastReadKey(room) {
-      const me = localStorage.getItem('user_name') || 'default';
-      return `last_read_ts_${room}_${me}`;
+    function getUnreadStorageKey(room) {
+      return `unread_group_msgs_${room}`;
     }
 
-    function loadLastReadTs(room) {
-      if (!room) return 0;
-      const raw = localStorage.getItem(getLastReadKey(room));
-      return raw ? Number(raw) || 0 : 0;
-    }
-
-    function saveLastReadTs(room, ts) {
-      if (!room) return;
-      localStorage.setItem(getLastReadKey(room), String(ts));
-    }
-
-    function readLocalMessages(room) {
-      try {
-        return JSON.parse(localStorage.getItem(getLocalMessagesKey(room)) || '[]');
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function writeLocalMessages(room, list) {
-      try {
-        localStorage.setItem(getLocalMessagesKey(room), JSON.stringify((list || []).slice(-300)));
-      } catch (e) {}
-    }
-
-    function appendLocalMessage(room, msg) {
-      const list = readLocalMessages(room);
-      const idx = list.findIndex((item) => item.id === msg.id);
-      if (idx >= 0) {
-        list[idx] = { ...list[idx], ...msg };
-      } else {
-        list.push(msg);
-      }
-      list.sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-      writeLocalMessages(room, list);
-    }
-
-    function isMessageUnread(m) {
-      const myName = localStorage.getItem('user_name') || '';
-      if (!m || !m.sender_name || m.sender_name === myName) return false;
-      const msgTime = new Date(m.created_at || 0).getTime();
-      if (!msgTime) return false;
-      return msgTime > lastReadTimestamp;
-    }
-
-    function recomputeUnreadState(messages) {
-      const room = getActiveRoom();
+    function loadUnreadIds(room) {
       if (!room) {
-        unreadCount = 0;
+        unreadMsgIds = new Set();
         updateUnreadBadgeUI();
         return;
       }
-      if (activeTabId === 'chat' && !document.hidden) {
-        const latestTs = (messages || []).reduce((maxT, m) => {
-          const t = new Date(m.created_at || 0).getTime();
-          return t > maxT ? t : maxT;
-        }, Math.max(lastReadTimestamp, Date.now()));
-        lastReadTimestamp = latestTs;
-        saveLastReadTs(room, lastReadTimestamp);
-        unreadCount = 0;
-        updateUnreadBadgeUI();
-        return;
-      }
-      unreadCount = (messages || []).filter(isMessageUnread).length;
+      const saved = JSON.parse(localStorage.getItem(getUnreadStorageKey(room)) || '[]');
+      unreadMsgIds = new Set(Array.isArray(saved) ? saved : []);
+      updateUnreadBadgeUI();
+    }
+
+    function saveUnreadIds(room) {
+      if (!room) return;
+      localStorage.setItem(getUnreadStorageKey(room), JSON.stringify([...unreadMsgIds]));
       updateUnreadBadgeUI();
     }
 
     function updateUnreadBadgeUI() {
-      const navBadge = document.getElementById('chat-unread-badge');
-      const headerPill = document.getElementById('chat-header-unread-pill');
-      const headerText = document.getElementById('chat-header-unread-text');
-
-      if (navBadge) {
-        if (unreadCount > 0) {
-          navBadge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
-          navBadge.classList.add('has-unread');
-        } else {
-          navBadge.textContent = '0';
-          navBadge.classList.remove('has-unread');
-        }
-      }
-
-      if (headerPill && headerText) {
-        if (unreadCount > 0) {
-          headerText.textContent = unreadCount === 1 ? 'رسالة واحدة لم تُقرأ' : `${unreadCount} رسائل لم تُقرأ`;
-          headerPill.classList.add('has-unread');
-        } else {
-          headerText.textContent = '0 رسائل لم تُقرأ';
-          headerPill.classList.remove('has-unread');
-        }
+      const badge = document.getElementById('chat-unread-badge');
+      if (!badge) return;
+      const count = activeTabId === 'chat' ? 0 : unreadMsgIds.size;
+      if (count > 0) {
+        badge.innerText = count > 99 ? '99+' : String(count);
+        badge.classList.add('has-unread');
+      } else {
+        badge.innerText = '0';
+        badge.classList.remove('has-unread');
       }
     }
 
-    function markChatAsRead() {
+    function markAllChatMessagesAsRead() {
       const room = getActiveRoom();
-      if (!room) return;
-      const latestTs = currentMessagesCache.reduce((maxT, m) => {
-        const t = new Date(m.created_at || 0).getTime();
-        return t > maxT ? t : maxT;
-      }, Date.now());
-      lastReadTimestamp = Math.max(lastReadTimestamp, latestTs);
-      saveLastReadTs(room, lastReadTimestamp);
-      unreadCount = 0;
+      if (unreadMsgIds.size > 0) {
+        unreadMsgIds.clear();
+        if (room) saveUnreadIds(room);
+        displayChatList(currentMessagesCache);
+      }
       updateUnreadBadgeUI();
-      displayChatList(currentMessagesCache, false);
     }
 
-    function handleChatScroll() {
-      const box = document.getElementById('chat-messages-box');
-      if (!box) return;
-      const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
-      if (nearBottom && unreadCount > 0) {
-        markChatAsRead();
+    function readLocalMessages(room) {
+      return JSON.parse(localStorage.getItem(getLocalMessagesKey(room)) || '[]');
+    }
+
+    function writeLocalMessages(room, list) {
+      localStorage.setItem(getLocalMessagesKey(room), JSON.stringify(list));
+    }
+
+    function appendLocalMessage(room, msg) {
+      const list = readLocalMessages(room);
+      if (!list.some((item) => item.id === msg.id)) {
+        list.push(msg);
+        writeLocalMessages(room, list);
       }
     }
 
@@ -2247,7 +2163,7 @@
       selectionMode = !selectionMode;
       if (!selectionMode) selectedMsgIds.clear();
       updateSelectionBar();
-      displayChatList(currentMessagesCache, false);
+      displayChatList(currentMessagesCache);
     }
 
     function updateSelectionBar() {
@@ -2263,7 +2179,7 @@
       if (checked) selectedMsgIds.add(msgId);
       else selectedMsgIds.delete(msgId);
       updateSelectionBar();
-      displayChatList(currentMessagesCache, false);
+      displayChatList(currentMessagesCache);
     }
 
     async function deleteMessagesByIds(idsToDelete) {
@@ -2279,7 +2195,9 @@
       idsToDelete.forEach((id) => {
         seenMsgIds.delete(id);
         selectedMsgIds.delete(id);
+        unreadMsgIds.delete(id);
       });
+      if (room) saveUnreadIds(room);
 
       if (room) {
         for (const id of idsToDelete) {
@@ -2294,8 +2212,7 @@
       }
 
       updateSelectionBar();
-      recomputeUnreadState(currentMessagesCache);
-      displayChatList(currentMessagesCache, false);
+      displayChatList(currentMessagesCache);
       showToast('🗑️ تم الحذف', `تم حذف ${idsToDelete.length} رسالة`);
     }
 
@@ -2319,17 +2236,15 @@
       currentMessagesCache = [];
       seenMsgIds.clear();
       selectedMsgIds.clear();
+      unreadMsgIds.clear();
+      saveUnreadIds(room);
       selectionMode = false;
-      unreadCount = 0;
-      lastReadTimestamp = Date.now();
-      saveLastReadTs(room, lastReadTimestamp);
-      updateUnreadBadgeUI();
       updateSelectionBar();
       try { await sb.from('group_messages').delete().eq('room_code', room); } catch (e) {}
       if (chatChannel) {
         try { await chatChannel.send({ type: 'broadcast', event: 'clear_all', payload: {} }); } catch (e) {}
       }
-      displayChatList([], false);
+      displayChatList([]);
       showToast('🧹 تم مسح المحادثات', 'تم حذف جميع الرسائل بنجاح');
     }
 
@@ -2354,7 +2269,7 @@
         try { await chatChannel.send({ type: 'broadcast', event: 'edit_msg', payload: { id: msgId, content: clean } }); } catch (e) {}
       }
 
-      displayChatList(currentMessagesCache, false);
+      displayChatList(currentMessagesCache);
       showToast('✏️ تم تعديل الرسالة', '');
     }
 
@@ -2463,7 +2378,7 @@
       const myName = localStorage.getItem('user_name') || '';
       const isMine = m.sender_name === myName;
       const isSelected = selectedMsgIds.has(m.id);
-      const isUnread = isMessageUnread(m);
+      const isUnread = !isMine && unreadMsgIds.has(m.id);
       const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' }) : '';
       const txtDir = detectTextDir(m.content || '');
       const bodyHtml = m.msg_type === 'audio' && m.audio_data
@@ -2478,14 +2393,14 @@
         ? `<input type="checkbox" class="msg-select-box" ${isSelected ? 'checked' : ''} onchange="toggleSelectMessage('${escapeHtml(m.id).replace(/'/g, "\\'")}', this.checked)">`
         : '';
 
-      const unreadTagHtml = isUnread ? `<span class="msg-unread-tag">جديد</span>` : '';
+      const unreadPillHtml = isUnread ? `<span class="unread-pill">جديدة</span>` : '';
 
       return `
         <div class="msg-row ${isMine ? 'mine' : 'other'}">
           ${checkboxHtml}
-          <div class="msg-bubble ${isMine ? 'msg-mine' : 'msg-other'} ${isUnread ? 'unread-highlight' : ''} ${isSelected ? 'selected-msg' : ''}">
+          <div class="msg-bubble ${isMine ? 'msg-mine' : 'msg-other'} ${isUnread ? 'unread-msg' : ''} ${isSelected ? 'selected-msg' : ''}">
             <div class="msg-sender">
-              <span dir="auto">${escapeHtml(m.sender_name)}${m.edited ? ' (معدّلة)' : ''} ${unreadTagHtml}</span>
+              <span dir="auto">${escapeHtml(m.sender_name)}${m.edited ? ' (معدّلة)' : ''} ${unreadPillHtml}</span>
               <span class="msg-time">${timeStr}</span>
             </div>
             ${bodyHtml}
@@ -2501,7 +2416,7 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    function displayChatList(messages, shouldScroll = true) {
+    function displayChatList(messages) {
       const room = getActiveRoom();
       const box = document.getElementById('chat-messages-box');
       if (!room) {
@@ -2510,72 +2425,59 @@
         return;
       }
       const removedSet = new Set(getRemovedMembers(room));
-      const filtered = (messages || [])
-        .filter((m) => !removedSet.has(m.sender_name))
-        .sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-
+      const filtered = (messages || []).filter((m) => !removedSet.has(m.sender_name));
       currentMessagesCache = filtered;
+
       filtered.forEach((m) => knownGroupMembers.add(m.sender_name));
       renderChatMembers();
-      recomputeUnreadState(filtered);
 
       if (!filtered.length) {
         box.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.84rem; margin: auto;">لا توجد رسائل محفوظة.. ابدأ المحادثة مع مجموعتك!</div>';
         return;
       }
       box.innerHTML = filtered.map(renderSingleMessage).join('');
-      if (shouldScroll) scrollChatBottom();
+      scrollChatBottom();
     }
 
-    function onIncomingMessage(m, fromRealtime = false) {
+    function onIncomingMessage(m, fromRealtime = true) {
       if (!m) return;
       const room = getActiveRoom();
       if (!room) return;
-      if (m.room_code && m.room_code !== room) return;
-
       const removedSet = new Set(getRemovedMembers(room));
       if (removedSet.has(m.sender_name)) return;
-
-      const msgId = m.id || `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-      const normalized = {
-        ...m,
-        id: msgId,
-        room_code: room,
-        created_at: m.created_at || new Date().toISOString()
-      };
-
-      const existingIdx = currentMessagesCache.findIndex((item) => item.id === msgId);
-      if (existingIdx >= 0) {
-        currentMessagesCache[existingIdx] = { ...currentMessagesCache[existingIdx], ...normalized };
-      } else {
-        currentMessagesCache.push(normalized);
-      }
+      const msgId = m.id || `${m.sender_name}_${m.created_at}_${m.content}`;
+      if (seenMsgIds.has(msgId)) return;
       seenMsgIds.add(msgId);
+
+      const normalized = { ...m, id: msgId, created_at: m.created_at || new Date().toISOString() };
       appendLocalMessage(room, normalized);
+      currentMessagesCache.push(normalized);
+      currentMessagesCache.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
 
       const myName = localStorage.getItem('user_name') || '';
       const isFromOther = normalized.sender_name && normalized.sender_name !== myName;
-      if (fromRealtime && isFromOther && (activeTabId !== 'chat' || document.hidden)) {
-        const preview = normalized.msg_type === 'audio' ? '🎤 رسالة صوتية' : (normalized.content || '');
-        showToast(`💬 رسالة جديدة من ${normalized.sender_name}`, preview);
-        sendSystemNotification(`💬 ${normalized.sender_name} (${room})`, preview);
+
+      if (isFromOther && fromRealtime && activeTabId !== 'chat') {
+        unreadMsgIds.add(msgId);
+        saveUnreadIds(room);
+        showToast(`💬 رسالة جديدة من ${normalized.sender_name}`, normalized.msg_type === 'audio' ? '🎤 رسالة صوتية' : (normalized.content || ''));
       }
 
-      recomputeUnreadState(currentMessagesCache);
-      displayChatList(currentMessagesCache, true);
+      knownGroupMembers.add(normalized.sender_name);
+      renderChatMembers();
+      displayChatList(currentMessagesCache);
     }
 
     async function loadChatMessages() {
       const room = getActiveRoom();
       seenMsgIds.clear();
       if (!room) {
-        unreadCount = 0;
-        updateUnreadBadgeUI();
-        displayChatList([], false);
+        loadUnreadIds('');
+        displayChatList([]);
         return;
       }
 
-      lastReadTimestamp = loadLastReadTs(room);
+      loadUnreadIds(room);
       const localMsgs = readLocalMessages(room);
       let combined = [...localMsgs];
 
@@ -2589,34 +2491,33 @@
 
         if (!error && Array.isArray(data)) {
           const mapById = new Map();
-          // نفضّل السجلات القادمة من السحابة حتى يشاهد الجميع كل الرسائل المحفوظة
-          localMsgs.forEach((item) => {
+          [...localMsgs, ...data].forEach((item) => {
             const k = item.id || `${item.sender_name}_${item.created_at}_${item.content}`;
             mapById.set(k, { ...item, id: k });
           });
-          data.forEach((item) => {
-            const k = item.id || `${item.sender_name}_${item.created_at}_${item.content}`;
-            const prev = mapById.get(k) || {};
-            mapById.set(k, {
-              ...prev,
-              ...item,
-              id: k,
-              audio_data: item.audio_data || prev.audio_data || null
-            });
-          });
-          combined = [...mapById.values()].sort((a, b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
+          combined = [...mapById.values()].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
           writeLocalMessages(room, combined);
+
+          const myName = localStorage.getItem('user_name') || '';
+          const lastSeenTime = localStorage.getItem(`last_chat_seen_${room}`) || '';
+          if (activeTabId !== 'chat') {
+            data.forEach((row) => {
+              const rowId = row.id;
+              if (row.sender_name !== myName && (!lastSeenTime || new Date(row.created_at) > new Date(lastSeenTime))) {
+                unreadMsgIds.add(rowId);
+              }
+            });
+            saveUnreadIds(room);
+          } else {
+            localStorage.setItem(`last_chat_seen_${room}`, new Date().toISOString());
+            unreadMsgIds.clear();
+            saveUnreadIds(room);
+          }
         }
       } catch (e) {}
 
-      // إذا كانت هذه أول مرة يفتح فيها المستخدم المحادثة في هذه الغرفة ولم يُسجّل وقت قراءة سابق، نعتبر الرسائل السابقة غير مقروءة إذا كانت من آخرين
-      if (!localStorage.getItem(getLastReadKey(room)) && combined.length && activeTabId !== 'chat') {
-        lastReadTimestamp = 0;
-      }
-
       combined.forEach((item) => seenMsgIds.add(item.id));
-      recomputeUnreadState(combined);
-      displayChatList(combined, true);
+      displayChatList(combined);
     }
 
     async function initChatForRoom() {
@@ -2650,10 +2551,7 @@
       await loadChatMessages();
 
       chatChannel = sb.channel(`room_chat:${room}`, {
-        config: {
-          presence: { key: myName || ('guest_' + Math.random().toString(36).slice(2, 7)) },
-          broadcast: { ack: false }
-        }
+        config: { presence: { key: myName || ('guest_' + Math.random().toString(36).slice(2, 7)) } }
       });
 
       chatChannel
@@ -2675,22 +2573,21 @@
           if (!payload || !payload.id) return;
           currentMessagesCache = currentMessagesCache.map((m) => (m.id === payload.id ? { ...m, content: payload.content, edited: true } : m));
           writeLocalMessages(room, currentMessagesCache);
-          displayChatList(currentMessagesCache, false);
+          displayChatList(currentMessagesCache);
         })
         .on('broadcast', { event: 'delete_msgs' }, ({ payload }) => {
           if (!payload || !Array.isArray(payload.ids)) return;
           const delSet = new Set(payload.ids);
           currentMessagesCache = currentMessagesCache.filter((m) => !delSet.has(m.id));
           writeLocalMessages(room, currentMessagesCache);
-          recomputeUnreadState(currentMessagesCache);
-          displayChatList(currentMessagesCache, false);
+          displayChatList(currentMessagesCache);
         })
         .on('broadcast', { event: 'clear_all' }, () => {
           currentMessagesCache = [];
           writeLocalMessages(room, []);
-          unreadCount = 0;
-          updateUnreadBadgeUI();
-          displayChatList([], false);
+          unreadMsgIds.clear();
+          saveUnreadIds(room);
+          displayChatList([]);
         })
         .on('broadcast', { event: 'member_removed' }, ({ payload }) => {
           if (payload && payload.member_name) {
@@ -2706,25 +2603,22 @@
           onIncomingMessage(payload.new, true);
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'group_messages', filter: `room_code=eq.${room}` }, (payload) => {
-          if (!payload.new) return;
-          currentMessagesCache = currentMessagesCache.map((m) => (m.id === payload.new.id ? { ...m, ...payload.new, edited: true } : m));
+          const updated = payload.new;
+          if (!updated || !updated.id) return;
+          currentMessagesCache = currentMessagesCache.map((m) => (m.id === updated.id ? { ...m, ...updated, edited: true } : m));
           writeLocalMessages(room, currentMessagesCache);
-          displayChatList(currentMessagesCache, false);
+          displayChatList(currentMessagesCache);
         })
-        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'group_messages', filter: `room_code=eq.${room}` }, (payload) => {
-          const delId = payload.old && payload.old.id;
-          if (!delId) return;
-          currentMessagesCache = currentMessagesCache.filter((m) => m.id !== delId);
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'group_messages' }, (payload) => {
+          const deletedId = payload.old && payload.old.id;
+          if (!deletedId) return;
+          currentMessagesCache = currentMessagesCache.filter((m) => m.id !== deletedId);
           writeLocalMessages(room, currentMessagesCache);
-          recomputeUnreadState(currentMessagesCache);
-          displayChatList(currentMessagesCache, false);
+          displayChatList(currentMessagesCache);
         })
         .subscribe(async (status) => {
-          if (status === 'SUBSCRIBED') {
-            await loadChatMessages();
-            if (myName && !removedSet.has(myName)) {
-              await updatePresenceState(false);
-            }
+          if (status === 'SUBSCRIBED' && myName && !removedSet.has(myName)) {
+            await updatePresenceState(false);
           }
         });
     }
@@ -2732,42 +2626,23 @@
     async function publishMessageToGroup(msgObj) {
       const room = getActiveRoom();
       if (!room) return showToast('ℹ️ اشترك بمجموعة أولاً', 'أنشئ مجموعة جديدة لإرسال الرسائل');
-
-      // نعتبر رسائلي مقروءة فوراً
-      lastReadTimestamp = Math.max(lastReadTimestamp, new Date(msgObj.created_at).getTime());
-      saveLastReadTs(room, lastReadTimestamp);
-
-      onIncomingMessage({ ...msgObj, room_code: room }, false);
-
-      // حفظ دائم في Supabase حتى يراها الجميع عند فتح التطبيق لاحقاً
-      try {
-        const { data: savedRow, error } = await sb
-          .from('group_messages')
-          .insert({
-            id: msgObj.id,
-            room_code: room,
-            sender_name: msgObj.sender_name,
-            msg_type: msgObj.msg_type || 'text',
-            content: msgObj.content || '',
-            audio_data: msgObj.audio_data || null,
-            created_at: msgObj.created_at
-          })
-          .select()
-          .single();
-
-        if (!error && savedRow) {
-          onIncomingMessage(savedRow, false);
-        } else if (error) {
-          showToast('⚠️ تنبيه المزامنة', 'تم حفظها محلياً، تحقق من صلاحيات جدول group_messages في Supabase');
-        }
-      } catch (e) {}
-
-      // بث لحظي لمن هم متصلون الآن
+      onIncomingMessage(msgObj, false);
       if (chatChannel) {
         try {
-          await chatChannel.send({ type: 'broadcast', event: 'new_msg', payload: { ...msgObj, room_code: room } });
+          await chatChannel.send({ type: 'broadcast', event: 'new_msg', payload: msgObj });
         } catch (e) {}
       }
+      try {
+        await sb.from('group_messages').insert({
+          id: msgObj.id,
+          room_code: room,
+          sender_name: msgObj.sender_name,
+          msg_type: msgObj.msg_type || 'text',
+          content: msgObj.content || '',
+          audio_data: msgObj.audio_data || null,
+          created_at: msgObj.created_at
+        });
+      } catch (e) {}
     }
 
     async function sendChatMessage() {
@@ -3248,27 +3123,107 @@
       }
     }
 
-    // ================= ركن الأطفال =================
+    // ================= ركن الأطفال (خطوات الوضوء والصلاة مع الشرح) =================
     const kidsStepsData = {
       wudu: [
-        { icon: '🤲', shortLabel: '1. النية والتسمية', title: '1. النية والتسمية', desc: 'أنوي الوضوء بقلبي لأجل الصلاة والطهارة، وأقول قبل البدء: «بسم الله».' },
-        { icon: '🧼', shortLabel: '2. غسل الكفين', title: '2. غسل الكفين ثلاث مرات', desc: 'أغسل كفّيّ جيداً بالماء ثلاث مرات وأخلّل بين أصابعي، ولا أسرِف في الماء.' },
-        { icon: '💧', shortLabel: '3. المضمضة والاستنشاق', title: '3. المضمضة والاستنشاق والاستنثار (3 مرات)', desc: 'أدير الماء في فمي وأمجه، وأستنشق الماء برفق في أنفي ثم أستنثره ثلاث مرات.' },
-        { icon: '😊', shortLabel: '4. غسل الوجه', title: '4. غسل الوجه كاملاً (3 مرات)', desc: 'أغسل وجهي من منبت شعر الرأس المعتاد إلى أسفل الذقن، ومن الأذن إلى الأذن ثلاث مرات.' },
-        { icon: '💪', shortLabel: '5. غسل اليدين للمرفقين', title: '5. غسل اليدين إلى المرفقين (3 مرات)', desc: 'أبدأ باليد اليمنى ثم اليسرى، وأغسل كل يد من أطراف الأصابع حتى المرفقين ثلاث مرات.' },
-        { icon: '🙇', shortLabel: '6. مسح الرأس والأذنين', title: '6. مسح الرأس والأذنين (مرة واحدة)', desc: 'أبلّل يديّ بالماء وأمسح بهما مقدمة رأسي إلى الخلف ثم أعيدهما، ثم أمسح باطن أذنيّ بإصبعي السبابة وظاهرهما بالإبهام.' },
-        { icon: '🦶', shortLabel: '7. غسل الرجلين للكعبين', title: '7. غسل الرجلين إلى الكعبين (3 مرات)', desc: 'أغسل رجلي اليمنى مع الكعبين وأخلّل أصابعها، ثم اليسرى مثلها ثلاث مرات.' },
-        { icon: '📿', shortLabel: '8. ذكر ما بعد الوضوء', title: '8. الشهادة والدعاء بعد الوضوء', desc: 'أقول بعد الانتهاء: «أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمداً عبده ورسوله، اللهم اجعلني من التوابين واجعلني من المتطهرين».' }
+        {
+          icon: '🤲',
+          shortLabel: '1. النية والتسمية',
+          title: '1. النية والتسمية',
+          desc: 'أنوي الوضوء بقلبي لأجل الصلاة والطهارة، وأقول قبل البدء: «بسم الله».'
+        },
+        {
+          icon: '🧼',
+          shortLabel: '2. غسل الكفين',
+          title: '2. غسل الكفين ثلاث مرات',
+          desc: 'أغسل كفّيّ جيداً بالماء ثلاث مرات وأخلّل بين أصابعي، ولا أسرِف في الماء.'
+        },
+        {
+          icon: '💧',
+          shortLabel: '3. المضمضة والاستنشاق',
+          title: '3. المضمضة والاستنشاق والاستنثار (3 مرات)',
+          desc: 'أدير الماء في فمي وأمجه، وأستنشق الماء برفق في أنفي ثم أستنثره ثلاث مرات.'
+        },
+        {
+          icon: '😊',
+          shortLabel: '4. غسل الوجه',
+          title: '4. غسل الوجه كاملاً (3 مرات)',
+          desc: 'أغسل وجهي من منبت شعر الرأس المعتاد إلى أسفل الذقن، ومن الأذن إلى الأذن ثلاث مرات.'
+        },
+        {
+          icon: '💪',
+          shortLabel: '5. غسل اليدين للمرفقين',
+          title: '5. غسل اليدين إلى المرفقين (3 مرات)',
+          desc: 'أبدأ باليد اليمنى ثم اليسرى، وأغسل كل يد من أطراف الأصابع حتى المرفقين ثلاث مرات.'
+        },
+        {
+          icon: '🙇',
+          shortLabel: '6. مسح الرأس والأذنين',
+          title: '6. مسح الرأس والأذنين (مرة واحدة)',
+          desc: 'أبلّل يديّ بالماء وأمسح بهما مقدمة رأسي إلى الخلف ثم أعيدهما، ثم أمسح باطن أذنيّ بإصبعي السبابة وظاهرهما بالإبهام.'
+        },
+        {
+          icon: '🦶',
+          shortLabel: '7. غسل الرجلين للكعبين',
+          title: '7. غسل الرجلين إلى الكعبين (3 مرات)',
+          desc: 'أغسل رجلي اليمنى مع الكعبين وأخلّل أصابعها، ثم اليسرى مثلها ثلاث مرات.'
+        },
+        {
+          icon: '📿',
+          shortLabel: '8. ذكر ما بعد الوضوء',
+          title: '8. الشهادة والدعاء بعد الوضوء',
+          desc: 'أقول بعد الانتهاء: «أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمداً عبده ورسوله، اللهم اجعلني من التوابين واجعلني من المتطهرين».'
+        }
       ],
       salah: [
-        { icon: '🧭', shortLabel: '1. استقبال القبلة والنية', title: '1. استقبال القبلة والنية', desc: 'أقف مستقبلاً القبلة في مكان طاهر، وأستحضر نية الصلاة التي أصليها في قلبي.' },
-        { icon: '🙌', shortLabel: '2. تكبيرة الإحرام', title: '2. تكبيرة الإحرام', desc: 'أرفع يديّ حذو منكبيّ أو أذنيّ وأقول: «الله أكبر»، ثم أضعهما على صدري (اليمنى على اليسرى).' },
-        { icon: '📖', shortLabel: '3. قراءة الفاتحة وما تيسر', title: '3. قراءة الفاتحة وسورة قصيرة', desc: 'أقرأ دعاء الاستفتاح سراً، ثم أقرأ سورة الفاتحة، وبعدها سورة قصيرة أو آيات من القرآن الكريم.' },
-        { icon: '🙇‍♂️', shortLabel: '4. الركوع', title: '4. الركوع والذكر فيه', desc: 'أكبّر وأحني ظهري حتى يستوي وأضع يديّ على ركبتيّ، وأقول ثلاث مرات: «سبحان ربي العظيم».' },
-        { icon: '🧍', shortLabel: '5. الرفع من الركوع', title: '5. الرفع من الركوع والاعتدال', desc: 'أرفع ظهري وأقول: «سمع الله لمن حمده»، وعندما أقف معتدلاً أقول: «ربنا ولك الحمد حمداً كثيراً طيباً مباركاً فيه».' },
-        { icon: '🧎', shortLabel: '6. السجود والجلوس بين السجدتين', title: '6. السجود والجلوس بين السجدتين', desc: 'أسجد على سبعة أعضاء (الجبهة مع الأنف، الكفان، الركبتان، أطراف القدمين) وأقول: «سبحان ربي الأعلى»، ثم أجلس بين السجدتين وأقول: «رب اغفر لي»، ثم أسجد سجدة ثانية.' },
-        { icon: '🪑', shortLabel: '7. التشهد والصلاة الإبراهيمية', title: '7. التشهد والصلاة الإبراهيمية', desc: 'أجلس في التشهد وأقرأ التحيات، ثم أصلي على النبي محمد ﷺ بالصلاة الإبراهيمية.' },
-        { icon: '🕊️', shortLabel: '8. التسليم', title: '8. التسليم والختام', desc: 'ألتفت إلى يميني وأقول: «السلام عليكم ورحمة الله»، ثم إلى يساري وأقول: «السلام عليكم ورحمة الله»، وبذلك تنتهي الصلاة.' }
+        {
+          icon: '🧭',
+          shortLabel: '1. استقبال القبلة والنية',
+          title: '1. استقبال القبلة والنية',
+          desc: 'أقف مستقبلاً القبلة في مكان طاهر، وأستحضر نية الصلاة التي أصليها في قلبي.'
+        },
+        {
+          icon: '🙌',
+          shortLabel: '2. تكبيرة الإحرام',
+          title: '2. تكبيرة الإحرام',
+          desc: 'أرفع يديّ حذو منكبيّ أو أذنيّ وأقول: «الله أكبر»، ثم أضعهما على صدري (اليمنى على اليسرى).'
+        },
+        {
+          icon: '📖',
+          shortLabel: '3. قراءة الفاتحة وما تيسر',
+          title: '3. قراءة الفاتحة وسورة قصيرة',
+          desc: 'أقرأ دعاء الاستفتاح سراً، ثم أقرأ سورة الفاتحة، وبعدها سورة قصيرة أو آيات من القرآن الكريم.'
+        },
+        {
+          icon: '🙇‍♂️',
+          shortLabel: '4. الركوع',
+          title: '4. الركوع والذكر فيه',
+          desc: 'أكبّر وأحني ظهري حتى يستوي وأضع يديّ على ركبتيّ، وأقول ثلاث مرات: «سبحان ربي العظيم».'
+        },
+        {
+          icon: '🧍',
+          shortLabel: '5. الرفع من الركوع',
+          title: '5. الرفع من الركوع والاعتدال',
+          desc: 'أرفع ظهري وأقول: «سمع الله لمن حمده»، وعندما أقف معتدلاً أقول: «ربنا ولك الحمد حمداً كثيراً طيباً مباركاً فيه».'
+        },
+        {
+          icon: '🧎',
+          shortLabel: '6. السجود والجلوس بين السجدتين',
+          title: '6. السجود والجلوس بين السجدتين',
+          desc: 'أسجد على سبعة أعضاء (الجبهة مع الأنف، الكفان، الركبتان، أطراف القدمين) وأقول: «سبحان ربي الأعلى»، ثم أجلس بين السجدتين وأقول: «رب اغفر لي»، ثم أسجد سجدة ثانية.'
+        },
+        {
+          icon: '🪑',
+          shortLabel: '7. التشهد والصلاة الإبراهيمية',
+          title: '7. التشهد والصلاة الإبراهيمية',
+          desc: 'أجلس في التشهد وأقرأ التحيات، ثم أصلي على النبي محمد ﷺ بالصلاة الإبراهيمية.'
+        },
+        {
+          icon: '🕊️',
+          shortLabel: '8. التسليم',
+          title: '8. التسليم والختام',
+          desc: 'ألتفت إلى يميني وأقول: «السلام عليكم ورحمة الله»، ثم إلى يساري وأقول: «السلام عليكم ورحمة الله»، وبذلك تنتهي الصلاة.'
+        }
       ]
     };
 
