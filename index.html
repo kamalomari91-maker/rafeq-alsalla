@@ -1914,6 +1914,101 @@
       initChatForRoom();
     }
 
+    // تطبيق تغيير اسم المجموعة محلياً ومزامنة البيانات المرتبطة بها لجميع المشتركين
+    function applyLocalRoomRename(oldR, newR, notifyUser = false) {
+      if (!oldR || !newR || oldR === newR) return;
+
+      const oldLocal = readLocalMessages(oldR);
+      if (oldLocal.length) {
+        const mapById = new Map();
+        [...readLocalMessages(newR), ...oldLocal].forEach((m) => mapById.set(m.id, m));
+        writeLocalMessages(newR, [...mapById.values()]);
+        localStorage.removeItem(getLocalMessagesKey(oldR));
+      }
+
+      const oldUnread = JSON.parse(localStorage.getItem(getUnreadStorageKey(oldR)) || '[]');
+      if (oldUnread.length) {
+        const mergedUnread = [...new Set([...JSON.parse(localStorage.getItem(getUnreadStorageKey(newR)) || '[]'), ...oldUnread])];
+        localStorage.setItem(getUnreadStorageKey(newR), JSON.stringify(mergedUnread));
+        localStorage.removeItem(getUnreadStorageKey(oldR));
+      }
+
+      const oldRemoved = getRemovedMembers(oldR);
+      if (oldRemoved.length) {
+        saveRemovedMembers(newR, [...getRemovedMembers(newR), ...oldRemoved]);
+        localStorage.removeItem(`removed_members_${oldR}`);
+      }
+
+      const oldSeenTime = localStorage.getItem(`last_chat_seen_${oldR}`);
+      if (oldSeenTime) {
+        localStorage.setItem(`last_chat_seen_${newR}`, oldSeenTime);
+        localStorage.removeItem(`last_chat_seen_${oldR}`);
+      }
+
+      let rooms = [...new Set(getSavedRooms().map((r) => (r === oldR ? newR : r)))];
+      if (!rooms.includes(newR)) rooms.unshift(newR);
+      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
+
+      const wasActive = getActiveRoom() === oldR;
+      if (wasActive) {
+        localStorage.setItem('room_code', newR);
+      }
+
+      renderRoomsSelect();
+      if (notifyUser) {
+        showToast('🔄 تم تحديث اسم المجموعة', `تم تغيير اسم المجموعة إلى "${newR}"`);
+      }
+      if (wasActive) {
+        fetchFriendsLogs();
+        initChatForRoom();
+      }
+    }
+
+    // التحقق من وجود تحديثات لأسماء المجموعات في قاعدة البيانات عند فتح البرنامج وبشكل دوري
+    async function syncRenamedRoomsFromServer() {
+      const savedRooms = getSavedRooms();
+      if (!savedRooms.length) return;
+
+      try {
+        const { data } = await sb.from('room_renames').select('*');
+        if (!Array.isArray(data) || !data.length) return;
+
+        const renameMap = new Map();
+        data.forEach((row) => {
+          if (row.old_room_code && row.new_room_code) {
+            renameMap.set(row.old_room_code, row.new_room_code);
+          }
+        });
+
+        const resolveFinalRoomName = (startName) => {
+          let curr = startName;
+          const visited = new Set([curr]);
+          while (renameMap.has(curr)) {
+            const nxt = renameMap.get(curr);
+            if (!nxt || visited.has(nxt)) break;
+            visited.add(nxt);
+            curr = nxt;
+          }
+          return curr;
+        };
+
+        let activeChanged = false;
+        const currentActive = getActiveRoom();
+
+        savedRooms.forEach((r) => {
+          const finalName = resolveFinalRoomName(r);
+          if (finalName !== r) {
+            applyLocalRoomRename(r, finalName, false);
+            if (r === currentActive) activeChanged = true;
+          }
+        });
+
+        if (activeChanged) {
+          showToast('🔄 تم تحديث اسم المجموعة', `اسم المجموعة الحالي: "${getActiveRoom()}"`);
+        }
+      } catch (e) {}
+    }
+
     async function renameCurrentRoom() {
       const oldR = getActiveRoom();
       if (!oldR) return showToast('ℹ️ لا توجد مجموعة حالية', 'أنشئ مجموعة جديدة أولاً');
@@ -1921,21 +2016,32 @@
       if (!inp) return;
       const newR = inp.trim();
       if (!newR || newR === oldR) return;
-      await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR);
-      await sb.from('group_messages').update({ room_code: newR }).eq('room_code', oldR);
-      const oldLocal = readLocalMessages(oldR);
-      if (oldLocal.length) {
-        const merged = [...readLocalMessages(newR), ...oldLocal];
-        localStorage.setItem(getLocalMessagesKey(newR), JSON.stringify(merged));
-        localStorage.removeItem(getLocalMessagesKey(oldR));
+
+      // 1. بث التغيير فوراً لجميع المشتركين المتصلين حالياً في نفس المجموعة
+      if (chatChannel) {
+        try {
+          await chatChannel.send({
+            type: 'broadcast',
+            event: 'room_renamed',
+            payload: { old_room: oldR, new_room: newR }
+          });
+        } catch (e) {}
       }
-      let rooms = [...new Set(getSavedRooms().map((r) => (r === oldR ? newR : r)))];
-      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
-      localStorage.setItem('room_code', newR);
-      renderRoomsSelect();
-      showToast('✅ تم تعديل اسم الغرفة', newR);
-      fetchFriendsLogs();
-      initChatForRoom();
+
+      // 2. تحديث البيانات في قاعدة البيانات وحفظ سجل التحويل للأعضاء غير المتصلين
+      try { await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR); } catch (e) {}
+      try { await sb.from('group_messages').update({ room_code: newR }).eq('room_code', oldR); } catch (e) {}
+      try {
+        await sb.from('room_renames').upsert({
+          old_room_code: oldR,
+          new_room_code: newR,
+          updated_at: new Date().toISOString()
+        });
+      } catch (e) {}
+
+      // 3. تطبيق التحديث محلياً وإعادة ربط القناة بالاسم الجديد
+      applyLocalRoomRename(oldR, newR, false);
+      showToast('✅ تم تعديل اسم المجموعة للجميع', newR);
     }
 
     function createNewRoom() {
@@ -1976,21 +2082,66 @@
       applyUpdatedUsername(clean);
     }
 
+    // تطبيق تغيير اسم المشترك محلياً وعند جميع أعضاء نفس المجموعة فوراً
+    function applyMemberRenameLocally(oldName, newName, notifyOthers = false) {
+      if (!oldName || !newName || oldName === newName) return;
+      const room = getActiveRoom();
+      if (!room) return;
+
+      let removed = getRemovedMembers(room).filter((m) => m !== newName);
+      saveRemovedMembers(room, removed);
+
+      knownGroupMembers.delete(oldName);
+      knownGroupMembers.add(newName);
+
+      if (onlinePresenceMap[oldName]) {
+        onlinePresenceMap[newName] = { ...onlinePresenceMap[oldName], user_name: newName };
+        delete onlinePresenceMap[oldName];
+      }
+
+      if (currentMessagesCache.length) {
+        currentMessagesCache = currentMessagesCache.map((m) =>
+          m.sender_name === oldName ? { ...m, sender_name: newName } : m
+        );
+        writeLocalMessages(room, currentMessagesCache);
+        displayChatList(currentMessagesCache);
+      }
+
+      renderChatMembers();
+      if (notifyOthers) {
+        showToast('👤 تم تحديث اسم مشترك', `غيّر "${oldName}" اسمه إلى "${newName}"`);
+      }
+    }
+
     async function applyUpdatedUsername(newName) {
       const oldName = localStorage.getItem('user_name') || '';
       const room = getActiveRoom();
       localStorage.setItem('user_name', newName);
 
       if (room && oldName && oldName !== newName) {
-        let removed = getRemovedMembers(room).filter((m) => m !== newName);
-        saveRemovedMembers(room, removed);
-        knownGroupMembers.delete(oldName);
+        // 1. بث تغيير اسم المشترك فوراً لجميع أعضاء المجموعة
+        if (chatChannel) {
+          try {
+            await chatChannel.send({
+              type: 'broadcast',
+              event: 'member_renamed',
+              payload: { old_name: oldName, new_name: newName }
+            });
+          } catch (e) {}
+        }
+
+        // 2. تحديث السجلات والرسائل في قاعدة البيانات بالاسم الجديد
         try { await sb.from('prayer_logs').update({ user_name: newName }).eq('room_code', room).eq('user_name', oldName); } catch (e) {}
+        try { await sb.from('group_messages').update({ sender_name: newName }).eq('room_code', room).eq('sender_name', oldName); } catch (e) {}
+
+        // 3. تحديث الحالة محلياً
+        applyMemberRenameLocally(oldName, newName, false);
+      } else if (room) {
+        knownGroupMembers.add(newName);
+        renderChatMembers();
       }
 
-      if (room) knownGroupMembers.add(newName);
       showToast('✅ تم تحديث اسمك', `أهلاً بك يا ${newName}`);
-      renderChatMembers();
       fetchFriendsLogs();
       initChatForRoom();
     }
@@ -2034,7 +2185,14 @@
         rows = (data || []).filter((r) => !removedSet.has(r.user_name));
       } catch (e) {}
 
-      rows.forEach((r) => knownGroupMembers.add(r.user_name));
+      // مزامنة أسماء أعضاء اليوم بدقة عند تعديل أي عضو لاسمه
+      const freshMembers = new Set();
+      const myName = localStorage.getItem('user_name') || '';
+      if (myName && !removedSet.has(myName)) freshMembers.add(myName);
+      Object.keys(onlinePresenceMap).forEach((n) => { if (!removedSet.has(n)) freshMembers.add(n); });
+      currentMessagesCache.forEach((m) => { if (m.sender_name && !removedSet.has(m.sender_name)) freshMembers.add(m.sender_name); });
+      rows.forEach((r) => freshMembers.add(r.user_name));
+      knownGroupMembers = freshMembers;
       renderChatMembers();
 
       c.innerHTML = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((pk) => {
@@ -2135,6 +2293,9 @@
 
     function markAllChatMessagesAsRead() {
       const room = getActiveRoom();
+      if (room) {
+        localStorage.setItem(`last_chat_seen_${room}`, new Date().toISOString());
+      }
       if (unreadMsgIds.size > 0) {
         unreadMsgIds.clear();
         if (room) saveUnreadIds(room);
@@ -2461,6 +2622,8 @@
         unreadMsgIds.add(msgId);
         saveUnreadIds(room);
         showToast(`💬 رسالة جديدة من ${normalized.sender_name}`, normalized.msg_type === 'audio' ? '🎤 رسالة صوتية' : (normalized.content || ''));
+      } else if (activeTabId === 'chat') {
+        localStorage.setItem(`last_chat_seen_${room}`, new Date().toISOString());
       }
 
       knownGroupMembers.add(normalized.sender_name);
@@ -2551,7 +2714,10 @@
       await loadChatMessages();
 
       chatChannel = sb.channel(`room_chat:${room}`, {
-        config: { presence: { key: myName || ('guest_' + Math.random().toString(36).slice(2, 7)) } }
+        config: {
+          broadcast: { self: false },
+          presence: { key: myName || ('guest_' + Math.random().toString(36).slice(2, 7)) }
+        }
       });
 
       chatChannel
@@ -2567,6 +2733,17 @@
             });
           });
           renderChatMembers();
+        })
+        .on('broadcast', { event: 'room_renamed' }, ({ payload }) => {
+          if (payload && payload.old_room && payload.new_room && payload.old_room !== payload.new_room) {
+            applyLocalRoomRename(payload.old_room, payload.new_room, true);
+          }
+        })
+        .on('broadcast', { event: 'member_renamed' }, ({ payload }) => {
+          if (payload && payload.old_name && payload.new_name && payload.old_name !== payload.new_name) {
+            applyMemberRenameLocally(payload.old_name, payload.new_name, true);
+            fetchFriendsLogs();
+          }
         })
         .on('broadcast', { event: 'new_msg' }, ({ payload }) => onIncomingMessage(payload, true))
         .on('broadcast', { event: 'edit_msg' }, ({ payload }) => {
@@ -2605,7 +2782,7 @@
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'group_messages', filter: `room_code=eq.${room}` }, (payload) => {
           const updated = payload.new;
           if (!updated || !updated.id) return;
-          currentMessagesCache = currentMessagesCache.map((m) => (m.id === updated.id ? { ...m, ...updated, edited: true } : m));
+          currentMessagesCache = currentMessagesCache.map((m) => (m.id === updated.id ? { ...m, ...updated } : m));
           writeLocalMessages(room, currentMessagesCache);
           displayChatList(currentMessagesCache);
         })
@@ -3123,7 +3300,7 @@
       }
     }
 
-    // ================= ركن الأطفال (خطوات الوضوء والصلاة مع الشرح) =================
+    // ================= ركن الأطفال =================
     const kidsStepsData = {
       wudu: [
         {
@@ -3320,11 +3497,12 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       updateSettingsButtonVisibility();
       registerAppServiceWorker();
       startBackgroundTimerWorker();
       checkInviteLink();
+      await syncRenamedRoomsFromServer();
       syncSettingsControlsUI();
       changeJordanLocation();
       document.getElementById('adhan-audio').src = MUEZZINS[selectedMuezzinKey].url;
@@ -3341,7 +3519,18 @@
       updatePrayerSystem();
 
       fetchFriendsLogs();
+      setInterval(() => {
+        syncRenamedRoomsFromServer();
+        fetchFriendsLogs();
+      }, 5000);
+
       sb.channel('public:prayer_logs').on('postgres_changes', { event: '*', schema: 'public', table: 'prayer_logs' }, () => fetchFriendsLogs()).subscribe();
+      sb.channel('public:room_renames').on('postgres_changes', { event: '*', schema: 'public', table: 'room_renames' }, (payload) => {
+        const row = payload.new;
+        if (row && row.old_room_code && row.new_room_code && getSavedRooms().includes(row.old_room_code)) {
+          applyLocalRoomRename(row.old_room_code, row.new_room_code, true);
+        }
+      }).subscribe();
       initChatForRoom();
     });
   </script>
