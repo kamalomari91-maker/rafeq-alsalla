@@ -1970,7 +1970,7 @@
       if (!savedRooms.length) return;
 
       try {
-        const { data } = await sb.from('room_renames').select('*');
+        const { data } = await sb.from('room_renames').select('*').order('updated_at', { ascending: true });
         if (!Array.isArray(data) || !data.length) return;
 
         const renameMap = new Map();
@@ -2031,12 +2031,14 @@
       // 2. تحديث البيانات في قاعدة البيانات وحفظ سجل التحويل للأعضاء غير المتصلين
       try { await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR); } catch (e) {}
       try { await sb.from('group_messages').update({ room_code: newR }).eq('room_code', oldR); } catch (e) {}
+      try { await sb.from('member_renames').update({ room_code: newR }).eq('room_code', oldR); } catch (e) {}
       try {
+        await sb.from('room_renames').delete().eq('old_room_code', newR).eq('new_room_code', oldR);
         await sb.from('room_renames').upsert({
           old_room_code: oldR,
           new_room_code: newR,
           updated_at: new Date().toISOString()
-        });
+        }, { onConflict: 'old_room_code' });
       } catch (e) {}
 
       // 3. تطبيق التحديث محلياً وإعادة ربط القناة بالاسم الجديد
@@ -2082,13 +2084,45 @@
       applyUpdatedUsername(clean);
     }
 
+    // مزامنة تغييرات أسماء الأعضاء من جدول member_renames
+    async function syncMemberRenamesFromServer(room) {
+      if (!room) return;
+      try {
+        const { data } = await sb
+          .from('member_renames')
+          .select('*')
+          .eq('room_code', room)
+          .order('updated_at', { ascending: true });
+        if (!Array.isArray(data) || !data.length) return;
+
+        data.forEach((row) => {
+          if (row.old_name && row.new_name && row.old_name !== row.new_name) {
+            applyMemberRenameLocally(row.old_name, row.new_name, false);
+          }
+        });
+      } catch (e) {}
+    }
+
     // تطبيق تغيير اسم المشترك محلياً وعند جميع أعضاء نفس المجموعة فوراً
     function applyMemberRenameLocally(oldName, newName, notifyOthers = false) {
       if (!oldName || !newName || oldName === newName) return;
       const room = getActiveRoom();
       if (!room) return;
 
+      const hadOldLocally =
+        knownGroupMembers.has(oldName) ||
+        Boolean(onlinePresenceMap[oldName]) ||
+        getRemovedMembers(room).includes(oldName) ||
+        readLocalMessages(room).some((m) => m.sender_name === oldName) ||
+        currentMessagesCache.some((m) => m.sender_name === oldName);
+
+      if (!hadOldLocally) return;
+
       let removed = getRemovedMembers(room).filter((m) => m !== newName);
+      if (removed.includes(oldName)) {
+        removed = removed.filter((m) => m !== oldName);
+        removed.push(newName);
+      }
       saveRemovedMembers(room, removed);
 
       knownGroupMembers.delete(oldName);
@@ -2099,11 +2133,16 @@
         delete onlinePresenceMap[oldName];
       }
 
+      const localMsgs = readLocalMessages(room);
+      if (localMsgs.length) {
+        const updatedLocal = localMsgs.map((m) => (m.sender_name === oldName ? { ...m, sender_name: newName } : m));
+        writeLocalMessages(room, updatedLocal);
+      }
+
       if (currentMessagesCache.length) {
         currentMessagesCache = currentMessagesCache.map((m) =>
           m.sender_name === oldName ? { ...m, sender_name: newName } : m
         );
-        writeLocalMessages(room, currentMessagesCache);
         displayChatList(currentMessagesCache);
       }
 
@@ -2130,9 +2169,17 @@
           } catch (e) {}
         }
 
-        // 2. تحديث السجلات والرسائل في قاعدة البيانات بالاسم الجديد
+        // 2. تحديث السجلات والرسائل وتسجيل التغيير في member_renames للأعضاء غير المتصلين
         try { await sb.from('prayer_logs').update({ user_name: newName }).eq('room_code', room).eq('user_name', oldName); } catch (e) {}
         try { await sb.from('group_messages').update({ sender_name: newName }).eq('room_code', room).eq('sender_name', oldName); } catch (e) {}
+        try {
+          await sb.from('member_renames').insert({
+            room_code: room,
+            old_name: oldName,
+            new_name: newName,
+            updated_at: new Date().toISOString()
+          });
+        } catch (e) {}
 
         // 3. تحديث الحالة محلياً
         applyMemberRenameLocally(oldName, newName, false);
@@ -2163,7 +2210,7 @@
           prayer_name: k,
           prayer_date: tk,
           completed_at: new Date().toISOString()
-        });
+        }, { onConflict: 'room_code,user_name,prayer_name,prayer_date' });
       } catch (e) {}
       fetchFriendsLogs();
     }
@@ -2448,6 +2495,7 @@
 
       try { await sb.from('prayer_logs').delete().eq('room_code', room).eq('user_name', memberName); } catch (e) {}
       try { await sb.from('group_messages').delete().eq('room_code', room).eq('sender_name', memberName); } catch (e) {}
+      try { await sb.from('member_renames').delete().eq('room_code', room).or(`old_name.eq.${memberName},new_name.eq.${memberName}`); } catch (e) {}
 
       if (chatChannel) {
         try {
@@ -2712,6 +2760,7 @@
       } catch (e) {}
 
       await loadChatMessages();
+      await syncMemberRenamesFromServer(room);
 
       chatChannel = sb.channel(`room_chat:${room}`, {
         config: {
@@ -2724,9 +2773,10 @@
         .on('presence', { event: 'sync' }, () => {
           const state = chatChannel.presenceState();
           onlinePresenceMap = {};
+          const currentRemoved = new Set(getRemovedMembers(room));
           Object.values(state).forEach((entries) => {
             entries.forEach((item) => {
-              if (item.user_name && !removedSet.has(item.user_name)) {
+              if (item.user_name && !currentRemoved.has(item.user_name)) {
                 knownGroupMembers.add(item.user_name);
                 onlinePresenceMap[item.user_name] = item;
               }
@@ -2774,6 +2824,13 @@
             knownGroupMembers.delete(payload.member_name);
             delete onlinePresenceMap[payload.member_name];
             renderChatMembers();
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'member_renames', filter: `room_code=eq.${room}` }, (payload) => {
+          const row = payload.new;
+          if (row && row.old_name && row.new_name && row.old_name !== row.new_name) {
+            applyMemberRenameLocally(row.old_name, row.new_name, true);
+            fetchFriendsLogs();
           }
         })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages', filter: `room_code=eq.${room}` }, (payload) => {
@@ -3521,6 +3578,7 @@
       fetchFriendsLogs();
       setInterval(() => {
         syncRenamedRoomsFromServer();
+        syncMemberRenamesFromServer(getActiveRoom());
         fetchFriendsLogs();
       }, 5000);
 
