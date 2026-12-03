@@ -407,7 +407,7 @@
       background: rgba(0, 0, 0, 0.3);
       border-radius: 12px;
       margin-top: 8px;
-      max-height: 115px;
+      max-height: 125px;
       overflow-y: auto;
     }
 
@@ -415,11 +415,32 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 99px;
       font-size: 0.78rem;
       background: rgba(255, 255, 255, 0.07);
       border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .remove-member-btn {
+      background: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 0.7rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .remove-member-btn:hover {
+      background: #ef4444;
+      color: #fff;
     }
 
     .status-dot {
@@ -886,12 +907,15 @@
     <!-- ==================== 2. تبويب المحادثة الجماعية ==================== -->
     <div id="tab-chat" class="tab-content">
       <div class="card">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
           <div>
             <h3 style="color: var(--gold); font-size: 1.05rem;">💬 محادثة مجموعة: <span id="chat-room-title">jordan1</span></h3>
             <div style="font-size: 0.76rem; color: var(--text-muted);" id="chat-online-summary">جاري فحص المتصلين...</div>
           </div>
-          <button class="btn btn-outline" style="padding: 5px 9px; font-size: 0.75rem;" onclick="shareApp()">دعوة 🔗</button>
+          <div style="display: flex; gap: 5px;">
+            <button class="btn btn-prayed" style="padding: 5px 9px; font-size: 0.75rem;" onclick="editMyNameModal()">✏️ تعديل اسمي</button>
+            <button class="btn btn-outline" style="padding: 5px 9px; font-size: 0.75rem;" onclick="shareApp()">دعوة 🔗</button>
+          </div>
         </div>
 
         <div class="chat-members-bar" id="chat-members-list"></div>
@@ -1462,7 +1486,7 @@
       }).join('');
     }
 
-    // ================= 4. الغرف والمشتركين =================
+    // ================= 4. الغرف والمشتركين وتعديل الاسم =================
     function getSavedRooms() {
       let r = JSON.parse(localStorage.getItem('saved_rooms_list') || '[]');
       const cur = localStorage.getItem('room_code') || 'jordan1';
@@ -1493,8 +1517,7 @@
       if (!inp) return;
       const newR = inp.trim();
       if (!newR || newR === oldR) return;
-      const { error } = await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR);
-      if (error) return alert('تعذر تعديل الاسم: ' + error.message);
+      await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR);
       await sb.from('group_messages').update({ room_code: newR }).eq('room_code', oldR);
       let rooms = [...new Set(getSavedRooms().map((r) => (r === oldR ? newR : r)))];
       localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
@@ -1536,9 +1559,36 @@
     function saveUserSetup() {
       const n = document.getElementById('username-input').value.trim();
       if (!n) return alert('يرجى كتابة اسمك أولاً');
-      localStorage.setItem('user_name', n);
+      applyUpdatedUsername(n);
+    }
+
+    function editMyNameModal() {
+      const current = localStorage.getItem('user_name') || '';
+      const updated = prompt('اكتب اسمك الجديد:', current);
+      if (!updated) return;
+      const clean = updated.trim();
+      if (!clean) return;
+      document.getElementById('username-input').value = clean;
+      applyUpdatedUsername(clean);
+    }
+
+    async function applyUpdatedUsername(newName) {
+      const oldName = localStorage.getItem('user_name') || '';
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      localStorage.setItem('user_name', newName);
       document.getElementById('invite-badge').style.display = 'none';
-      showToast('✅ تم حفظ الاسم', `أهلاً بك يا ${n}`);
+
+      if (oldName && oldName !== newName) {
+        let removed = getRemovedMembers(room);
+        removed = removed.filter((m) => m !== newName);
+        saveRemovedMembers(room, removed);
+        knownGroupMembers.delete(oldName);
+        try { await sb.from('prayer_logs').update({ user_name: newName }).eq('room_code', room).eq('user_name', oldName); } catch (e) {}
+      }
+
+      knownGroupMembers.add(newName);
+      showToast('✅ تم تحديث اسمك', `أهلاً بك يا ${newName}`);
+      renderChatMembers();
       fetchFriendsLogs();
       initChatForRoom();
     }
@@ -1546,19 +1596,21 @@
     async function markPrayerDone(k) {
       const u = localStorage.getItem('user_name');
       const room = localStorage.getItem('room_code') || 'jordan1';
-      if (!u) return alert('الرجاء كتابة اسمك في الأعلى وحفظه أولاً!');
+      if (!u) return editMyNameModal();
       const tk = getLocalDateKey();
       const mp = JSON.parse(localStorage.getItem('prayed_' + tk) || '{}');
       mp[k] = true;
       localStorage.setItem('prayed_' + tk, JSON.stringify(mp));
       updatePrayerSystem();
-      await sb.from('prayer_logs').upsert({
-        room_code: room,
-        user_name: u,
-        prayer_name: k,
-        prayer_date: tk,
-        completed_at: new Date().toISOString()
-      });
+      try {
+        await sb.from('prayer_logs').upsert({
+          room_code: room,
+          user_name: u,
+          prayer_name: k,
+          prayer_date: tk,
+          completed_at: new Date().toISOString()
+        });
+      } catch (e) {}
       fetchFriendsLogs();
     }
 
@@ -1566,15 +1618,18 @@
       const c = document.getElementById('friends-all-prayers-list');
       const room = localStorage.getItem('room_code') || 'jordan1';
       const tk = getLocalDateKey();
-      const { data, error } = await sb.from('prayer_logs').select('*').eq('room_code', room).eq('prayer_date', tk).order('completed_at', { ascending: true });
-      if (error) {
-        c.innerHTML = `<span style="font-size: 0.8rem; color: #f87171;">${error.message}</span>`;
-        return;
-      }
-      (data || []).forEach((r) => knownGroupMembers.add(r.user_name));
+      const removedSet = new Set(getRemovedMembers(room));
+      let rows = [];
+      try {
+        const { data } = await sb.from('prayer_logs').select('*').eq('room_code', room).eq('prayer_date', tk).order('completed_at', { ascending: true });
+        rows = (data || []).filter((r) => !removedSet.has(r.user_name));
+      } catch (e) {}
+
+      rows.forEach((r) => knownGroupMembers.add(r.user_name));
       renderChatMembers();
+
       c.innerHTML = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'].map((pk) => {
-        const logs = (data || []).filter((r) => r.prayer_name === pk);
+        const logs = rows.filter((r) => r.prayer_name === pk);
         const pt = getPrayerNameAr(pk);
         return `
           <div class="prayer-log-group">
@@ -1584,7 +1639,7 @@
             </div>
             <div class="friends-grid">
               ${logs.length
-                ? logs.map((r) => `<div class="friend-badge">✅ <strong>${r.user_name}</strong> <span style="font-size: 0.7rem;">(${r.completed_at ? new Date(r.completed_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' }) : ''})</span></div>`).join('')
+                ? logs.map((r) => `<div class="friend-badge">✅ <strong>${escapeHtml(r.user_name)}</strong> <span style="font-size: 0.7rem;">(${r.completed_at ? new Date(r.completed_at).toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' }) : ''})</span></div>`).join('')
                 : `<span style="font-size: 0.76rem; color: var(--text-muted);">لم يسجل أحد صلاة ${pt} بعد</span>`}
             </div>
           </div>`;
@@ -1602,7 +1657,7 @@
       }
     }
 
-    // ================= 5. محادثة المجموعة =================
+    // ================= 5. محادثة المجموعة (مزامنة فورية + حذف عضو + صوت + عربي/إنجليزي) =================
     let chatChannel = null;
     let knownGroupMembers = new Set();
     let onlinePresenceMap = {};
@@ -1613,20 +1668,82 @@
     let recInterval = null;
     let recSeconds = 0;
     let recCanceled = false;
+    let seenMsgIds = new Set();
 
     const getSnapCloudHtml = () => `<span class="snap-cloud" title="يكتب الآن..."><i></i><i></i><i></i></span>`;
     const detectTextDir = (txt) => (/[\u0600-\u06FF]/.test(txt || '') ? 'rtl' : 'ltr');
 
+    function getRemovedMembers(room) {
+      return JSON.parse(localStorage.getItem(`removed_members_${room}`) || '[]');
+    }
+
+    function saveRemovedMembers(room, arr) {
+      localStorage.setItem(`removed_members_${room}`, JSON.stringify([...new Set(arr)]));
+    }
+
+    function getLocalMessagesKey(room) {
+      return `local_group_msgs_${room}`;
+    }
+
+    function readLocalMessages(room) {
+      return JSON.parse(localStorage.getItem(getLocalMessagesKey(room)) || '[]');
+    }
+
+    function appendLocalMessage(room, msg) {
+      const list = readLocalMessages(room);
+      if (!list.some((item) => item.id === msg.id)) {
+        list.push(msg);
+        localStorage.setItem(getLocalMessagesKey(room), JSON.stringify(list.slice(-120)));
+      }
+    }
+
+    async function deleteGroupMember(memberName) {
+      const ok = confirm(`هل تريد حذف العضو "${memberName}" من قائمة المجموعة؟`);
+      if (!ok) return;
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      const removed = getRemovedMembers(room);
+      removed.push(memberName);
+      saveRemovedMembers(room, removed);
+
+      knownGroupMembers.delete(memberName);
+      delete onlinePresenceMap[memberName];
+
+      try { await sb.from('prayer_logs').delete().eq('room_code', room).eq('user_name', memberName); } catch (e) {}
+      try { await sb.from('group_messages').delete().eq('room_code', room).eq('sender_name', memberName); } catch (e) {}
+
+      if (chatChannel) {
+        try {
+          await chatChannel.send({
+            type: 'broadcast',
+            event: 'member_removed',
+            payload: { member_name: memberName }
+          });
+        } catch (e) {}
+      }
+
+      if (localStorage.getItem('user_name') === memberName) {
+        localStorage.removeItem('user_name');
+        document.getElementById('username-input').value = '';
+      }
+
+      renderChatMembers();
+      fetchFriendsLogs();
+      showToast('🗑️ تم حذف العضو', memberName);
+    }
+
     function renderChatMembers() {
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      const removedSet = new Set(getRemovedMembers(room));
       const listEl = document.getElementById('chat-members-list');
       const myName = localStorage.getItem('user_name') || '';
-      if (myName) knownGroupMembers.add(myName);
 
-      const allNames = new Set([...knownGroupMembers, ...Object.keys(onlinePresenceMap)]);
+      if (myName && !removedSet.has(myName)) knownGroupMembers.add(myName);
+
+      const allNames = [...new Set([...knownGroupMembers, ...Object.keys(onlinePresenceMap)])].filter((n) => n && !removedSet.has(n));
       const typingUsers = [];
       let onlineCount = 0;
 
-      const pills = [...allNames].map((name) => {
+      const pills = allNames.map((name) => {
         const pres = onlinePresenceMap[name];
         const isOnline = Boolean(pres);
         if (isOnline) onlineCount++;
@@ -1639,11 +1756,12 @@
             <strong dir="auto">${escapeHtml(name)}</strong>
             <span style="font-size: 0.68rem; color: ${isOnline ? '#6ee7b7' : '#94a3b8'};">${isOnline ? 'متصل' : 'غير متصل'}</span>
             ${isTyping ? getSnapCloudHtml() : ''}
+            <button class="remove-member-btn" data-no-salawat="true" title="حذف العضو" onclick="deleteGroupMember('${escapeHtml(name).replace(/'/g, "\\'")}')">✕</button>
           </div>`;
       });
 
-      document.getElementById('chat-online-summary').innerText = `متصل الآن: ${onlineCount} من ${allNames.size} أعضاء`;
-      listEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size: 0.78rem; color: var(--text-muted);">اكتب اسمك في تبويب الصلاة للانضمام للمحادثة</span>';
+      document.getElementById('chat-online-summary').innerText = `متصل الآن: ${onlineCount} من ${allNames.length} أعضاء`;
+      listEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size: 0.78rem; color: var(--text-muted);">اكتب اسمك للانضمام للمحادثة</span>';
 
       const banner = document.getElementById('live-typing-banner');
       banner.innerHTML = typingUsers.length ? `${getSnapCloudHtml()} <span>${escapeHtml(typingUsers.join('، '))} يكتب الآن...</span>` : '';
@@ -1692,37 +1810,85 @@
       return String(str).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
-    async function loadChatMessages() {
+    function displayChatList(messages) {
       const room = localStorage.getItem('room_code') || 'jordan1';
+      const removedSet = new Set(getRemovedMembers(room));
       const box = document.getElementById('chat-messages-box');
-      const { data, error } = await sb.from('group_messages').select('*').eq('room_code', room).order('created_at', { ascending: true }).limit(80);
-      if (error) {
-        box.innerHTML = `<div style="text-align: center; color: #fca5a5; font-size: 0.82rem; padding: 12px;">⚠️ تأكد من إنشاء جدول <b>group_messages</b> في Supabase لتفعيل المحادثة.</div>`;
+      const filtered = (messages || []).filter((m) => !removedSet.has(m.sender_name));
+
+      filtered.forEach((m) => knownGroupMembers.add(m.sender_name));
+      renderChatMembers();
+
+      if (!filtered.length) {
+        box.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.84rem; margin: auto;">لا توجد رسائل بعد.. ابدأ المحادثة مع مجموعتك!</div>';
         return;
       }
-      (data || []).forEach((m) => knownGroupMembers.add(m.sender_name));
-      renderChatMembers();
-      box.innerHTML = (data && data.length)
-        ? data.map(renderSingleMessage).join('')
-        : '<div style="text-align: center; color: var(--text-muted); font-size: 0.84rem; margin: auto;">لا توجد رسائل بعد.. ابدأ المحادثة مع مجموعتك!</div>';
+      box.innerHTML = filtered.map(renderSingleMessage).join('');
       scrollChatBottom();
+    }
+
+    function onIncomingMessage(m) {
+      if (!m) return;
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      const removedSet = new Set(getRemovedMembers(room));
+      if (removedSet.has(m.sender_name)) return;
+      const msgId = m.id || `${m.sender_name}_${m.created_at}_${m.content}`;
+      if (seenMsgIds.has(msgId)) return;
+      seenMsgIds.add(msgId);
+      const normalized = { ...m, id: msgId, created_at: m.created_at || new Date().toISOString() };
+      appendLocalMessage(room, normalized);
+      knownGroupMembers.add(normalized.sender_name);
+      renderChatMembers();
+      const box = document.getElementById('chat-messages-box');
+      if (box.innerText.includes('لا توجد رسائل بعد')) box.innerHTML = '';
+      box.insertAdjacentHTML('beforeend', renderSingleMessage(normalized));
+      scrollChatBottom();
+    }
+
+    async function loadChatMessages() {
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      seenMsgIds.clear();
+      const localMsgs = readLocalMessages(room);
+      let combined = [...localMsgs];
+
+      try {
+        const { data, error } = await sb.from('group_messages').select('*').eq('room_code', room).order('created_at', { ascending: true }).limit(80);
+        if (!error && Array.isArray(data)) {
+          const mapById = new Map();
+          [...localMsgs, ...data].forEach((item) => {
+            const k = item.id || `${item.sender_name}_${item.created_at}_${item.content}`;
+            mapById.set(k, { ...item, id: k });
+          });
+          combined = [...mapById.values()].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+        }
+      } catch (e) {}
+
+      combined.forEach((item) => seenMsgIds.add(item.id));
+      displayChatList(combined);
     }
 
     async function initChatForRoom() {
       const room = localStorage.getItem('room_code') || 'jordan1';
+      const removedSet = new Set(getRemovedMembers(room));
       document.getElementById('chat-room-title').innerText = room;
       knownGroupMembers.clear();
       onlinePresenceMap = {};
-      const myName = localStorage.getItem('user_name');
-      if (myName) knownGroupMembers.add(myName);
 
-      const { data: hist } = await sb.from('prayer_logs').select('user_name').eq('room_code', room).limit(100);
-      (hist || []).forEach((r) => knownGroupMembers.add(r.user_name));
+      const myName = localStorage.getItem('user_name');
+      if (myName && !removedSet.has(myName)) knownGroupMembers.add(myName);
+
+      try {
+        const { data: hist } = await sb.from('prayer_logs').select('user_name').eq('room_code', room).limit(100);
+        (hist || []).forEach((r) => {
+          if (!removedSet.has(r.user_name)) knownGroupMembers.add(r.user_name);
+        });
+      } catch (e) {}
 
       if (chatChannel) {
-        await sb.removeChannel(chatChannel);
+        try { await sb.removeChannel(chatChannel); } catch (e) {}
         chatChannel = null;
       }
+
       await loadChatMessages();
 
       chatChannel = sb.channel(`room_chat:${room}`, {
@@ -1735,7 +1901,7 @@
           onlinePresenceMap = {};
           Object.values(state).forEach((entries) => {
             entries.forEach((item) => {
-              if (item.user_name) {
+              if (item.user_name && !removedSet.has(item.user_name)) {
                 knownGroupMembers.add(item.user_name);
                 onlinePresenceMap[item.user_name] = item;
               }
@@ -1743,23 +1909,49 @@
           });
           renderChatMembers();
         })
+        .on('broadcast', { event: 'new_msg' }, ({ payload }) => onIncomingMessage(payload))
+        .on('broadcast', { event: 'member_removed' }, ({ payload }) => {
+          if (payload && payload.member_name) {
+            const rem = getRemovedMembers(room);
+            rem.push(payload.member_name);
+            saveRemovedMembers(room, rem);
+            knownGroupMembers.delete(payload.member_name);
+            delete onlinePresenceMap[payload.member_name];
+            renderChatMembers();
+          }
+        })
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'group_messages', filter: `room_code=eq.${room}` }, (payload) => {
-          const m = payload.new;
-          knownGroupMembers.add(m.sender_name);
-          renderChatMembers();
-          const box = document.getElementById('chat-messages-box');
-          if (box.innerText.includes('لا توجد رسائل بعد')) box.innerHTML = '';
-          box.insertAdjacentHTML('beforeend', renderSingleMessage(m));
-          scrollChatBottom();
+          onIncomingMessage(payload.new);
         })
         .subscribe(async (status) => {
-          if (status === 'SUBSCRIBED' && myName) await updatePresenceState(false);
+          if (status === 'SUBSCRIBED' && myName && !removedSet.has(myName)) {
+            await updatePresenceState(false);
+          }
         });
+    }
+
+    async function publishMessageToGroup(msgObj) {
+      const room = localStorage.getItem('room_code') || 'jordan1';
+      onIncomingMessage(msgObj);
+      if (chatChannel) {
+        try {
+          await chatChannel.send({ type: 'broadcast', event: 'new_msg', payload: msgObj });
+        } catch (e) {}
+      }
+      try {
+        await sb.from('group_messages').insert({
+          room_code: room,
+          sender_name: msgObj.sender_name,
+          msg_type: msgObj.msg_type || 'text',
+          content: msgObj.content || '',
+          audio_data: msgObj.audio_data || null
+        });
+      } catch (e) {}
     }
 
     async function sendChatMessage() {
       const myName = localStorage.getItem('user_name');
-      if (!myName) return alert('يرجى كتابة اسمك في تبويب الصلاة وحفظه أولاً!');
+      if (!myName) return editMyNameModal();
       const inp = document.getElementById('chat-input');
       const txt = inp.value.trim();
       if (!txt) return;
@@ -1767,8 +1959,15 @@
       inp.dir = 'auto';
       clearTimeout(typingTimeout);
       updatePresenceState(false);
-      const room = localStorage.getItem('room_code') || 'jordan1';
-      await sb.from('group_messages').insert({ room_code: room, sender_name: myName, msg_type: 'text', content: txt });
+
+      const msgObj = {
+        id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        sender_name: myName,
+        msg_type: 'text',
+        content: txt,
+        created_at: new Date().toISOString()
+      };
+      await publishMessageToGroup(msgObj);
     }
 
     async function toggleVoiceRecording() {
@@ -1777,7 +1976,7 @@
         return;
       }
       const myName = localStorage.getItem('user_name');
-      if (!myName) return alert('يرجى كتابة اسمك في تبويب الصلاة وحفظه أولاً!');
+      if (!myName) return editMyNameModal();
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioChunks = [];
@@ -1794,14 +1993,15 @@
           const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
           const reader = new FileReader();
           reader.onloadend = async () => {
-            const room = localStorage.getItem('room_code') || 'jordan1';
-            await sb.from('group_messages').insert({
-              room_code: room,
+            const msgObj = {
+              id: `a_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
               sender_name: myName,
               msg_type: 'audio',
               content: '🎤 رسالة صوتية',
-              audio_data: reader.result
-            });
+              audio_data: reader.result,
+              created_at: new Date().toISOString()
+            };
+            await publishMessageToGroup(msgObj);
           };
           reader.readAsDataURL(blob);
         };
