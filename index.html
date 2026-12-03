@@ -100,67 +100,16 @@
       flex-shrink: 0;
     }
 
-    .pill-menu-btn,
     .pill-settings-btn {
       border: 1px solid rgba(251, 191, 36, 0.55);
-      background: rgba(16, 185, 129, 0.22);
-      color: #fff;
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
       border-radius: 9px;
       padding: 5px 10px;
       font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-    }
-
-    .pill-settings-btn {
-      background: rgba(251, 191, 36, 0.18);
-      color: var(--gold);
-    }
-
-    /* القائمة المنسدلة الجانبية من يمين الشاشة */
-    .side-drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(3px);
-      z-index: 600;
-    }
-
-    .side-drawer-backdrop.open {
-      display: block;
-    }
-
-    .right-tab-drawer {
-      position: fixed;
-      top: 0;
-      right: -320px;
-      width: 295px;
-      max-width: 85vw;
-      height: 100vh;
-      background: linear-gradient(180deg, #07261c, #04140e);
-      border-left: 2px solid var(--gold);
-      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.75);
-      z-index: 650;
-      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      overflow-y: auto;
-    }
-
-    .right-tab-drawer.open {
-      right: 0;
-    }
-
-    .drawer-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
-      padding-bottom: 10px;
     }
 
     .drawer-close-btn {
@@ -172,21 +121,6 @@
       font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
-    }
-
-    .drawer-buttons-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .drawer-buttons-list .btn,
-    .drawer-buttons-list button {
-      width: 100%;
-      text-align: right;
-      justify-content: flex-start;
-      padding: 10px 12px;
-      font-size: 0.88rem;
     }
 
     /* نافذة الإعدادات */
@@ -653,19 +587,6 @@
       to { transform: scale(1); opacity: 1; }
     }
 
-    .chat-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 11px;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
     .chat-box {
       height: 45vh;
       overflow-y: auto;
@@ -1056,29 +977,10 @@
     <div class="dua-banner">
       <span>🤲 ادعولي وادعو لوالدي بالرحمه رضوان و رسمية 🤲</span>
       <div class="top-action-pills">
-        <button class="pill-menu-btn" data-no-salawat="true" onclick="openTabDrawer()">☰ قائمة</button>
-        <button class="pill-settings-btn" data-no-salawat="true" onclick="openSettingsModal()">⚙️ الإعدادات</button>
+        <button class="pill-settings-btn" id="prayer-settings-btn" data-no-salawat="true" onclick="openSettingsModal()">⚙️ الإعدادات</button>
       </div>
     </div>
   </div>
-
-  <!-- القائمة المنسدلة الجانبية من يمين الشاشة لتجميع أزرار كل تبويب -->
-  <div class="side-drawer-backdrop" id="side-drawer-backdrop" onclick="closeTabDrawer()"></div>
-  <aside class="right-tab-drawer" id="right-tab-drawer" aria-label="قائمة أزرار التبويب">
-    <div class="drawer-header">
-      <div>
-        <div style="font-size: 0.95rem; font-weight: 800; color: var(--gold);" id="drawer-tab-title">☰ أزرار التبويب</div>
-        <div style="font-size: 0.74rem; color: var(--text-muted);" id="drawer-tab-subtitle">إجراءات التبويب الحالي</div>
-      </div>
-      <button class="drawer-close-btn" data-no-salawat="true" onclick="closeTabDrawer()">✕ إغلاق</button>
-    </div>
-
-    <div class="drawer-buttons-list" id="drawer-tab-buttons"></div>
-
-    <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12);">
-      <button class="btn btn-prayed" style="width: 100%; padding: 10px;" data-no-salawat="true" onclick="closeTabDrawer(); openSettingsModal();">⚙️ فتح الإعدادات العامة</button>
-    </div>
-  </aside>
 
   <!-- نافذة الإعدادات المسموح بتعديلها -->
   <div class="settings-modal-backdrop" id="settings-modal-backdrop" onclick="if(event.target===this)closeSettingsModal()">
@@ -1094,7 +996,7 @@
       </div>
 
       <div class="settings-field">
-        <label for="settings-room-select">👥 المجموعة الحالية (<span id="settings-current-room-label">jordan1</span>)</label>
+        <label for="settings-room-select">👥 المجموعة الحالية (<span id="settings-current-room-label">غير محدد</span>)</label>
         <div style="display: flex; gap: 6px; align-items: center;">
           <select id="settings-room-select" onchange="switchSelectedRoom()" style="flex: 1;"></select>
           <button class="btn btn-outline" style="padding: 8px 9px; font-size: 0.76rem; white-space: nowrap;" onclick="renameCurrentRoom()">✏️ تعديل</button>
@@ -1201,10 +1103,10 @@
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px;">
           <h3 style="font-size: 0.98rem; color: var(--primary);">🤝 سجل صلوات الأصدقاء اليوم</h3>
-          <span style="font-size: 0.76rem; color: var(--gold); font-weight: 700;">المجموعة: <span id="home-room-badge">jordan1</span></span>
+          <span style="font-size: 0.76rem; color: var(--gold); font-weight: 700;">المجموعة: <span id="home-room-badge">غير محدد</span></span>
         </div>
         <div id="friends-all-prayers-list">
-          <span style="font-size: 0.84rem; color: var(--text-muted);">جاري تحميل سجل الصلوات...</span>
+          <span style="font-size: 0.84rem; color: var(--text-muted);">لم يتم الاشتراك بمجموعة بعد.</span>
         </div>
       </div>
     </div>
@@ -1214,16 +1116,22 @@
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
           <div>
-            <h3 style="color: var(--gold); font-size: 1.05rem;">💬 محادثة مجموعة: <span id="chat-room-title">jordan1</span></h3>
+            <h3 style="color: var(--gold); font-size: 1.05rem;">💬 محادثة مجموعة: <span id="chat-room-title">غير محدد</span></h3>
             <div style="font-size: 0.76rem; color: var(--text-muted);" id="chat-online-summary">جاري فحص المتصلين...</div>
           </div>
-          <button class="btn btn-outline" data-no-salawat="true" style="padding: 5px 10px; font-size: 0.76rem;" onclick="openTabDrawer()">☰ أزرار المحادثة</button>
+          <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+            <button class="btn btn-prayed" style="padding: 5px 9px; font-size: 0.75rem;" onclick="editMyNameModal()">✏️ اسمي</button>
+            <button class="btn btn-outline" style="padding: 5px 9px; font-size: 0.75rem;" onclick="shareApp()">🔗 دعوة</button>
+            <button class="btn btn-outline" id="select-msgs-btn" data-no-salawat="true" style="padding: 5px 9px; font-size: 0.75rem;" onclick="toggleSelectionMode()">☑️ تحديد</button>
+            <button class="btn btn-muted" id="delete-selected-btn" data-no-salawat="true" style="display: none; padding: 5px 9px; font-size: 0.75rem;" onclick="deleteSelectedMessages()">🗑️ حذف المحدد (<span id="selected-count">0</span>)</button>
+            <button class="btn btn-muted" data-no-salawat="true" style="padding: 5px 9px; font-size: 0.75rem;" onclick="clearAllChatMessages()">🧹 مسح الكل</button>
+          </div>
         </div>
 
         <div class="chat-members-bar" id="chat-members-list"></div>
 
         <div class="chat-box" id="chat-messages-box">
-          <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin: auto;">جاري تحميل المحادثة...</div>
+          <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin: auto;">اشترك بمجموعة أو أنشئ مجموعة جديدة لبدء المحادثة.</div>
         </div>
 
         <div id="live-typing-banner" style="min-height: 22px; font-size: 0.78rem; color: var(--gold); margin-top: 5px; display: flex; align-items: center; gap: 6px;"></div>
@@ -1254,7 +1162,10 @@
 
         <div class="quran-bookmark-bar">
           <div>🔖 الوقف: <strong id="bookmark-status-text" style="color: var(--gold);">اضغط على أي آية</strong></div>
-          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار القرآن</button>
+          <div style="display: flex; gap: 5px;">
+            <button class="btn btn-outline" id="toggle-verse-lines-btn" style="padding: 4px 8px; font-size: 0.72rem;" onclick="toggleMushafViewMode()">📋 كل آية بسطر</button>
+            <button class="btn btn-prayed" style="padding: 4px 8px; font-size: 0.72rem;" onclick="jumpToBookmarkedAyah()">🔖 الذهاب للآية</button>
+          </div>
         </div>
 
         <div style="display: flex; gap: 7px; margin-bottom: 7px;">
@@ -1271,13 +1182,10 @@
       </div>
     </div>
 
-    <!-- ==================== 4. تبويب الأذكار والمناسبات ==================== -->
+    <!-- ==================== 4. تبويب الأذكار والمناسبات (كما كان بدون قائمة) ==================== -->
     <div id="tab-adhkar" class="tab-content">
       <div class="card" style="text-align: center;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-          <h3 style="color: var(--primary); margin: 0;">📿 المسبحة الإلكترونية</h3>
-          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار الأذكار</button>
-        </div>
+        <h3 style="color: var(--primary); margin-bottom: 6px;">📿 المسبحة الإلكترونية</h3>
         <select id="tasbeeh-select" onchange="resetTasbeeh()" style="margin-top: 6px;">
           <option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</option>
           <option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option>
@@ -1285,6 +1193,10 @@
           <option value="لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ">لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ</option>
         </select>
         <div style="font-size: 2.6rem; font-weight: 800; color: var(--gold); margin: 8px 0;" id="tasbeeh-count">0</div>
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <button class="btn btn-pray" data-no-salawat="true" style="padding: 9px 18px;" onclick="incrementTasbeeh()">📿 تسبيح (+1)</button>
+          <button class="btn btn-outline" data-no-salawat="true" style="padding: 9px 14px;" onclick="resetTasbeeh()">🔄 تصفير</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1303,7 +1215,7 @@
       <div class="card" style="text-align: center;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
           <h3 style="color: var(--gold); margin: 0;">🧭 بوصلة اتجاه القبلة</h3>
-          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار القبلة</button>
+          <button class="btn btn-outline" style="padding: 4px 9px; font-size: 0.74rem;" onclick="initQiblaCompass()">🔄 معايرة الحساس</button>
         </div>
         <p style="font-size: 0.82rem; color: var(--text-muted);">اضغط على البوصلة لتفعيل الحساس، أو استخدم الضبط اليدوي إذا لم يستجب حساس الهاتف</p>
         <div class="compass-wrapper" onclick="initQiblaCompass()">
@@ -1338,12 +1250,14 @@
       </div>
     </div>
 
-    <!-- ==================== 6. تبويب ركن الأطفال (خطوات الوضوء والصلاة مع الشرح) ==================== -->
+    <!-- ==================== 6. تبويب ركن الأطفال (كما كان بدون قائمة) ==================== -->
     <div id="tab-kids" class="tab-content">
       <div class="card kids-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <h3 style="color: var(--gold); margin: 0;">🧒 هيا نتعلم الوضوء والصلاة خطوة بخطوة</h3>
-          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار الأطفال</button>
+        <h3 style="color: var(--gold); margin-bottom: 10px;">🧒 هيا نتعلم الوضوء والصلاة خطوة بخطوة</h3>
+
+        <div style="display: flex; gap: 7px; justify-content: center; margin-bottom: 10px;">
+          <button class="btn btn-pray" id="kids-mode-wudu-btn" onclick="setKidsMode('wudu')">💧 خطوات الوضوء</button>
+          <button class="btn btn-outline" id="kids-mode-salah-btn" onclick="setKidsMode('salah')">🕌 خطوات الصلاة</button>
         </div>
 
         <div class="kids-step-stage">
@@ -1353,6 +1267,12 @@
           <p id="kids-desc" style="font-size: 0.96rem; line-height: 1.75; color: #f1f5f9;">أنوي الوضوء بقلبي للصلاة أو للطهارة، وأقول: «بسم الله».</p>
 
           <div class="kids-steps-chips" id="kids-steps-chips"></div>
+
+          <div style="display: flex; gap: 7px; justify-content: center; margin-top: 14px; flex-wrap: wrap;">
+            <button class="btn btn-outline" onclick="prevKidStep()">⬅️ السابق</button>
+            <button class="btn btn-prayed" data-no-salawat="true" onclick="speakKidStep()">🔊 استمع للشرح</button>
+            <button class="btn btn-pray" onclick="nextKidStep()">التالي ➡️</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1442,99 +1362,13 @@
     let activeJordanCoords = { lat: 31.9539, lon: 35.9106, label: 'الأردن - عمّان' };
     let selectedMuezzinKey = localStorage.getItem('selected_muezzin') || 'makkah';
 
-    // ================= القائمة المنسدلة الجانبية من اليمين والإعدادات =================
-    const TAB_META = {
-      home: { title: '🕌 أزرار تبويب الصلاة', subtitle: 'إجراءات الصلاة والمشاركة والإشعارات' },
-      chat: { title: '💬 أزرار تبويب المحادثة', subtitle: 'إدارة رسائل المجموعة والاسم والدعوة' },
-      quran: { title: '📖 أزرار تبويب القرآن', subtitle: 'العرض والوقف والمصحف' },
-      adhkar: { title: '📿 أزرار تبويب الأذكار', subtitle: 'التسبيح وتصفير العداد' },
-      qibla: { title: '🧭 أزرار تبويب القبلة', subtitle: 'إعادة معايرة حساس البوصلة' },
-      kids: { title: '🧒 أزرار ركن الأطفال', subtitle: 'الوضوء والصلاة والتنقل والشرح الصوتي' }
-    };
-
-    function getButtonsForTab(tabId) {
-      if (tabId === 'home') {
-        return [
-          { label: '🔗 دعوة صديق للمجموعة', cls: 'btn-pray', noSalawat: false, action: () => shareApp() },
-          { label: '🔔 تفعيل الإشعارات والأذان', cls: 'btn-outline', noSalawat: true, action: () => enableNotificationsAndAudio() },
-          { label: '🔊 تجربة المؤذن', cls: 'btn-outline', noSalawat: true, action: () => testAdhanSound() },
-          { label: '🗣️ قراءة ذكر الآن', cls: 'btn-outline', noSalawat: true, action: () => testZekrNotification() },
-          { label: salawatClickEnabled ? '🔊 صوت "صلي على محمد": مفعّل' : '🔇 صوت "صلي على محمد": مغلق', cls: salawatClickEnabled ? 'btn-outline' : 'btn-muted', noSalawat: true, action: () => toggleSalawatClickSound() },
-          { label: '📲 تثبيت التطبيق', cls: 'btn-prayed', noSalawat: false, action: () => triggerInstallApp() }
-        ];
-      }
-      if (tabId === 'chat') {
-        const list = [
-          { label: '✏️ تعديل اسمي', cls: 'btn-prayed', noSalawat: false, action: () => editMyNameModal() },
-          { label: '🔗 دعوة صديق للمجموعة', cls: 'btn-outline', noSalawat: false, action: () => shareApp() },
-          { label: selectionMode ? '✖️ إلغاء تحديد الرسائل' : '☑️ تحديد رسائل للحذف', cls: 'btn-outline', noSalawat: true, action: () => toggleSelectionMode() }
-        ];
-        if (selectionMode && selectedMsgIds.size > 0) {
-          list.push({ label: `🗑️ حذف المحدد (${selectedMsgIds.size})`, cls: 'btn-muted', noSalawat: true, action: () => deleteSelectedMessages() });
-        }
-        list.push({ label: '🧹 حذف جميع المحادثات', cls: 'btn-muted', noSalawat: true, action: () => clearAllChatMessages() });
-        return list;
-      }
-      if (tabId === 'quran') {
-        return [
-          { label: mushafVerseLinesMode ? '📜 عرض متصل (مصحف)' : '📋 عرض كل آية بسطر', cls: 'btn-outline', noSalawat: false, action: () => toggleMushafViewMode() },
-          { label: '🔖 الذهاب للآية المحفوظة', cls: 'btn-prayed', noSalawat: false, action: () => jumpToBookmarkedAyah() }
-        ];
-      }
-      if (tabId === 'adhkar') {
-        return [
-          { label: '📿 تسبيح (+1)', cls: 'btn-pray', noSalawat: true, action: () => incrementTasbeeh() },
-          { label: '🔄 تصفير العداد', cls: 'btn-outline', noSalawat: true, action: () => resetTasbeeh() }
-        ];
-      }
-      if (tabId === 'qibla') {
-        return [
-          { label: '🔄 إعادة تشغيل ومعايرة الحساس', cls: 'btn-outline', noSalawat: false, action: () => initQiblaCompass() }
-        ];
-      }
-      if (tabId === 'kids') {
-        return [
-          { label: '💧 وضع خطوات الوضوء', cls: currentKidsMode === 'wudu' ? 'btn-pray' : 'btn-outline', noSalawat: false, action: () => setKidsMode('wudu') },
-          { label: '🕌 وضع خطوات الصلاة', cls: currentKidsMode === 'salah' ? 'btn-pray' : 'btn-outline', noSalawat: false, action: () => setKidsMode('salah') },
-          { label: '🔊 شرح صوتي للخطوة الحالية', cls: 'btn-prayed', noSalawat: true, action: () => speakKidStep() },
-          { label: '➡️ الخطوة التالية', cls: 'btn-pray', noSalawat: false, action: () => nextKidStep() },
-          { label: '⬅️ الخطوة السابقة', cls: 'btn-outline', noSalawat: false, action: () => prevKidStep() }
-        ];
-      }
-      return [];
+    function getActiveRoom() {
+      return (localStorage.getItem('room_code') || '').trim();
     }
 
-    function renderTabDrawerButtons() {
-      const meta = TAB_META[activeTabId] || TAB_META.home;
-      document.getElementById('drawer-tab-title').innerText = meta.title;
-      document.getElementById('drawer-tab-subtitle').innerText = meta.subtitle;
-      const container = document.getElementById('drawer-tab-buttons');
-      container.innerHTML = '';
-
-      getButtonsForTab(activeTabId).forEach((item) => {
-        const b = document.createElement('button');
-        b.className = `btn ${item.cls}`;
-        if (item.noSalawat) b.dataset.noSalawat = 'true';
-        b.innerText = item.label;
-        b.onclick = () => {
-          item.action();
-          if (document.getElementById('right-tab-drawer').classList.contains('open')) {
-            renderTabDrawerButtons();
-          }
-        };
-        container.appendChild(b);
-      });
-    }
-
-    function openTabDrawer() {
-      renderTabDrawerButtons();
-      document.getElementById('side-drawer-backdrop').classList.add('open');
-      document.getElementById('right-tab-drawer').classList.add('open');
-    }
-
-    function closeTabDrawer() {
-      document.getElementById('side-drawer-backdrop').classList.remove('open');
-      document.getElementById('right-tab-drawer').classList.remove('open');
+    function updateSettingsButtonVisibility() {
+      const btn = document.getElementById('prayer-settings-btn');
+      if (btn) btn.style.display = activeTabId === 'home' ? 'inline-block' : 'none';
     }
 
     function syncSettingsControlsUI() {
@@ -1678,10 +1512,38 @@
       if (!salawatClickEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
     }
 
+    const isInstalledStandalone = () =>
+      window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
     async function registerAppServiceWorker() {
-      if ('serviceWorker' in navigator) {
-        try { swRegistration = await navigator.serviceWorker.register('./sw.js'); } catch (e) {}
-      }
+      if (!('serviceWorker' in navigator)) return;
+      try {
+        swRegistration = await navigator.serviceWorker.register('./sw.js');
+        if (isInstalledStandalone()) {
+          swRegistration.update().catch(() => {});
+          setInterval(() => {
+            swRegistration && swRegistration.update().catch(() => {});
+          }, 30 * 60 * 1000);
+
+          swRegistration.addEventListener('updatefound', () => {
+            const newWorker = swRegistration.installing;
+            if (!newWorker) return;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                newWorker.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+
+          let refreshing = false;
+          navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (!refreshing && isInstalledStandalone()) {
+              refreshing = true;
+              window.location.reload();
+            }
+          });
+        }
+      } catch (e) {}
     }
 
     function startBackgroundTimerWorker() {
@@ -1790,7 +1652,7 @@
 
     function switchTab(tabId, btn) {
       activeTabId = tabId;
-      closeTabDrawer();
+      updateSettingsButtonVisibility();
       document.querySelectorAll('.tab-content').forEach((el) => el.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
@@ -1957,29 +1819,37 @@
     }
 
     function getSavedRooms() {
-      let r = JSON.parse(localStorage.getItem('saved_rooms_list') || '[]');
-      const cur = localStorage.getItem('room_code') || 'jordan1';
-      if (!r.includes(cur)) r.unshift(cur);
+      let r = JSON.parse(localStorage.getItem('saved_rooms_list') || '[]').filter((x) => typeof x === 'string' && x.trim());
+      const cur = getActiveRoom();
+      if (cur && !r.includes(cur)) r.unshift(cur);
       localStorage.setItem('saved_rooms_list', JSON.stringify(r));
       return r;
     }
 
     function renderRoomsSelect() {
       const rooms = getSavedRooms();
-      const cur = localStorage.getItem('room_code') || 'jordan1';
+      const cur = getActiveRoom();
+      const displayRoom = cur || 'غير محدد';
       const sLbl = document.getElementById('settings-current-room-label');
-      if (sLbl) sLbl.innerText = cur;
+      if (sLbl) sLbl.innerText = displayRoom;
       const hBadge = document.getElementById('home-room-badge');
-      if (hBadge) hBadge.innerText = cur;
-      document.getElementById('chat-room-title').innerText = cur;
+      if (hBadge) hBadge.innerText = displayRoom;
+      document.getElementById('chat-room-title').innerText = displayRoom;
       const sSel = document.getElementById('settings-room-select');
-      if (sSel) sSel.innerHTML = rooms.map((r) => `<option value="${r}" ${r === cur ? 'selected' : ''}>${r}</option>`).join('');
+      if (sSel) {
+        if (!rooms.length) {
+          sSel.innerHTML = `<option value="">-- لم تشترك بمجموعة بعد --</option>`;
+        } else {
+          sSel.innerHTML = rooms.map((r) => `<option value="${escapeHtml(r)}" ${r === cur ? 'selected' : ''}>${escapeHtml(r)}</option>`).join('');
+        }
+      }
     }
 
     function switchSelectedRoom() {
       const sSel = document.getElementById('settings-room-select');
       if (!sSel) return;
-      const s = sSel.value;
+      const s = sSel.value.trim();
+      if (!s) return;
       localStorage.setItem('room_code', s);
       selectedMsgIds.clear();
       updateSelectionBar();
@@ -1989,7 +1859,8 @@
     }
 
     async function renameCurrentRoom() {
-      const oldR = localStorage.getItem('room_code') || 'jordan1';
+      const oldR = getActiveRoom();
+      if (!oldR) return showToast('ℹ️ لا توجد مجموعة حالية', 'أنشئ مجموعة جديدة أولاً');
       const inp = prompt(`اكتب الاسم الجديد للغرفة (${oldR}):`, oldR);
       if (!inp) return;
       const newR = inp.trim();
@@ -2021,14 +1892,14 @@
       localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
       localStorage.setItem('room_code', g);
       renderRoomsSelect();
-      showToast('➕ مجموعة جديدة', g);
+      showToast('➕ تم الانضمام للمجموعة', g);
       fetchFriendsLogs();
       initChatForRoom();
     }
 
     function checkInviteLink() {
       const inv = new URLSearchParams(window.location.search).get('room');
-      if (inv) {
+      if (inv && inv.trim()) {
         const c = inv.trim();
         let r = getSavedRooms();
         if (!r.includes(c)) r.unshift(c);
@@ -2051,18 +1922,17 @@
 
     async function applyUpdatedUsername(newName) {
       const oldName = localStorage.getItem('user_name') || '';
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
       localStorage.setItem('user_name', newName);
 
-      if (oldName && oldName !== newName) {
-        let removed = getRemovedMembers(room);
-        removed = removed.filter((m) => m !== newName);
+      if (room && oldName && oldName !== newName) {
+        let removed = getRemovedMembers(room).filter((m) => m !== newName);
         saveRemovedMembers(room, removed);
         knownGroupMembers.delete(oldName);
         try { await sb.from('prayer_logs').update({ user_name: newName }).eq('room_code', room).eq('user_name', oldName); } catch (e) {}
       }
 
-      knownGroupMembers.add(newName);
+      if (room) knownGroupMembers.add(newName);
       showToast('✅ تم تحديث اسمك', `أهلاً بك يا ${newName}`);
       renderChatMembers();
       fetchFriendsLogs();
@@ -2071,13 +1941,14 @@
 
     async function markPrayerDone(k) {
       const u = localStorage.getItem('user_name');
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
       if (!u) return editMyNameModal();
       const tk = getLocalDateKey();
       const mp = JSON.parse(localStorage.getItem('prayed_' + tk) || '{}');
       mp[k] = true;
       localStorage.setItem('prayed_' + tk, JSON.stringify(mp));
       updatePrayerSystem();
+      if (!room) return;
       try {
         await sb.from('prayer_logs').upsert({
           room_code: room,
@@ -2092,7 +1963,13 @@
 
     async function fetchFriendsLogs() {
       const c = document.getElementById('friends-all-prayers-list');
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
+      if (!room) {
+        knownGroupMembers.clear();
+        renderChatMembers();
+        c.innerHTML = '<span style="font-size: 0.84rem; color: var(--text-muted);">لم يتم الاشتراك بمجموعة بعد. افتح الإعدادات لإنشاء أو الانضمام إلى مجموعة.</span>';
+        return;
+      }
       const tk = getLocalDateKey();
       const removedSet = new Set(getRemovedMembers(room));
       let rows = [];
@@ -2123,7 +2000,8 @@
     }
 
     function shareApp() {
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
+      if (!room) return showToast('ℹ️ لا توجد مجموعة', 'أنشئ مجموعة أولاً لدعوة الأصدقاء إليها');
       const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(room)}`;
       const txt = `انضم معي في تطبيق رفيق الصلاة (مجموعة: ${room}):\n${url}`;
       if (navigator.share) navigator.share({ title: 'رفيق الصلاة', text: txt, url });
@@ -2188,9 +2066,12 @@
     }
 
     function updateSelectionBar() {
-      if (document.getElementById('right-tab-drawer').classList.contains('open') && activeTabId === 'chat') {
-        renderTabDrawerButtons();
-      }
+      const selBtn = document.getElementById('select-msgs-btn');
+      const delBtn = document.getElementById('delete-selected-btn');
+      const cntEl = document.getElementById('selected-count');
+      if (selBtn) selBtn.innerText = selectionMode ? '✖️ إلغاء' : '☑️ تحديد';
+      if (cntEl) cntEl.innerText = String(selectedMsgIds.size);
+      if (delBtn) delBtn.style.display = (selectionMode && selectedMsgIds.size > 0) ? 'inline-block' : 'none';
     }
 
     function toggleSelectMessage(msgId, checked) {
@@ -2202,19 +2083,23 @@
 
     async function deleteMessagesByIds(idsToDelete) {
       if (!idsToDelete.length) return;
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
       const idSet = new Set(idsToDelete);
 
-      const remainingLocal = readLocalMessages(room).filter((m) => !idSet.has(m.id));
-      writeLocalMessages(room, remainingLocal);
+      if (room) {
+        const remainingLocal = readLocalMessages(room).filter((m) => !idSet.has(m.id));
+        writeLocalMessages(room, remainingLocal);
+      }
       currentMessagesCache = currentMessagesCache.filter((m) => !idSet.has(m.id));
       idsToDelete.forEach((id) => {
         seenMsgIds.delete(id);
         selectedMsgIds.delete(id);
       });
 
-      for (const id of idsToDelete) {
-        try { await sb.from('group_messages').delete().eq('room_code', room).eq('id', id); } catch (e) {}
+      if (room) {
+        for (const id of idsToDelete) {
+          try { await sb.from('group_messages').delete().eq('room_code', room).eq('id', id); } catch (e) {}
+        }
       }
 
       if (chatChannel) {
@@ -2241,7 +2126,8 @@
     }
 
     async function clearAllChatMessages() {
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
+      if (!room) return;
       if (!confirm(`هل تريد حذف جميع رسائل محادثة مجموعة "${room}"؟`)) return;
       writeLocalMessages(room, []);
       currentMessagesCache = [];
@@ -2265,14 +2151,15 @@
       const clean = updated.trim();
       if (!clean || clean === target.content) return;
 
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
       target.content = clean;
       target.edited = true;
 
-      const localList = readLocalMessages(room).map((m) => (m.id === msgId ? { ...m, content: clean, edited: true } : m));
-      writeLocalMessages(room, localList);
-
-      try { await sb.from('group_messages').update({ content: clean }).eq('room_code', room).eq('id', msgId); } catch (e) {}
+      if (room) {
+        const localList = readLocalMessages(room).map((m) => (m.id === msgId ? { ...m, content: clean, edited: true } : m));
+        writeLocalMessages(room, localList);
+        try { await sb.from('group_messages').update({ content: clean }).eq('room_code', room).eq('id', msgId); } catch (e) {}
+      }
       if (chatChannel) {
         try { await chatChannel.send({ type: 'broadcast', event: 'edit_msg', payload: { id: msgId, content: clean } }); } catch (e) {}
       }
@@ -2284,7 +2171,8 @@
     async function deleteGroupMember(memberName) {
       const ok = confirm(`هل تريد حذف العضو "${memberName}" من قائمة المجموعة؟`);
       if (!ok) return;
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
+      if (!room) return;
       const removed = getRemovedMembers(room);
       removed.push(memberName);
       saveRemovedMembers(room, removed);
@@ -2317,9 +2205,15 @@
     }
 
     function renderChatMembers() {
-      const room = localStorage.getItem('room_code') || 'jordan1';
-      const removedSet = new Set(getRemovedMembers(room));
+      const room = getActiveRoom();
       const listEl = document.getElementById('chat-members-list');
+      if (!room) {
+        document.getElementById('chat-online-summary').innerText = 'لم يتم الاشتراك بمجموعة بعد';
+        listEl.innerHTML = '<span style="font-size: 0.78rem; color: var(--text-muted);">اشترك بمجموعة أو أنشئ مجموعة جديدة للحفاظ على السرية</span>';
+        document.getElementById('live-typing-banner').innerHTML = '';
+        return;
+      }
+      const removedSet = new Set(getRemovedMembers(room));
       const myName = localStorage.getItem('user_name') || '';
 
       if (myName && !removedSet.has(myName)) knownGroupMembers.add(myName);
@@ -2346,14 +2240,14 @@
       });
 
       document.getElementById('chat-online-summary').innerText = `متصل الآن: ${onlineCount} من ${allNames.length} أعضاء`;
-      listEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size: 0.78rem; color: var(--text-muted);">افتح الإعدادات واكتب اسمك للانضمام للمحادثة</span>';
+      listEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size: 0.78rem; color: var(--text-muted);">اكتب اسمك للانضمام للمحادثة</span>';
 
       const banner = document.getElementById('live-typing-banner');
       banner.innerHTML = typingUsers.length ? `${getSnapCloudHtml()} <span>${escapeHtml(typingUsers.join('، '))} يكتب الآن...</span>` : '';
     }
 
     async function updatePresenceState(typingFlag) {
-      if (!chatChannel) return;
+      if (!chatChannel || !getActiveRoom()) return;
       const myName = localStorage.getItem('user_name');
       if (!myName) return;
       isCurrentlyTyping = typingFlag;
@@ -2415,9 +2309,14 @@
     }
 
     function displayChatList(messages) {
-      const room = localStorage.getItem('room_code') || 'jordan1';
-      const removedSet = new Set(getRemovedMembers(room));
+      const room = getActiveRoom();
       const box = document.getElementById('chat-messages-box');
+      if (!room) {
+        currentMessagesCache = [];
+        box.innerHTML = '<div style="text-align: center; color: var(--text-muted); font-size: 0.84rem; margin: auto;">لم يتم الاشتراك بمجموعة بعد.. أنشئ مجموعة جديدة لبدء المحادثة.</div>';
+        return;
+      }
+      const removedSet = new Set(getRemovedMembers(room));
       const filtered = (messages || []).filter((m) => !removedSet.has(m.sender_name));
       currentMessagesCache = filtered;
 
@@ -2434,7 +2333,8 @@
 
     function onIncomingMessage(m) {
       if (!m) return;
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
+      if (!room) return;
       const removedSet = new Set(getRemovedMembers(room));
       if (removedSet.has(m.sender_name)) return;
       const msgId = m.id || `${m.sender_name}_${m.created_at}_${m.content}`;
@@ -2449,8 +2349,12 @@
     }
 
     async function loadChatMessages() {
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
       seenMsgIds.clear();
+      if (!room) {
+        displayChatList([]);
+        return;
+      }
       const localMsgs = readLocalMessages(room);
       let combined = [...localMsgs];
 
@@ -2472,12 +2376,23 @@
     }
 
     async function initChatForRoom() {
-      const room = localStorage.getItem('room_code') || 'jordan1';
-      const removedSet = new Set(getRemovedMembers(room));
-      document.getElementById('chat-room-title').innerText = room;
+      const room = getActiveRoom();
+      document.getElementById('chat-room-title').innerText = room || 'غير محدد';
       knownGroupMembers.clear();
       onlinePresenceMap = {};
 
+      if (chatChannel) {
+        try { await sb.removeChannel(chatChannel); } catch (e) {}
+        chatChannel = null;
+      }
+
+      if (!room) {
+        await loadChatMessages();
+        renderChatMembers();
+        return;
+      }
+
+      const removedSet = new Set(getRemovedMembers(room));
       const myName = localStorage.getItem('user_name');
       if (myName && !removedSet.has(myName)) knownGroupMembers.add(myName);
 
@@ -2487,11 +2402,6 @@
           if (!removedSet.has(r.user_name)) knownGroupMembers.add(r.user_name);
         });
       } catch (e) {}
-
-      if (chatChannel) {
-        try { await sb.removeChannel(chatChannel); } catch (e) {}
-        chatChannel = null;
-      }
 
       await loadChatMessages();
 
@@ -2553,7 +2463,8 @@
     }
 
     async function publishMessageToGroup(msgObj) {
-      const room = localStorage.getItem('room_code') || 'jordan1';
+      const room = getActiveRoom();
+      if (!room) return showToast('ℹ️ اشترك بمجموعة أولاً', 'أنشئ مجموعة جديدة لإرسال الرسائل');
       onIncomingMessage(msgObj);
       if (chatChannel) {
         try {
@@ -2573,6 +2484,7 @@
     }
 
     async function sendChatMessage() {
+      if (!getActiveRoom()) return showToast('ℹ️ اشترك بمجموعة أولاً', 'أنشئ مجموعة جديدة لإرسال الرسائل');
       const myName = localStorage.getItem('user_name');
       if (!myName) return editMyNameModal();
       const inp = document.getElementById('chat-input');
@@ -2598,6 +2510,7 @@
         stopAndSendVoice();
         return;
       }
+      if (!getActiveRoom()) return showToast('ℹ️ اشترك بمجموعة أولاً', 'أنشئ مجموعة جديدة لإرسال الرسائل الصوتية');
       const myName = localStorage.getItem('user_name');
       if (!myName) return editMyNameModal();
       try {
@@ -2725,10 +2638,9 @@
 
     function updateMushafViewModeUI() {
       const disp = document.getElementById('quran-display');
+      const btn = document.getElementById('toggle-verse-lines-btn');
       disp.classList.toggle('verse-lines-mode', mushafVerseLinesMode);
-      if (document.getElementById('right-tab-drawer').classList.contains('open') && activeTabId === 'quran') {
-        renderTabDrawerButtons();
-      }
+      if (btn) btn.innerText = mushafVerseLinesMode ? '📜 عرض متصل' : '📋 كل آية بسطر';
     }
 
     function toggleMushafViewMode() {
@@ -3159,6 +3071,12 @@
     function setKidsMode(mode) {
       currentKidsMode = mode;
       currentKidIdx = 0;
+      const bWudu = document.getElementById('kids-mode-wudu-btn');
+      const bSalah = document.getElementById('kids-mode-salah-btn');
+      if (bWudu && bSalah) {
+        bWudu.className = mode === 'wudu' ? 'btn btn-pray' : 'btn btn-outline';
+        bSalah.className = mode === 'salah' ? 'btn btn-pray' : 'btn btn-outline';
+      }
       renderKidsChips();
       renderKidStep(false);
     }
@@ -3220,7 +3138,7 @@
 
     let deferredPrompt;
     const installBar = document.getElementById('install-bar');
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    if (isInstalledStandalone()) {
       installBar.style.display = 'none';
     }
     window.addEventListener('beforeinstallprompt', (e) => {
@@ -3241,6 +3159,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      updateSettingsButtonVisibility();
       registerAppServiceWorker();
       startBackgroundTimerWorker();
       checkInviteLink();
