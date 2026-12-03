@@ -1914,99 +1914,6 @@
       initChatForRoom();
     }
 
-    // تطبيق تغيير اسم المجموعة محلياً ومزامنة البيانات المرتبطة بها لجميع المشتركين
-    function applyLocalRoomRename(oldR, newR, notifyUser = false) {
-      if (!oldR || !newR || oldR === newR) return;
-
-      const oldLocal = readLocalMessages(oldR);
-      if (oldLocal.length) {
-        const mapById = new Map();
-        [...readLocalMessages(newR), ...oldLocal].forEach((m) => mapById.set(m.id, m));
-        writeLocalMessages(newR, [...mapById.values()]);
-        localStorage.removeItem(getLocalMessagesKey(oldR));
-      }
-
-      const oldUnread = JSON.parse(localStorage.getItem(getUnreadStorageKey(oldR)) || '[]');
-      if (oldUnread.length) {
-        const mergedUnread = [...new Set([...JSON.parse(localStorage.getItem(getUnreadStorageKey(newR)) || '[]'), ...oldUnread])];
-        localStorage.setItem(getUnreadStorageKey(newR), JSON.stringify(mergedUnread));
-        localStorage.removeItem(getUnreadStorageKey(oldR));
-      }
-
-      const oldRemoved = getRemovedMembers(oldR);
-      if (oldRemoved.length) {
-        saveRemovedMembers(newR, [...getRemovedMembers(newR), ...oldRemoved]);
-        localStorage.removeItem(`removed_members_${oldR}`);
-      }
-
-      const oldSeenTime = localStorage.getItem(`last_chat_seen_${oldR}`);
-      if (oldSeenTime) {
-        localStorage.setItem(`last_chat_seen_${newR}`, oldSeenTime);
-        localStorage.removeItem(`last_chat_seen_${oldR}`);
-      }
-
-      let rooms = [...new Set(getSavedRooms().map((r) => (r === oldR ? newR : r)))];
-      if (!rooms.includes(newR)) rooms.unshift(newR);
-      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
-
-      if (getActiveRoom() === oldR) {
-        localStorage.setItem('room_code', newR);
-      }
-
-      renderRoomsSelect();
-      if (notifyUser) {
-        showToast('🔄 تم تحديث اسم المجموعة', `تم تغيير اسم المجموعة إلى "${newR}"`);
-      }
-      fetchFriendsLogs();
-      initChatForRoom();
-    }
-
-    // التحقق من وجود تحديثات لأسماء المجموعات في قاعدة البيانات عند فتح البرنامج
-    async function syncRenamedRoomsFromServer() {
-      const savedRooms = getSavedRooms();
-      if (!savedRooms.length) return;
-
-      try {
-        const { data } = await sb.from('room_renames').select('*');
-        if (!Array.isArray(data) || !data.length) return;
-
-        const renameMap = new Map();
-        data.forEach((row) => {
-          if (row.old_room_code && row.new_room_code) {
-            renameMap.set(row.old_room_code, row.new_room_code);
-          }
-        });
-
-        // تتبع سلسلة التغييرات إن تم تعديل الاسم أكثر من مرة (A -> B -> C)
-        const resolveFinalRoomName = (startName) => {
-          let curr = startName;
-          const visited = new Set([curr]);
-          while (renameMap.has(curr)) {
-            const nxt = renameMap.get(curr);
-            if (!nxt || visited.has(nxt)) break;
-            visited.add(nxt);
-            curr = nxt;
-          }
-          return curr;
-        };
-
-        let activeChanged = false;
-        const currentActive = getActiveRoom();
-
-        savedRooms.forEach((r) => {
-          const finalName = resolveFinalRoomName(r);
-          if (finalName !== r) {
-            applyLocalRoomRename(r, finalName, false);
-            if (r === currentActive) activeChanged = true;
-          }
-        });
-
-        if (activeChanged) {
-          showToast('🔄 تم تحديث اسم المجموعة', `اسم المجموعة الحالي: "${getActiveRoom()}"`);
-        }
-      } catch (e) {}
-    }
-
     async function renameCurrentRoom() {
       const oldR = getActiveRoom();
       if (!oldR) return showToast('ℹ️ لا توجد مجموعة حالية', 'أنشئ مجموعة جديدة أولاً');
@@ -2014,32 +1921,21 @@
       if (!inp) return;
       const newR = inp.trim();
       if (!newR || newR === oldR) return;
-
-      // 1. بث التغيير فوراً لجميع المشتركين المتصلين حالياً في نفس المجموعة
-      if (chatChannel) {
-        try {
-          await chatChannel.send({
-            type: 'broadcast',
-            event: 'room_renamed',
-            payload: { old_room: oldR, new_room: newR }
-          });
-        } catch (e) {}
+      await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR);
+      await sb.from('group_messages').update({ room_code: newR }).eq('room_code', oldR);
+      const oldLocal = readLocalMessages(oldR);
+      if (oldLocal.length) {
+        const merged = [...readLocalMessages(newR), ...oldLocal];
+        localStorage.setItem(getLocalMessagesKey(newR), JSON.stringify(merged));
+        localStorage.removeItem(getLocalMessagesKey(oldR));
       }
-
-      // 2. تحديث البيانات في قاعدة البيانات وحفظ سجل التحويل للأعضاء غير المتصلين
-      try { await sb.from('prayer_logs').update({ room_code: newR }).eq('room_code', oldR); } catch (e) {}
-      try { await sb.from('group_messages').update({ room_code: newR }).eq('room_code', oldR); } catch (e) {}
-      try {
-        await sb.from('room_renames').upsert({
-          old_room_code: oldR,
-          new_room_code: newR,
-          updated_at: new Date().toISOString()
-        });
-      } catch (e) {}
-
-      // 3. تطبيق التحديث محلياً وإعادة ربط القناة بالاسم الجديد
-      applyLocalRoomRename(oldR, newR, false);
-      showToast('✅ تم تعديل اسم المجموعة للجميع', newR);
+      let rooms = [...new Set(getSavedRooms().map((r) => (r === oldR ? newR : r)))];
+      localStorage.setItem('saved_rooms_list', JSON.stringify(rooms));
+      localStorage.setItem('room_code', newR);
+      renderRoomsSelect();
+      showToast('✅ تم تعديل اسم الغرفة', newR);
+      fetchFriendsLogs();
+      initChatForRoom();
     }
 
     function createNewRoom() {
@@ -2239,9 +2135,6 @@
 
     function markAllChatMessagesAsRead() {
       const room = getActiveRoom();
-      if (room) {
-        localStorage.setItem(`last_chat_seen_${room}`, new Date().toISOString());
-      }
       if (unreadMsgIds.size > 0) {
         unreadMsgIds.clear();
         if (room) saveUnreadIds(room);
@@ -2568,8 +2461,6 @@
         unreadMsgIds.add(msgId);
         saveUnreadIds(room);
         showToast(`💬 رسالة جديدة من ${normalized.sender_name}`, normalized.msg_type === 'audio' ? '🎤 رسالة صوتية' : (normalized.content || ''));
-      } else if (activeTabId === 'chat') {
-        localStorage.setItem(`last_chat_seen_${room}`, new Date().toISOString());
       }
 
       knownGroupMembers.add(normalized.sender_name);
@@ -2676,11 +2567,6 @@
             });
           });
           renderChatMembers();
-        })
-        .on('broadcast', { event: 'room_renamed' }, ({ payload }) => {
-          if (payload && payload.old_room && payload.new_room && payload.old_room !== payload.new_room) {
-            applyLocalRoomRename(payload.old_room, payload.new_room, true);
-          }
         })
         .on('broadcast', { event: 'new_msg' }, ({ payload }) => onIncomingMessage(payload, true))
         .on('broadcast', { event: 'edit_msg' }, ({ payload }) => {
@@ -3237,7 +3123,7 @@
       }
     }
 
-    // ================= ركن الأطفال =================
+    // ================= ركن الأطفال (خطوات الوضوء والصلاة مع الشرح) =================
     const kidsStepsData = {
       wudu: [
         {
@@ -3434,12 +3320,11 @@
       }
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', () => {
       updateSettingsButtonVisibility();
       registerAppServiceWorker();
       startBackgroundTimerWorker();
       checkInviteLink();
-      await syncRenamedRoomsFromServer();
       syncSettingsControlsUI();
       changeJordanLocation();
       document.getElementById('adhan-audio').src = MUEZZINS[selectedMuezzinKey].url;
@@ -3457,12 +3342,6 @@
 
       fetchFriendsLogs();
       sb.channel('public:prayer_logs').on('postgres_changes', { event: '*', schema: 'public', table: 'prayer_logs' }, () => fetchFriendsLogs()).subscribe();
-      sb.channel('public:room_renames').on('postgres_changes', { event: '*', schema: 'public', table: 'room_renames' }, (payload) => {
-        const row = payload.new;
-        if (row && row.old_room_code && row.new_room_code && getSavedRooms().includes(row.old_room_code)) {
-          applyLocalRoomRename(row.old_room_code, row.new_room_code, true);
-        }
-      }).subscribe();
       initChatForRoom();
     });
   </script>
