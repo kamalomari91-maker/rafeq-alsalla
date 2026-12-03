@@ -83,11 +83,152 @@
     .dua-banner {
       background: rgba(5, 25, 19, 0.96);
       color: var(--gold);
-      text-align: center;
       padding: 6px 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 800;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .top-action-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-menu-btn,
+    .pill-settings-btn {
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(16, 185, 129, 0.22);
+      color: #fff;
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .pill-settings-btn {
+      background: rgba(251, 191, 36, 0.18);
+      color: var(--gold);
+    }
+
+    /* القائمة المنسدلة الجانبية من يمين الشاشة */
+    .side-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(3px);
+      z-index: 600;
+    }
+
+    .side-drawer-backdrop.open {
+      display: block;
+    }
+
+    .right-tab-drawer {
+      position: fixed;
+      top: 0;
+      right: -320px;
+      width: 295px;
+      max-width: 85vw;
+      height: 100vh;
+      background: linear-gradient(180deg, #07261c, #04140e);
+      border-left: 2px solid var(--gold);
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.75);
+      z-index: 650;
+      padding: 16px 14px calc(24px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .right-tab-drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.3);
+      padding-bottom: 10px;
+    }
+
+    .drawer-close-btn {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .drawer-buttons-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer-buttons-list .btn,
+    .drawer-buttons-list button {
+      width: 100%;
+      text-align: right;
+      justify-content: flex-start;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+    }
+
+    /* نافذة الإعدادات */
+    .settings-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+      z-index: 800;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .settings-modal-backdrop.open {
+      display: flex;
+    }
+
+    .settings-modal-card {
+      width: 100%;
+      max-width: 470px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #07241b;
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
+      text-align: right;
+    }
+
+    .settings-field {
+      margin-bottom: 11px;
+    }
+
+    .settings-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 5px;
     }
 
     .in-app-toast {
@@ -912,7 +1053,98 @@
       <span class="label">🌿 ذكر: </span>
       <span id="live-zekr">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ</span>
     </div>
-    <div class="dua-banner">🤲 ادعولي وادعو لوالدي بالرحمه رضوان و رسمية 🤲</div>
+    <div class="dua-banner">
+      <span>🤲 ادعولي وادعو لوالدي بالرحمه رضوان و رسمية 🤲</span>
+      <div class="top-action-pills">
+        <button class="pill-menu-btn" data-no-salawat="true" onclick="openTabDrawer()">☰ قائمة</button>
+        <button class="pill-settings-btn" data-no-salawat="true" onclick="openSettingsModal()">⚙️ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- القائمة المنسدلة الجانبية من يمين الشاشة لتجميع أزرار كل تبويب -->
+  <div class="side-drawer-backdrop" id="side-drawer-backdrop" onclick="closeTabDrawer()"></div>
+  <aside class="right-tab-drawer" id="right-tab-drawer" aria-label="قائمة أزرار التبويب">
+    <div class="drawer-header">
+      <div>
+        <div style="font-size: 0.95rem; font-weight: 800; color: var(--gold);" id="drawer-tab-title">☰ أزرار التبويب</div>
+        <div style="font-size: 0.74rem; color: var(--text-muted);" id="drawer-tab-subtitle">إجراءات التبويب الحالي</div>
+      </div>
+      <button class="drawer-close-btn" data-no-salawat="true" onclick="closeTabDrawer()">✕ إغلاق</button>
+    </div>
+
+    <div class="drawer-buttons-list" id="drawer-tab-buttons"></div>
+
+    <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.12);">
+      <button class="btn btn-prayed" style="width: 100%; padding: 10px;" data-no-salawat="true" onclick="closeTabDrawer(); openSettingsModal();">⚙️ فتح الإعدادات العامة</button>
+    </div>
+  </aside>
+
+  <!-- نافذة الإعدادات المسموح بتعديلها -->
+  <div class="settings-modal-backdrop" id="settings-modal-backdrop" onclick="if(event.target===this)closeSettingsModal()">
+    <div class="settings-modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(251,191,36,0.3); padding-bottom: 8px;">
+        <h3 style="color: var(--gold); font-size: 1.05rem;">⚙️ إعدادات رفيق الصلاة</h3>
+        <button class="drawer-close-btn" data-no-salawat="true" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <div class="settings-field">
+        <label for="settings-username-input">👤 الاسم الظاهر في المجموعة والمحادثة</label>
+        <input type="text" id="settings-username-input" dir="auto" placeholder="اكتب اسمك هنا">
+      </div>
+
+      <div class="settings-field">
+        <label for="settings-room-select">👥 المجموعة الحالية (<span id="settings-current-room-label">jordan1</span>)</label>
+        <div style="display: flex; gap: 6px; align-items: center;">
+          <select id="settings-room-select" onchange="switchSelectedRoom()" style="flex: 1;"></select>
+          <button class="btn btn-outline" style="padding: 8px 9px; font-size: 0.76rem; white-space: nowrap;" onclick="renameCurrentRoom()">✏️ تعديل</button>
+          <button class="btn btn-prayed" style="padding: 8px 9px; font-size: 0.76rem; white-space: nowrap;" onclick="createNewRoom()">➕ جديدة</button>
+        </div>
+      </div>
+
+      <div class="settings-field">
+        <label for="settings-jordan-loc-select">📍 الموقع / المحافظة في الأردن</label>
+        <select id="settings-jordan-loc-select" onchange="changeJordanLocation()">
+          <option value="gps">📍 الموقع الحالي (البلدة)</option>
+          <option value="amman">🇯🇴 الأردن - عمّان</option>
+          <option value="irbid">🇯🇴 الأردن - إربد</option>
+          <option value="zarqa">🇯🇴 الأردن - الزرقاء</option>
+          <option value="balqa">🇯🇴 الأردن - البلقاء</option>
+          <option value="mafraq">🇯🇴 الأردن - المفرق</option>
+          <option value="jerash">🇯🇴 الأردن - جرش</option>
+          <option value="ajloun">🇯🇴 الأردن - عجلون</option>
+          <option value="madaba">🇯🇴 الأردن - مادبا</option>
+          <option value="karak">🇯🇴 الأردن - الكرك</option>
+          <option value="tafilah">🇯🇴 الأردن - الطفيلة</option>
+          <option value="maan">🇯🇴 الأردن - معان</option>
+          <option value="aqaba">🇯🇴 الأردن - العقبة</option>
+        </select>
+      </div>
+
+      <div class="settings-field">
+        <label for="settings-muezzin-select">🎙️ صوت المؤذن</label>
+        <select id="settings-muezzin-select" onchange="changeMuezzin()">
+          <option value="makkah">🎙️ أذان الحرم المكي</option>
+          <option value="madinah">🎙️ أذان الحرم النبوي</option>
+          <option value="alaqsa">🎙️ أذان المسجد الأقصى</option>
+          <option value="afasy">🎙️ مشاري العفاسي</option>
+          <option value="abdulbasit">🎙️ عبدالباسط عبدالصمد</option>
+          <option value="qatami">🎙️ ناصر القطامي</option>
+        </select>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 12px;">
+        <button class="btn btn-outline" id="settings-notif-btn" data-no-salawat="true" onclick="enableNotificationsAndAudio()">🔔 الإشعارات والأذان</button>
+        <button class="btn btn-outline" id="settings-salawat-btn" data-no-salawat="true" onclick="toggleSalawatClickSound()">🔊 صوت "صلي على محمد"</button>
+        <button class="btn btn-outline" data-no-salawat="true" onclick="testAdhanSound()">🔊 تجربة المؤذن</button>
+        <button class="btn btn-outline" data-no-salawat="true" onclick="testZekrNotification()">🗣️ قراءة ذكر</button>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 14px;">
+        <button class="btn btn-pray" style="flex: 1; padding: 10px;" onclick="saveSettingsFromModal()">💾 حفظ الإعدادات</button>
+        <button class="btn btn-prayed" style="padding: 10px 12px;" onclick="triggerInstallApp()">📲 تثبيت</button>
+      </div>
+    </div>
   </div>
 
   <div class="in-app-toast" id="in-app-toast">
@@ -930,53 +1162,6 @@
 
     <!-- ==================== 1. تبويب الصلاة ==================== -->
     <div id="tab-home" class="tab-content active">
-      <div class="card">
-        <div id="invite-badge" style="display: none; font-size: 0.8rem; color: var(--gold); margin-bottom: 7px; font-weight: 700;">
-          🎉 تم انضمامك تلقائياً إلى المجموعة عبر رابط الدعوة! اكتب اسمك واضغط حفظ.
-        </div>
-        <div style="display: flex; gap: 7px; align-items: center; margin-bottom: 8px;">
-          <input type="text" id="username-input" dir="auto" placeholder="اكتب اسمك (ليظهر لأصدقائك)">
-          <button class="btn btn-pray" style="white-space: nowrap;" onclick="saveUserSetup()">حفظ الاسم</button>
-        </div>
-
-        <div style="background: rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 8px; margin-bottom: 8px;">
-          <div style="font-size: 0.78rem; color: var(--gold); font-weight: 700; margin-bottom: 5px;">
-            👥 المجموعة الحالية: <span id="current-room-label">jordan1</span>
-          </div>
-          <div style="display: flex; gap: 6px; align-items: center;">
-            <select id="rooms-select" onchange="switchSelectedRoom()" style="flex: 1;"></select>
-            <button class="btn btn-outline" style="padding: 7px 8px; font-size: 0.76rem; white-space: nowrap;" onclick="renameCurrentRoom()">✏️ تعديل</button>
-            <button class="btn btn-prayed" style="padding: 7px 8px; font-size: 0.76rem; white-space: nowrap;" onclick="createNewRoom()">➕ جديدة</button>
-          </div>
-        </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 7px;">
-          <select id="jordan-loc-select" onchange="changeJordanLocation()">
-            <option value="gps">📍 الموقع الحالي (البلدة)</option>
-            <option value="amman">🇯🇴 الأردن - عمّان</option>
-            <option value="irbid">🇯🇴 الأردن - إربد</option>
-            <option value="zarqa">🇯🇴 الأردن - الزرقاء</option>
-            <option value="balqa">🇯🇴 الأردن - البلقاء</option>
-            <option value="mafraq">🇯🇴 الأردن - المفرق</option>
-            <option value="jerash">🇯🇴 الأردن - جرش</option>
-            <option value="ajloun">🇯🇴 الأردن - عجلون</option>
-            <option value="madaba">🇯🇴 الأردن - مادبا</option>
-            <option value="karak">🇯🇴 الأردن - الكرك</option>
-            <option value="tafilah">🇯🇴 الأردن - الطفيلة</option>
-            <option value="maan">🇯🇴 الأردن - معان</option>
-            <option value="aqaba">🇯🇴 الأردن - العقبة</option>
-          </select>
-          <select id="muezzin-select" onchange="changeMuezzin()">
-            <option value="makkah">🎙️ أذان الحرم المكي</option>
-            <option value="madinah">🎙️ أذان الحرم النبوي</option>
-            <option value="alaqsa">🎙️ أذان المسجد الأقصى</option>
-            <option value="afasy">🎙️ مشاري العفاسي</option>
-            <option value="abdulbasit">🎙️ عبدالباسط عبدالصمد</option>
-            <option value="qatami">🎙️ ناصر القطامي</option>
-          </select>
-        </div>
-      </div>
-
       <div class="card header-box">
         <div>
           <div style="font-size: 0.8rem; color: var(--primary); font-weight: 700;">
@@ -995,13 +1180,6 @@
           الصلاة القادمة: <strong id="next-prayer-name" style="color: var(--gold); font-size: 1.02rem;">--</strong>
         </div>
         <div class="countdown-timer" id="countdown">00:00:00</div>
-        <div style="display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 7px;">
-          <button class="btn btn-outline" id="notif-btn" data-no-salawat="true" onclick="enableNotificationsAndAudio()">🔔 تفعيل الإشعارات والأذان</button>
-          <button class="btn btn-outline" data-no-salawat="true" onclick="testAdhanSound()">🔊 تجربة المؤذن</button>
-          <button class="btn btn-outline" data-no-salawat="true" onclick="testZekrNotification()">🗣️ قراءة ذكر</button>
-          <button class="btn btn-outline" id="salawat-toggle-btn" data-no-salawat="true" onclick="toggleSalawatClickSound()">🔊 صوت "صلي على محمد": مفعّل</button>
-          <button class="btn btn-prayed" id="card-install-btn" onclick="triggerInstallApp()">📲 تثبيت التطبيق</button>
-        </div>
         <div style="margin-top: 9px; font-size: 0.8rem; color: var(--text-muted);">
           إنجاز فروض اليوم: <strong id="daily-progress-text" style="color: var(--gold);">0 / 5</strong>
           <div class="progress-track">
@@ -1023,7 +1201,7 @@
       <div class="card">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 7px;">
           <h3 style="font-size: 0.98rem; color: var(--primary);">🤝 سجل صلوات الأصدقاء اليوم</h3>
-          <button class="btn btn-pray" style="padding: 5px 11px; font-size: 0.8rem;" onclick="shareApp()">دعوة صديق 🔗</button>
+          <span style="font-size: 0.76rem; color: var(--gold); font-weight: 700;">المجموعة: <span id="home-room-badge">jordan1</span></span>
         </div>
         <div id="friends-all-prayers-list">
           <span style="font-size: 0.84rem; color: var(--text-muted);">جاري تحميل سجل الصلوات...</span>
@@ -1039,21 +1217,10 @@
             <h3 style="color: var(--gold); font-size: 1.05rem;">💬 محادثة مجموعة: <span id="chat-room-title">jordan1</span></h3>
             <div style="font-size: 0.76rem; color: var(--text-muted);" id="chat-online-summary">جاري فحص المتصلين...</div>
           </div>
-          <div style="display: flex; gap: 5px;">
-            <button class="btn btn-prayed" style="padding: 5px 9px; font-size: 0.75rem;" onclick="editMyNameModal()">✏️ تعديل اسمي</button>
-            <button class="btn btn-outline" style="padding: 5px 9px; font-size: 0.75rem;" onclick="shareApp()">دعوة 🔗</button>
-          </div>
+          <button class="btn btn-outline" data-no-salawat="true" style="padding: 5px 10px; font-size: 0.76rem;" onclick="openTabDrawer()">☰ أزرار المحادثة</button>
         </div>
 
         <div class="chat-members-bar" id="chat-members-list"></div>
-
-        <div class="chat-toolbar">
-          <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-            <button class="btn btn-outline" id="toggle-select-mode-btn" data-no-salawat="true" style="padding: 5px 9px; font-size: 0.75rem;" onclick="toggleSelectionMode()">☑️ تحديد رسائل</button>
-            <button class="btn btn-muted" id="delete-selected-btn" data-no-salawat="true" style="display: none; padding: 5px 9px; font-size: 0.75rem;" onclick="deleteSelectedMessages()">🗑️ حذف المحدد (<span id="selected-count">0</span>)</button>
-          </div>
-          <button class="btn btn-muted" data-no-salawat="true" style="padding: 5px 9px; font-size: 0.75rem;" onclick="clearAllChatMessages()">🧹 حذف المحادثات</button>
-        </div>
 
         <div class="chat-box" id="chat-messages-box">
           <div style="text-align: center; color: var(--text-muted); font-size: 0.85rem; margin: auto;">جاري تحميل المحادثة...</div>
@@ -1085,12 +1252,9 @@
           <div class="mushaf-basmala" id="mushaf-basmala-text">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
         </div>
 
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; flex-wrap: wrap;">
-          <button class="btn btn-outline" id="mushaf-view-btn" style="padding: 5px 9px; font-size: 0.75rem;" onclick="toggleMushafViewMode()">📜 عرض متصل (مصحف)</button>
-          <div class="quran-bookmark-bar" style="margin: 0; flex: 1; justify-content: space-between;">
-            <div>🔖 الوقف: <strong id="bookmark-status-text" style="color: var(--gold);">اضغط على أي آية</strong></div>
-            <button class="btn btn-prayed" style="padding: 4px 8px; font-size: 0.74rem; white-space: nowrap;" onclick="jumpToBookmarkedAyah()">الذهاب للآية</button>
-          </div>
+        <div class="quran-bookmark-bar">
+          <div>🔖 الوقف: <strong id="bookmark-status-text" style="color: var(--gold);">اضغط على أي آية</strong></div>
+          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار القرآن</button>
         </div>
 
         <div style="display: flex; gap: 7px; margin-bottom: 7px;">
@@ -1110,7 +1274,10 @@
     <!-- ==================== 4. تبويب الأذكار والمناسبات ==================== -->
     <div id="tab-adhkar" class="tab-content">
       <div class="card" style="text-align: center;">
-        <h3 style="color: var(--primary); margin-bottom: 6px;">📿 المسبحة الإلكترونية</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+          <h3 style="color: var(--primary); margin: 0;">📿 المسبحة الإلكترونية</h3>
+          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار الأذكار</button>
+        </div>
         <select id="tasbeeh-select" onchange="resetTasbeeh()" style="margin-top: 6px;">
           <option value="سُبْحَانَ اللَّهِ وَبِحَمْدِهِ">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</option>
           <option value="أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ">أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ</option>
@@ -1118,10 +1285,6 @@
           <option value="لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ">لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ</option>
         </select>
         <div style="font-size: 2.6rem; font-weight: 800; color: var(--gold); margin: 8px 0;" id="tasbeeh-count">0</div>
-        <div style="display: flex; gap: 10px; justify-content: center;">
-          <button class="btn btn-pray" data-no-salawat="true" style="padding: 11px 32px; font-size: 1.05rem;" onclick="incrementTasbeeh()">سبّح</button>
-          <button class="btn btn-outline" data-no-salawat="true" onclick="resetTasbeeh()">تصفير</button>
-        </div>
       </div>
 
       <div class="card">
@@ -1138,7 +1301,10 @@
     <!-- ==================== 5. تبويب اتجاه القبلة ==================== -->
     <div id="tab-qibla" class="tab-content">
       <div class="card" style="text-align: center;">
-        <h3 style="color: var(--gold); margin-bottom: 5px;">🧭 بوصلة اتجاه القبلة</h3>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+          <h3 style="color: var(--gold); margin: 0;">🧭 بوصلة اتجاه القبلة</h3>
+          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار القبلة</button>
+        </div>
         <p style="font-size: 0.82rem; color: var(--text-muted);">اضغط على البوصلة لتفعيل الحساس، أو استخدم الضبط اليدوي إذا لم يستجب حساس الهاتف</p>
         <div class="compass-wrapper" onclick="initQiblaCompass()">
           <div class="phone-aim-pointer"></div>
@@ -1166,7 +1332,6 @@
         <div class="qibla-calib-box">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
             <span style="font-size: 0.82rem; font-weight: 700; color: var(--gold);">🎛️ معايرة / توجيه يدوي للبوصلة: <strong id="manual-heading-val">0°</strong></span>
-            <button class="btn btn-outline" style="padding: 4px 9px; font-size: 0.74rem;" onclick="initQiblaCompass()">🔄 إعادة تشغيل الحساس</button>
           </div>
           <input type="range" id="manual-heading-slider" min="0" max="359" value="0" oninput="setManualCompassHeading(this.value)" style="padding: 0; background: transparent; border: none;">
         </div>
@@ -1176,10 +1341,9 @@
     <!-- ==================== 6. تبويب ركن الأطفال (خطوات الوضوء والصلاة مع الشرح) ==================== -->
     <div id="tab-kids" class="tab-content">
       <div class="card kids-card">
-        <h3 style="color: var(--gold); margin-bottom: 10px;">🧒 هيا نتعلم الوضوء والصلاة خطوة بخطوة</h3>
-        <div style="display: flex; gap: 7px; justify-content: center; margin-bottom: 12px;">
-          <button class="btn btn-pray" id="btn-mode-wudu" onclick="setKidsMode('wudu')">💧 خطوات الوضوء</button>
-          <button class="btn btn-outline" id="btn-mode-salah" onclick="setKidsMode('salah')">🕌 خطوات الصلاة</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="color: var(--gold); margin: 0;">🧒 هيا نتعلم الوضوء والصلاة خطوة بخطوة</h3>
+          <button class="btn btn-outline" data-no-salawat="true" style="padding: 4px 9px; font-size: 0.74rem;" onclick="openTabDrawer()">☰ أزرار الأطفال</button>
         </div>
 
         <div class="kids-step-stage">
@@ -1189,12 +1353,6 @@
           <p id="kids-desc" style="font-size: 0.96rem; line-height: 1.75; color: #f1f5f9;">أنوي الوضوء بقلبي للصلاة أو للطهارة، وأقول: «بسم الله».</p>
 
           <div class="kids-steps-chips" id="kids-steps-chips"></div>
-
-          <div style="display: flex; justify-content: space-between; gap: 7px; margin-top: 16px;">
-            <button class="btn btn-outline" id="kids-prev-btn" onclick="prevKidStep()">⬅️ السابق</button>
-            <button class="btn btn-prayed" data-no-salawat="true" onclick="speakKidStep()">🔊 شرح صوتي</button>
-            <button class="btn btn-pray" id="kids-next-btn" onclick="nextKidStep()">التالي ➡️</button>
-          </div>
         </div>
       </div>
     </div>
@@ -1215,12 +1373,12 @@
   <audio id="bg-keepalive-audio" loop playsinline></audio>
 
   <nav class="bottom-nav">
-    <button class="nav-item active" onclick="switchTab('home', this)"><span class="icon">🕌</span>الصلاة</button>
-    <button class="nav-item" onclick="switchTab('chat', this)"><span class="icon">💬</span>المحادثة</button>
-    <button class="nav-item" onclick="switchTab('quran', this)"><span class="icon">📖</span>القرآن</button>
-    <button class="nav-item" onclick="switchTab('adhkar', this)"><span class="icon">📿</span>الأذكار</button>
-    <button class="nav-item" onclick="switchTab('qibla', this)"><span class="icon">🧭</span>القبلة</button>
-    <button class="nav-item" onclick="switchTab('kids', this)"><span class="icon">🧒</span>للأطفال</button>
+    <button class="nav-item active" data-tab="home" onclick="switchTab('home', this)"><span class="icon">🕌</span>الصلاة</button>
+    <button class="nav-item" data-tab="chat" onclick="switchTab('chat', this)"><span class="icon">💬</span>المحادثة</button>
+    <button class="nav-item" data-tab="quran" onclick="switchTab('quran', this)"><span class="icon">📖</span>القرآن</button>
+    <button class="nav-item" data-tab="adhkar" onclick="switchTab('adhkar', this)"><span class="icon">📿</span>الأذكار</button>
+    <button class="nav-item" data-tab="qibla" onclick="switchTab('qibla', this)"><span class="icon">🧭</span>القبلة</button>
+    <button class="nav-item" data-tab="kids" onclick="switchTab('kids', this)"><span class="icon">🧒</span>للأطفال</button>
   </nav>
 
   <script>
@@ -1279,9 +1437,149 @@
       qatami: { name: 'ناصر القطامي', url: 'https://www.islamcan.com/audio/adhan/azan12.mp3' }
     };
 
+    let activeTabId = 'home';
     let selectedJordanMode = localStorage.getItem('jordan_loc_mode') || 'gps';
     let activeJordanCoords = { lat: 31.9539, lon: 35.9106, label: 'الأردن - عمّان' };
     let selectedMuezzinKey = localStorage.getItem('selected_muezzin') || 'makkah';
+
+    // ================= القائمة المنسدلة الجانبية من اليمين والإعدادات =================
+    const TAB_META = {
+      home: { title: '🕌 أزرار تبويب الصلاة', subtitle: 'إجراءات الصلاة والمشاركة والإشعارات' },
+      chat: { title: '💬 أزرار تبويب المحادثة', subtitle: 'إدارة رسائل المجموعة والاسم والدعوة' },
+      quran: { title: '📖 أزرار تبويب القرآن', subtitle: 'العرض والوقف والمصحف' },
+      adhkar: { title: '📿 أزرار تبويب الأذكار', subtitle: 'التسبيح وتصفير العداد' },
+      qibla: { title: '🧭 أزرار تبويب القبلة', subtitle: 'إعادة معايرة حساس البوصلة' },
+      kids: { title: '🧒 أزرار ركن الأطفال', subtitle: 'الوضوء والصلاة والتنقل والشرح الصوتي' }
+    };
+
+    function getButtonsForTab(tabId) {
+      if (tabId === 'home') {
+        return [
+          { label: '🔗 دعوة صديق للمجموعة', cls: 'btn-pray', noSalawat: false, action: () => shareApp() },
+          { label: '🔔 تفعيل الإشعارات والأذان', cls: 'btn-outline', noSalawat: true, action: () => enableNotificationsAndAudio() },
+          { label: '🔊 تجربة المؤذن', cls: 'btn-outline', noSalawat: true, action: () => testAdhanSound() },
+          { label: '🗣️ قراءة ذكر الآن', cls: 'btn-outline', noSalawat: true, action: () => testZekrNotification() },
+          { label: salawatClickEnabled ? '🔊 صوت "صلي على محمد": مفعّل' : '🔇 صوت "صلي على محمد": مغلق', cls: salawatClickEnabled ? 'btn-outline' : 'btn-muted', noSalawat: true, action: () => toggleSalawatClickSound() },
+          { label: '📲 تثبيت التطبيق', cls: 'btn-prayed', noSalawat: false, action: () => triggerInstallApp() }
+        ];
+      }
+      if (tabId === 'chat') {
+        const list = [
+          { label: '✏️ تعديل اسمي', cls: 'btn-prayed', noSalawat: false, action: () => editMyNameModal() },
+          { label: '🔗 دعوة صديق للمجموعة', cls: 'btn-outline', noSalawat: false, action: () => shareApp() },
+          { label: selectionMode ? '✖️ إلغاء تحديد الرسائل' : '☑️ تحديد رسائل للحذف', cls: 'btn-outline', noSalawat: true, action: () => toggleSelectionMode() }
+        ];
+        if (selectionMode && selectedMsgIds.size > 0) {
+          list.push({ label: `🗑️ حذف المحدد (${selectedMsgIds.size})`, cls: 'btn-muted', noSalawat: true, action: () => deleteSelectedMessages() });
+        }
+        list.push({ label: '🧹 حذف جميع المحادثات', cls: 'btn-muted', noSalawat: true, action: () => clearAllChatMessages() });
+        return list;
+      }
+      if (tabId === 'quran') {
+        return [
+          { label: mushafVerseLinesMode ? '📜 عرض متصل (مصحف)' : '📋 عرض كل آية بسطر', cls: 'btn-outline', noSalawat: false, action: () => toggleMushafViewMode() },
+          { label: '🔖 الذهاب للآية المحفوظة', cls: 'btn-prayed', noSalawat: false, action: () => jumpToBookmarkedAyah() }
+        ];
+      }
+      if (tabId === 'adhkar') {
+        return [
+          { label: '📿 تسبيح (+1)', cls: 'btn-pray', noSalawat: true, action: () => incrementTasbeeh() },
+          { label: '🔄 تصفير العداد', cls: 'btn-outline', noSalawat: true, action: () => resetTasbeeh() }
+        ];
+      }
+      if (tabId === 'qibla') {
+        return [
+          { label: '🔄 إعادة تشغيل ومعايرة الحساس', cls: 'btn-outline', noSalawat: false, action: () => initQiblaCompass() }
+        ];
+      }
+      if (tabId === 'kids') {
+        return [
+          { label: '💧 وضع خطوات الوضوء', cls: currentKidsMode === 'wudu' ? 'btn-pray' : 'btn-outline', noSalawat: false, action: () => setKidsMode('wudu') },
+          { label: '🕌 وضع خطوات الصلاة', cls: currentKidsMode === 'salah' ? 'btn-pray' : 'btn-outline', noSalawat: false, action: () => setKidsMode('salah') },
+          { label: '🔊 شرح صوتي للخطوة الحالية', cls: 'btn-prayed', noSalawat: true, action: () => speakKidStep() },
+          { label: '➡️ الخطوة التالية', cls: 'btn-pray', noSalawat: false, action: () => nextKidStep() },
+          { label: '⬅️ الخطوة السابقة', cls: 'btn-outline', noSalawat: false, action: () => prevKidStep() }
+        ];
+      }
+      return [];
+    }
+
+    function renderTabDrawerButtons() {
+      const meta = TAB_META[activeTabId] || TAB_META.home;
+      document.getElementById('drawer-tab-title').innerText = meta.title;
+      document.getElementById('drawer-tab-subtitle').innerText = meta.subtitle;
+      const container = document.getElementById('drawer-tab-buttons');
+      container.innerHTML = '';
+
+      getButtonsForTab(activeTabId).forEach((item) => {
+        const b = document.createElement('button');
+        b.className = `btn ${item.cls}`;
+        if (item.noSalawat) b.dataset.noSalawat = 'true';
+        b.innerText = item.label;
+        b.onclick = () => {
+          item.action();
+          if (document.getElementById('right-tab-drawer').classList.contains('open')) {
+            renderTabDrawerButtons();
+          }
+        };
+        container.appendChild(b);
+      });
+    }
+
+    function openTabDrawer() {
+      renderTabDrawerButtons();
+      document.getElementById('side-drawer-backdrop').classList.add('open');
+      document.getElementById('right-tab-drawer').classList.add('open');
+    }
+
+    function closeTabDrawer() {
+      document.getElementById('side-drawer-backdrop').classList.remove('open');
+      document.getElementById('right-tab-drawer').classList.remove('open');
+    }
+
+    function syncSettingsControlsUI() {
+      document.getElementById('settings-username-input').value = localStorage.getItem('user_name') || '';
+      document.getElementById('settings-jordan-loc-select').value = selectedJordanMode;
+      document.getElementById('settings-muezzin-select').value = selectedMuezzinKey;
+      renderRoomsSelect();
+      updateSalawatToggleUI();
+      const sNotif = document.getElementById('settings-notif-btn');
+      if ('Notification' in window && Notification.permission === 'granted') {
+        sNotif.innerText = '✅ الإشعارات والأذان مفعّلة';
+      }
+    }
+
+    function openSettingsModal() {
+      syncSettingsControlsUI();
+      document.getElementById('settings-modal-backdrop').classList.add('open');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal-backdrop').classList.remove('open');
+    }
+
+    async function saveSettingsFromModal() {
+      const nameVal = document.getElementById('settings-username-input').value.trim();
+      const locVal = document.getElementById('settings-jordan-loc-select').value;
+      const muezzinVal = document.getElementById('settings-muezzin-select').value;
+
+      selectedJordanMode = locVal;
+      localStorage.setItem('jordan_loc_mode', selectedJordanMode);
+      changeJordanLocation();
+
+      selectedMuezzinKey = muezzinVal;
+      localStorage.setItem('selected_muezzin', selectedMuezzinKey);
+      document.getElementById('adhan-audio').src = MUEZZINS[selectedMuezzinKey].url;
+
+      if (nameVal && nameVal !== (localStorage.getItem('user_name') || '')) {
+        await applyUpdatedUsername(nameVal);
+      } else if (nameVal) {
+        localStorage.setItem('user_name', nameVal);
+      }
+
+      closeSettingsModal();
+      showToast('✅ تم حفظ الإعدادات', 'تم تطبيق التعديلات بنجاح');
+    }
 
     function getAdhanParams(type) {
       if (type === 'ummAlQura') return adhan.CalculationMethod.UmmAlQura();
@@ -1336,7 +1634,8 @@
     }
 
     function changeJordanLocation() {
-      selectedJordanMode = document.getElementById('jordan-loc-select').value;
+      const selEl = document.getElementById('settings-jordan-loc-select');
+      if (selEl) selectedJordanMode = selEl.value;
       localStorage.setItem('jordan_loc_mode', selectedJordanMode);
       if (selectedJordanMode === 'gps') {
         resolveJordanGpsLocation();
@@ -1353,7 +1652,8 @@
     }
 
     function changeMuezzin() {
-      selectedMuezzinKey = document.getElementById('muezzin-select').value;
+      const selEl = document.getElementById('settings-muezzin-select');
+      if (selEl) selectedMuezzinKey = selEl.value;
       localStorage.setItem('selected_muezzin', selectedMuezzinKey);
       document.getElementById('adhan-audio').src = MUEZZINS[selectedMuezzinKey].url;
       showToast('🎙️ تم تغيير صوت المؤذن', MUEZZINS[selectedMuezzinKey].name);
@@ -1365,9 +1665,10 @@
     let toastTimeout = null;
 
     function updateSalawatToggleUI() {
-      const b = document.getElementById('salawat-toggle-btn');
+      const b = document.getElementById('settings-salawat-btn');
+      if (!b) return;
       b.className = salawatClickEnabled ? 'btn btn-outline' : 'btn btn-muted';
-      b.innerText = salawatClickEnabled ? '🔊 صوت "صلي على محمد": مفعّل' : '🔇 صوت "صلي على محمد": مغلق';
+      b.innerText = salawatClickEnabled ? '🔊 "صلي على محمد": مفعّل' : '🔇 "صلي على محمد": مغلق';
     }
 
     function toggleSalawatClickSound() {
@@ -1488,10 +1789,16 @@
     });
 
     function switchTab(tabId, btn) {
+      activeTabId = tabId;
+      closeTabDrawer();
       document.querySelectorAll('.tab-content').forEach((el) => el.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach((el) => el.classList.remove('active'));
       document.getElementById('tab-' + tabId).classList.add('active');
       if (btn) btn.classList.add('active');
+      else {
+        const matchNav = document.querySelector(`.nav-item[data-tab="${tabId}"]`);
+        if (matchNav) matchNav.classList.add('active');
+      }
       if (tabId === 'qibla') initQiblaCompass();
       if (tabId === 'chat') { scrollChatBottom(); updatePresenceState(false); }
     }
@@ -1660,13 +1967,19 @@
     function renderRoomsSelect() {
       const rooms = getSavedRooms();
       const cur = localStorage.getItem('room_code') || 'jordan1';
-      document.getElementById('current-room-label').innerText = cur;
+      const sLbl = document.getElementById('settings-current-room-label');
+      if (sLbl) sLbl.innerText = cur;
+      const hBadge = document.getElementById('home-room-badge');
+      if (hBadge) hBadge.innerText = cur;
       document.getElementById('chat-room-title').innerText = cur;
-      document.getElementById('rooms-select').innerHTML = rooms.map((r) => `<option value="${r}" ${r === cur ? 'selected' : ''}>${r}</option>`).join('');
+      const sSel = document.getElementById('settings-room-select');
+      if (sSel) sSel.innerHTML = rooms.map((r) => `<option value="${r}" ${r === cur ? 'selected' : ''}>${r}</option>`).join('');
     }
 
     function switchSelectedRoom() {
-      const s = document.getElementById('rooms-select').value;
+      const sSel = document.getElementById('settings-room-select');
+      if (!sSel) return;
+      const s = sSel.value;
       localStorage.setItem('room_code', s);
       selectedMsgIds.clear();
       updateSelectionBar();
@@ -1721,15 +2034,8 @@
         if (!r.includes(c)) r.unshift(c);
         localStorage.setItem('saved_rooms_list', JSON.stringify(r));
         localStorage.setItem('room_code', c);
-        document.getElementById('invite-badge').style.display = 'block';
         window.history.replaceState({}, document.title, window.location.pathname);
       }
-    }
-
-    function saveUserSetup() {
-      const n = document.getElementById('username-input').value.trim();
-      if (!n) return alert('يرجى كتابة اسمك أولاً');
-      applyUpdatedUsername(n);
     }
 
     function editMyNameModal() {
@@ -1738,7 +2044,8 @@
       if (!updated) return;
       const clean = updated.trim();
       if (!clean) return;
-      document.getElementById('username-input').value = clean;
+      const sInp = document.getElementById('settings-username-input');
+      if (sInp) sInp.value = clean;
       applyUpdatedUsername(clean);
     }
 
@@ -1746,7 +2053,6 @@
       const oldName = localStorage.getItem('user_name') || '';
       const room = localStorage.getItem('room_code') || 'jordan1';
       localStorage.setItem('user_name', newName);
-      document.getElementById('invite-badge').style.display = 'none';
 
       if (oldName && oldName !== newName) {
         let removed = getRemovedMembers(room);
@@ -1882,12 +2188,9 @@
     }
 
     function updateSelectionBar() {
-      const btn = document.getElementById('toggle-select-mode-btn');
-      const delBtn = document.getElementById('delete-selected-btn');
-      const cntEl = document.getElementById('selected-count');
-      btn.innerText = selectionMode ? '✖️ إلغاء التحديد' : '☑️ تحديد رسائل';
-      cntEl.innerText = String(selectedMsgIds.size);
-      delBtn.style.display = selectionMode && selectedMsgIds.size > 0 ? 'inline-block' : 'none';
+      if (document.getElementById('right-tab-drawer').classList.contains('open') && activeTabId === 'chat') {
+        renderTabDrawerButtons();
+      }
     }
 
     function toggleSelectMessage(msgId, checked) {
@@ -2004,7 +2307,8 @@
 
       if (localStorage.getItem('user_name') === memberName) {
         localStorage.removeItem('user_name');
-        document.getElementById('username-input').value = '';
+        const sInp = document.getElementById('settings-username-input');
+        if (sInp) sInp.value = '';
       }
 
       renderChatMembers();
@@ -2042,7 +2346,7 @@
       });
 
       document.getElementById('chat-online-summary').innerText = `متصل الآن: ${onlineCount} من ${allNames.length} أعضاء`;
-      listEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size: 0.78rem; color: var(--text-muted);">اكتب اسمك للانضمام للمحادثة</span>';
+      listEl.innerHTML = pills.length ? pills.join('') : '<span style="font-size: 0.78rem; color: var(--text-muted);">افتح الإعدادات واكتب اسمك للانضمام للمحادثة</span>';
 
       const banner = document.getElementById('live-typing-banner');
       banner.innerHTML = typingUsers.length ? `${getSnapCloudHtml()} <span>${escapeHtml(typingUsers.join('، '))} يكتب الآن...</span>` : '';
@@ -2360,7 +2664,8 @@
       if ('wakeLock' in navigator) {
         try { await navigator.wakeLock.request('screen'); } catch (e) {}
       }
-      document.getElementById('notif-btn').innerText = perm === 'granted' ? '✅ الإشعارات والأذان مفعّلة' : '✅ الصوت مفعّل';
+      const sNotif = document.getElementById('settings-notif-btn');
+      if (sNotif) sNotif.innerText = perm === 'granted' ? '✅ الإشعارات والأذان مفعّلة' : '✅ الصوت مفعّل';
       triggerZekrAlert();
     }
 
@@ -2420,9 +2725,10 @@
 
     function updateMushafViewModeUI() {
       const disp = document.getElementById('quran-display');
-      const btn = document.getElementById('mushaf-view-btn');
       disp.classList.toggle('verse-lines-mode', mushafVerseLinesMode);
-      btn.innerText = mushafVerseLinesMode ? '📜 عرض متصل (مصحف)' : '📋 عرض كل آية بسطر';
+      if (document.getElementById('right-tab-drawer').classList.contains('open') && activeTabId === 'quran') {
+        renderTabDrawerButtons();
+      }
     }
 
     function toggleMushafViewMode() {
@@ -2524,7 +2830,7 @@
     }
 
     function playSurahKahfNow() {
-      switchTab('quran', document.querySelectorAll('.nav-item')[2]);
+      switchTab('quran', document.querySelector('.nav-item[data-tab="quran"]'));
       document.getElementById('surah-select').value = '18';
       loadSurah(true);
     }
@@ -2853,8 +3159,6 @@
     function setKidsMode(mode) {
       currentKidsMode = mode;
       currentKidIdx = 0;
-      document.getElementById('btn-mode-wudu').className = mode === 'wudu' ? 'btn btn-pray' : 'btn btn-outline';
-      document.getElementById('btn-mode-salah').className = mode === 'salah' ? 'btn btn-pray' : 'btn btn-outline';
       renderKidsChips();
       renderKidStep(false);
     }
@@ -2879,8 +3183,6 @@
       document.getElementById('kids-step-icon').innerText = item.icon;
       document.getElementById('kids-title').innerText = item.title;
       document.getElementById('kids-desc').innerText = item.desc;
-      document.getElementById('kids-prev-btn').disabled = currentKidIdx === 0;
-      document.getElementById('kids-next-btn').disabled = currentKidIdx === list.length - 1;
       renderKidsChips();
       if (speakAuto) speakArabicText(item.title + '. ' + item.desc, 0.94, false);
     }
@@ -2918,8 +3220,9 @@
 
     let deferredPrompt;
     const installBar = document.getElementById('install-bar');
-    const cardInstallBtn = document.getElementById('card-install-btn');
-    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) cardInstallBtn.style.display = 'none';
+    if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+      installBar.style.display = 'none';
+    }
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       deferredPrompt = e;
@@ -2930,8 +3233,7 @@
       if (deferredPrompt) {
         installBar.style.display = 'none';
         deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') cardInstallBtn.style.display = 'none';
+        await deferredPrompt.userChoice;
         deferredPrompt = null;
       } else {
         alert('لتثبيت التطبيق: افتح قائمة المتصفح (⋮ أو زر المشاركة) واختر "إضافة إلى الشاشة الرئيسية".');
@@ -2942,19 +3244,12 @@
       registerAppServiceWorker();
       startBackgroundTimerWorker();
       checkInviteLink();
-      document.getElementById('username-input').value = localStorage.getItem('user_name') || '';
-      renderRoomsSelect();
-      updateSalawatToggleUI();
-
-      document.getElementById('jordan-loc-select').value = selectedJordanMode;
+      syncSettingsControlsUI();
       changeJordanLocation();
-
-      document.getElementById('muezzin-select').value = selectedMuezzinKey;
       document.getElementById('adhan-audio').src = MUEZZINS[selectedMuezzinKey].url;
 
       if (isTodayFriday()) document.getElementById('live-zekr').innerText = fridayAdhkar[0];
       updateLockScreenZekr(document.getElementById('live-zekr').innerText);
-      if ('Notification' in window && Notification.permission === 'granted') document.getElementById('notif-btn').innerText = '✅ الإشعارات والأذان مفعّلة';
 
       updateQiblaDisplay();
       initQuran();
