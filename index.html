@@ -846,24 +846,50 @@
       text-align: center;
     }
 
-    .kids-video-stage {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      margin: 10px auto;
+    .kids-step-stage {
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 16px 14px;
       border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid rgba(251, 191, 36, 0.55);
-      background: #041510;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
 
-    .kids-video-stage video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      background: #000;
+    .kids-step-badge-icon {
+      width: 68px;
+      height: 68px;
+      margin: 8px auto 10px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.16);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.1rem;
+    }
+
+    .kids-steps-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    .kids-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      border-radius: 99px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .kids-chip.active {
+      background: var(--gold);
+      color: #064e3b;
+      border-color: var(--gold);
     }
 
     .adhan-modal {
@@ -1147,26 +1173,27 @@
       </div>
     </div>
 
-    <!-- ==================== 6. تبويب ركن الأطفال (فيديو واقعي) ==================== -->
+    <!-- ==================== 6. تبويب ركن الأطفال (خطوات الوضوء والصلاة مع الشرح) ==================== -->
     <div id="tab-kids" class="tab-content">
       <div class="card kids-card">
-        <h3 style="color: var(--gold); margin-bottom: 10px;">🧒 هيا نتعلم الوضوء والصلاة بالفيديو</h3>
+        <h3 style="color: var(--gold); margin-bottom: 10px;">🧒 هيا نتعلم الوضوء والصلاة خطوة بخطوة</h3>
         <div style="display: flex; gap: 7px; justify-content: center; margin-bottom: 12px;">
-          <button class="btn btn-pray" id="btn-mode-wudu" onclick="setKidsMode('wudu')">🎬 فيديو تعليم الوضوء</button>
-          <button class="btn btn-outline" id="btn-mode-salah" onclick="setKidsMode('salah')">🎬 فيديو تعليم الصلاة</button>
+          <button class="btn btn-pray" id="btn-mode-wudu" onclick="setKidsMode('wudu')">💧 خطوات الوضوء</button>
+          <button class="btn btn-outline" id="btn-mode-salah" onclick="setKidsMode('salah')">🕌 خطوات الصلاة</button>
         </div>
 
-        <div style="background: rgba(0, 0, 0, 0.35); padding: 14px; border-radius: 16px;">
-          <div style="font-size: 0.88rem; color: var(--gold); font-weight: 700;" id="kids-step-num">المقطع 1 من 3</div>
-          <div class="kids-video-stage">
-            <video id="kids-real-video" controls playsinline preload="metadata"></video>
-          </div>
-          <h2 id="kids-title" style="margin: 10px 0 6px; font-size: 1.15rem;">1. شرح خطوات الوضوء كاملة</h2>
-          <p id="kids-desc" style="font-size: 0.95rem; line-height: 1.65; color: #f1f5f9;">مشاهدة تطبيق عملي للوضوء خطوة بخطوة.</p>
-          <div style="display: flex; justify-content: space-between; gap: 7px; margin-top: 14px;">
-            <button class="btn btn-outline" onclick="prevKidStep()">⬅️ السابق</button>
+        <div class="kids-step-stage">
+          <div style="font-size: 0.88rem; color: var(--gold); font-weight: 800;" id="kids-step-num">الخطوة 1 من 8</div>
+          <div class="kids-step-badge-icon" id="kids-step-icon">🤲</div>
+          <h2 id="kids-title" style="margin: 6px 0 8px; font-size: 1.18rem; color: #fff;">1. النية والتسمية</h2>
+          <p id="kids-desc" style="font-size: 0.96rem; line-height: 1.75; color: #f1f5f9;">أنوي الوضوء بقلبي للصلاة أو للطهارة، وأقول: «بسم الله».</p>
+
+          <div class="kids-steps-chips" id="kids-steps-chips"></div>
+
+          <div style="display: flex; justify-content: space-between; gap: 7px; margin-top: 16px;">
+            <button class="btn btn-outline" id="kids-prev-btn" onclick="prevKidStep()">⬅️ السابق</button>
             <button class="btn btn-prayed" data-no-salawat="true" onclick="speakKidStep()">🔊 شرح صوتي</button>
-            <button class="btn btn-pray" onclick="nextKidStep()">التالي ➡️</button>
+            <button class="btn btn-pray" id="kids-next-btn" onclick="nextKidStep()">التالي ➡️</button>
           </div>
         </div>
       </div>
@@ -1467,10 +1494,6 @@
       if (btn) btn.classList.add('active');
       if (tabId === 'qibla') initQiblaCompass();
       if (tabId === 'chat') { scrollChatBottom(); updatePresenceState(false); }
-      if (tabId !== 'kids') {
-        const vid = document.getElementById('kids-real-video');
-        if (vid && !vid.paused) vid.pause();
-      }
     }
 
     const regularAdhkar = [
@@ -2720,30 +2743,106 @@
       }
     }
 
-    // ================= ركن الأطفال (فيديوهات واقعية) =================
-    const kidsVideos = {
+    // ================= ركن الأطفال (خطوات الوضوء والصلاة مع الشرح) =================
+    const kidsStepsData = {
       wudu: [
         {
-          title: '1. فيديو تعليم الوضوء خطوة بخطوة',
-          desc: 'تطبيق عملي للوضوء الصحيح: غسل الكفين، المضمضة والاستنشاق، غسل الوجه واليدين، مسح الرأس، وغسل الرجلين.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4'
+          icon: '🤲',
+          shortLabel: '1. النية والتسمية',
+          title: '1. النية والتسمية',
+          desc: 'أنوي الوضوء بقلبي لأجل الصلاة والطهارة، وأقول قبل البدء: «بسم الله».'
         },
         {
-          title: '2. آداب الوضوء والذكر بعده',
-          desc: 'التسمية في بداية الوضوء وعدم الإسراف في الماء، والذكر بعد الانتهاء.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4'
+          icon: '🧼',
+          shortLabel: '2. غسل الكفين',
+          title: '2. غسل الكفين ثلاث مرات',
+          desc: 'أغسل كفّيّ جيداً بالماء ثلاث مرات وأخلّل بين أصابعي، ولا أسرِف في الماء.'
+        },
+        {
+          icon: '💧',
+          shortLabel: '3. المضمضة والاستنشاق',
+          title: '3. المضمضة والاستنشاق والاستنثار (3 مرات)',
+          desc: 'أدير الماء في فمي وأمجه، وأستنشق الماء برفق في أنفي ثم أستنثره ثلاث مرات.'
+        },
+        {
+          icon: '😊',
+          shortLabel: '4. غسل الوجه',
+          title: '4. غسل الوجه كاملاً (3 مرات)',
+          desc: 'أغسل وجهي من منبت شعر الرأس المعتاد إلى أسفل الذقن، ومن الأذن إلى الأذن ثلاث مرات.'
+        },
+        {
+          icon: '💪',
+          shortLabel: '5. غسل اليدين للمرفقين',
+          title: '5. غسل اليدين إلى المرفقين (3 مرات)',
+          desc: 'أبدأ باليد اليمنى ثم اليسرى، وأغسل كل يد من أطراف الأصابع حتى المرفقين ثلاث مرات.'
+        },
+        {
+          icon: '🙇',
+          shortLabel: '6. مسح الرأس والأذنين',
+          title: '6. مسح الرأس والأذنين (مرة واحدة)',
+          desc: 'أبلّل يديّ بالماء وأمسح بهما مقدمة رأسي إلى الخلف ثم أعيدهما، ثم أمسح باطن أذنيّ بإصبعي السبابة وظاهرهما بالإبهام.'
+        },
+        {
+          icon: '🦶',
+          shortLabel: '7. غسل الرجلين للكعبين',
+          title: '7. غسل الرجلين إلى الكعبين (3 مرات)',
+          desc: 'أغسل رجلي اليمنى مع الكعبين وأخلّل أصابعها، ثم اليسرى مثلها ثلاث مرات.'
+        },
+        {
+          icon: '📿',
+          shortLabel: '8. ذكر ما بعد الوضوء',
+          title: '8. الشهادة والدعاء بعد الوضوء',
+          desc: 'أقول بعد الانتهاء: «أشهد أن لا إله إلا الله وحده لا شريك له، وأشهد أن محمداً عبده ورسوله، اللهم اجعلني من التوابين واجعلني من المتطهرين».'
         }
       ],
       salah: [
         {
-          title: '1. فيديو تعليم صفة الصلاة كاملة',
-          desc: 'مشاهدة صفة الصلاة من تكبيرة الإحرام والقيام والركوع والسجود حتى التشهد والتسليم.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4'
+          icon: '🧭',
+          shortLabel: '1. استقبال القبلة والنية',
+          title: '1. استقبال القبلة والنية',
+          desc: 'أقف مستقبلاً القبلة في مكان طاهر، وأستحضر نية الصلاة التي أصليها في قلبي.'
         },
         {
-          title: '2. الخشوع والطمأنينة في الصلاة',
-          desc: 'أهمية الطمأنينة في الركوع والسجود والخشوع لله تعالى.',
-          url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4'
+          icon: '🙌',
+          shortLabel: '2. تكبيرة الإحرام',
+          title: '2. تكبيرة الإحرام',
+          desc: 'أرفع يديّ حذو منكبيّ أو أذنيّ وأقول: «الله أكبر»، ثم أضعهما على صدري (اليمنى على اليسرى).'
+        },
+        {
+          icon: '📖',
+          shortLabel: '3. قراءة الفاتحة وما تيسر',
+          title: '3. قراءة الفاتحة وسورة قصيرة',
+          desc: 'أقرأ دعاء الاستفتاح سراً، ثم أقرأ سورة الفاتحة، وبعدها سورة قصيرة أو آيات من القرآن الكريم.'
+        },
+        {
+          icon: '🙇‍♂️',
+          shortLabel: '4. الركوع',
+          title: '4. الركوع والذكر فيه',
+          desc: 'أكبّر وأحني ظهري حتى يستوي وأضع يديّ على ركبتيّ، وأقول ثلاث مرات: «سبحان ربي العظيم».'
+        },
+        {
+          icon: '🧍',
+          shortLabel: '5. الرفع من الركوع',
+          title: '5. الرفع من الركوع والاعتدال',
+          desc: 'أرفع ظهري وأقول: «سمع الله لمن حمده»، وعندما أقف معتدلاً أقول: «ربنا ولك الحمد حمداً كثيراً طيباً مباركاً فيه».'
+        },
+        {
+          icon: '🧎',
+          shortLabel: '6. السجود والجلوس بين السجدتين',
+          title: '6. السجود والجلوس بين السجدتين',
+          desc: 'أسجد على سبعة أعضاء (الجبهة مع الأنف، الكفان، الركبتان، أطراف القدمين) وأقول: «سبحان ربي الأعلى»، ثم أجلس بين السجدتين وأقول: «رب اغفر لي»، ثم أسجد سجدة ثانية.'
+        },
+        {
+          icon: '🪑',
+          shortLabel: '7. التشهد والصلاة الإبراهيمية',
+          title: '7. التشهد والصلاة الإبراهيمية',
+          desc: 'أجلس في التشهد وأقرأ التحيات، ثم أصلي على النبي محمد ﷺ بالصلاة الإبراهيمية.'
+        },
+        {
+          icon: '🕊️',
+          shortLabel: '8. التسليم',
+          title: '8. التسليم والختام',
+          desc: 'ألتفت إلى يميني وأقول: «السلام عليكم ورحمة الله»، ثم إلى يساري وأقول: «السلام عليكم ورحمة الله»، وبذلك تنتهي الصلاة.'
         }
       ]
     };
@@ -2756,23 +2855,38 @@
       currentKidIdx = 0;
       document.getElementById('btn-mode-wudu').className = mode === 'wudu' ? 'btn btn-pray' : 'btn btn-outline';
       document.getElementById('btn-mode-salah').className = mode === 'salah' ? 'btn btn-pray' : 'btn btn-outline';
+      renderKidsChips();
       renderKidStep(false);
     }
 
-    function renderKidStep(autoPlay = false) {
-      const list = kidsVideos[currentKidsMode];
+    function renderKidsChips() {
+      const list = kidsStepsData[currentKidsMode];
+      document.getElementById('kids-steps-chips').innerHTML = list.map((st, idx) => `
+        <button class="kids-chip ${idx === currentKidIdx ? 'active' : ''}" data-no-salawat="true" onclick="jumpToKidStep(${idx})">${st.shortLabel}</button>
+      `).join('');
+    }
+
+    function jumpToKidStep(idx) {
+      currentKidIdx = idx;
+      renderKidsChips();
+      renderKidStep(false);
+    }
+
+    function renderKidStep(speakAuto = false) {
+      const list = kidsStepsData[currentKidsMode];
       const item = list[currentKidIdx];
-      document.getElementById('kids-step-num').innerText = `الفيديو ${currentKidIdx + 1} من ${list.length}`;
+      document.getElementById('kids-step-num').innerText = `الخطوة ${currentKidIdx + 1} من ${list.length}`;
+      document.getElementById('kids-step-icon').innerText = item.icon;
       document.getElementById('kids-title').innerText = item.title;
       document.getElementById('kids-desc').innerText = item.desc;
-      const vid = document.getElementById('kids-real-video');
-      vid.src = item.url;
-      vid.load();
-      if (autoPlay) vid.play().catch(() => {});
+      document.getElementById('kids-prev-btn').disabled = currentKidIdx === 0;
+      document.getElementById('kids-next-btn').disabled = currentKidIdx === list.length - 1;
+      renderKidsChips();
+      if (speakAuto) speakArabicText(item.title + '. ' + item.desc, 0.94, false);
     }
 
     function nextKidStep() {
-      const list = kidsVideos[currentKidsMode];
+      const list = kidsStepsData[currentKidsMode];
       if (currentKidIdx < list.length - 1) {
         currentKidIdx++;
         renderKidStep(true);
@@ -2787,7 +2901,7 @@
     }
 
     function speakKidStep() {
-      const item = kidsVideos[currentKidsMode][currentKidIdx];
+      const item = kidsStepsData[currentKidsMode][currentKidIdx];
       speakArabicText(item.title + '. ' + item.desc, 0.94, false);
     }
 
